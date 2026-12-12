@@ -17,6 +17,8 @@ The atlas opens without an account or an Ansys installation. [Build a single off
 | [Coolant](https://yazyeah.github.io/channel3-battery-cht/#/flow) | 1,298 swept sections, 477 volumes per section, with speed, static gauge pressure and temperature |
 | [Surfaces](https://yazyeah.github.io/channel3-battery-cht/#/surface) | Rotatable wetted surfaces and module exterior, with individual face probes for temperature, shear stress, heat flux and wall y⁺ |
 | [Cells](https://yazyeah.github.io/channel3-battery-cht/#/cells) | 107,712 solid temperatures on 44 horizontal, 34 longitudinal and 72 transverse planes |
+| [Cutaway](https://yazyeah.github.io/channel3-battery-cht/#/cutaway) | Open the central six cells at any of 44 levels to expose the vertical temperature gradient |
+| [Hot volume](https://yazyeah.github.io/channel3-battery-cht/#/hot) | Select a temperature and inspect the material above it, including its volume, mean and surface geometry |
 | [Fluent](https://yazyeah.github.io/channel3-battery-cht/#/original) | 50 original solver exports, including mesh, pathlines, wall data and sections, with graphics-object and camera names |
 | [Design](https://yazyeah.github.io/channel3-battery-cht/#/design) | Move heat spreaders in a two-dimensional model or compare selected three-dimensional Fluent solutions |
 
@@ -44,6 +46,14 @@ The mean contact temperature is 295.65 K. Nearly all of the rise from the inlet 
 
 ![Interior layers and exteriors from the reference solution](figures/stack3d.png)
 
+### Where the peak occurs
+
+The hottest exposed face is on the long side, 0.98 K below the internal peak. A measurement on the upper surface would miss the peak by at least 4.74 K. The [volume statistics](data/reference/regions.csv) weight each element by its physical volume. At a threshold of 373.15 K the selected material spans all twelve cells and occupies **42.47%** of the stack. Only **1.46%** exceeds 380 K, entirely inside cells 4–9. The two temperatures are descriptive levels.
+
+[![Cell material above 373.15, 378 and 380 K](figures/thresholds.png)](https://yazyeah.github.io/channel3-battery-cht/#/hot)
+
+In the aluminium, heat flows back towards the ports at x = 110 mm (3.16 W) and towards the far bends at x = 320 mm (2.95 W). The [section balances](data/reference/plate_sections.csv) follow the energy entering the plate from the cells and air and leaving through the wetted wall.
+
 ### The return bends
 
 | Passage | Length (mm) | Peak speed (m/s) | Static drop (Pa) | Outlet (K) | Wall heat (W) |
@@ -61,9 +71,19 @@ The three mixed outlet temperatures span just 0.0044 K. The local distributions 
 
 The three full conjugate grids contain 189,459, 496,789 and 994,428 control volumes. The final refinement changes the maximum cell temperature by 0.0127 K and the static pressure drop by 0.377%. The fine-grid area-weighted mean wall y⁺ is 0.173 and its maximum is 0.445. The three peak-speed values do not yield a positive fitted order of convergence. The [grid table](data/sensitivity/sst_grid.csv) reports results for integral and local quantities separately.
 
+The fastest region moves from the last bend of C to the last bend of B and finally into the outlet leg of B. The [two local maxima](data/sensitivity/turns.csv) compete as the mesh changes.
+
+![Final turns of B and C at each mesh resolution](figures/last_turns.png)
+
 At a bore Reynolds number of 660.65 the turbulence treatment merits scrutiny. Replacing SST with laminar flow on the fine grid changes the cell maximum by 0.0019 K. Local differences in speed and coolant temperature reach 46.06 mm/s and 0.693 K, respectively, over the full liquid volume.
 
 ![Signed differences in liquid speed and temperature, SST minus laminar at bore mid-height](figures/closure.png)
+
+### How much can the plate alone achieve?
+
+A hypothetical uniform base at the liquid inlet temperature gives **379.23 K** at the hottest point of the unchanged stack. Even this ideal boundary lowers the maximum by only 1.13 K. The [conduction solution](data/sensitivity/isothermal.csv) holds the conductivity tensor, generation and film boundary fixed. It motivates a shorter heat path inside the module.
+
+![Temperature and its response to a uniform change in base temperature](figures/ideal.png)
 
 ## Intercell heat spreaders
 
@@ -84,14 +104,21 @@ The second placement screen distributes 24 mm of combined thickness among six to
 | coarse | Offset | 6 × 1 | 0.2755 | 325.239 | 1.286 | 123.501 | 109.25 |
 | coarse | Alternating | 6 × 1 | 0.2755 | 324.723 | 0.679 | 123.734 | 109.25 |
 | medium | Reference | — | 0.0000 | 380.374 | 1.375 | 88.966 | 110.24 |
+| medium | Alternating | 6 × 1 | 0.2755 | 324.631 | 0.661 | 123.841 | 110.24 |
 | fine | Reference | — | 0.0000 | 380.361 | 1.372 | 88.993 | 110.66 |
 
 At 0.2755 kg of added aluminium, alternating gaps lower the coarse-grid peak by 13.74 K relative to the clustered layout and 0.52 K relative to the offset layout. The spread is the range of the twelve cell volume means.
 
-On the coarse grid, the lowest peak among the coupled configurations shown for that grid is **324.72 K**, a reduction of **55.67 K** from the corresponding unmodified module. Extra aluminium improves the conduction path to the plate. It adds mass and leaves less space at the ends. These results assume perfect bonding.
+On the medium grid, the lowest peak among the coupled configurations shown for that grid is **324.63 K**, a reduction of **55.74 K** from the corresponding unmodified module. Extra aluminium improves the conduction path to the plate. It adds mass and leaves less space at the ends. These results assume perfect bonding.
 
 [Coupled results and exact sheet positions](data/design/solutions.csv) · [Sheet meshes and widths](data/design/meshes.json) · [Design reproduction](REPRODUCE.md#repeat-the-design-study)
 
+
+### Local heat paths
+
+A sheet can carry heat into the plate and also return some heat to a neighbouring cell. The six clustered sheets return 36.90 W on the coarse grid. Alternating gaps reduce the return to 4.32 W and deliver 88.41 W through the feet. The [individual sheet balances](data/design/sheets) report both directions and the heat lost from exposed edges.
+
+![Signed transfer on both broad faces and at each sheet foot for three layouts](figures/sheet_transfer.png)
 
 ## Reproduction
 
@@ -101,7 +128,7 @@ Python 3.11 or newer can verify the release directly from the root of a clean ch
 python verify.py
 ~~~
 
-This command uses the standard library to verify file hashes, reconstruct the cell averages, integrate heat over the wetted surface, weight the outlet temperatures and check the pressure drop. [Full regeneration](REPRODUCE.md) uses Python 3.12 and Ansys Fluent 2025 R2 on Windows. The mesh generator constructs the three passages analytically. It needs no external CAD file. The native case and data pair accompany the course submission separately.
+The standard-library check reconstructs cell averages and hot volumes, integrates the wetted surface, weights outlet temperatures and compares section and sheet balances. It also checks the placement tables and design sections against the web application. [Full regeneration](REPRODUCE.md) uses Python 3.12 and Ansys Fluent 2025 R2 on Windows. The mesh generator constructs the three passages analytically. It needs no external CAD file. The native case and data pair accompany the course submission separately.
 
 The results describe a steady, constant-property system with ideal contacts and prescribed heat generation. No experimental measurements are used. The thermal predictions apply to the stated assumptions.
 

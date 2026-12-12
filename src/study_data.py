@@ -80,6 +80,7 @@ def verify():
             print(count,a['budget'],len(rows),'checked',flush=True)
         assert not f.read(1)
     assert len(rows)==1486
+    V.mkdir(exist_ok=True,parents=True)
     with (V/'layout_field_errors.csv').open('w',newline='') as f:
         wr=csv.writer(f)
         wr.writerow(['budget_mm','sheets','case','gaps','client_vs_sparse','client_vs_band','sparse_vs_band','min_K','max_K'])

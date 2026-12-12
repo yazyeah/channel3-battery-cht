@@ -29,6 +29,7 @@ def run(stem='sst_fine'):
                          max_abs=int(np.max(dif)),different_pixels=int(exceed.sum()),first=sha(q),second=sha(p)))
         print(rows[-1]['figure'],int(np.max(dif)),int(exceed.sum()),flush=True)
     table(ROOT/'results'/'paired'/stem/'derived_images.csv',rows)
+    assert rows and all(r['different_pixels']==0 for r in rows)
     if stem=='sst_fine':
         a=np.load(ROOT/'results'/(stem+'_a')/'sections.npz')
         b=np.load(out/'sections.npz')

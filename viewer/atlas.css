@@ -118,6 +118,20 @@ output{color:#fff;text-align:right}
 .note strong{font-weight:400;font-style:italic;color:#fff;margin-right:5px}
 #volume{cursor:grab;touch-action:none;max-height:clamp(280px,54vh,830px);aspect-ratio:2/1;object-fit:contain}
 #volume:active{cursor:grabbing}
+#internalControls{max-width:880px;margin:18px auto 22px}
+#internalControls .slider{gap:12px}
+#internalControls output{white-space:nowrap}
+#internalControls button#thermalReset{font-size:15px;padding-inline:14px}
+#internalControls input{min-width:40px}
+@media(max-width:600px){
+ #internalControls .slider{flex-wrap:wrap;gap:7px 11px}
+ #internalControls label{order:-2}
+ #internalControls output{order:-1;margin-left:auto;text-align:right}
+ #internalControls output::after{content:''}
+ #internalControls input{flex-basis:56%}
+ #internalControls .slider::before{content:'';flex-basis:100%;order:0}
+ #internalControls .slider button,#internalControls .slider input{order:1}
+}
 #camera [data-view=in],#camera [data-view=out]{padding-inline:10px;font-size:19px;line-height:1;min-width:36px}
 #volume:focus-visible{outline-offset:-2px}
 #solid{max-height:48vh;width:100%;object-fit:contain;cursor:crosshair;display:block;margin:auto}

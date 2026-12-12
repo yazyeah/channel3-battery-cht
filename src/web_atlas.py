@@ -39,7 +39,7 @@ def verify():
 def materials():
     raw=read(V/'atlas.html')
     css=read(V/'atlas.css')
-    js=read(V/'atlas.js')
+    js=read(V/'internal.js')+'\n'+read(V/'atlas.js')
     for word in ['Segoe UI','Arial','Georgia','sans-serif','monospace']:
         assert word not in css and word not in js
     assert 'Times New Roman' in css and 'Times New Roman' in js

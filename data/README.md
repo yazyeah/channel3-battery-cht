@@ -13,6 +13,11 @@ The [reference](reference) folder contains tabular data from the fine-grid, stea
 | [cell_summary.csv](reference/cell_summary.csv) | Temperature and downward heat transfer for each physical cell |
 | [exterior.csv](reference/exterior.csv) | Boundary temperatures and coordinates of maximum-temperature faces |
 | [wall_stats.json](reference/wall_stats.json) | Wetted-wall statistics by passage |
+| [regions.csv](reference/regions.csv) | Number, total volume, percentage and volume-weighted mean of cell control volumes above each temperature |
+| [cell_regions.csv](reference/cell_regions.csv) | Volume above each indicated temperature as a percentage of the individual cell |
+| [plate_sections.csv](reference/plate_sections.csv) | Port-side cumulative heat balance and axial conduction through x-normal plate sections |
+| [turns.csv](sensitivity/turns.csv) | Speed maxima in the last elbow, outlet leg and full passage. Signed arc length is relative to the end of that elbow |
+| [isothermal.csv](sensitivity/isothermal.csv) | Uniform-base analytical solutions. Top, sides and base powers are positive out of the stack |
 | [residuals.csv](reference/residuals.csv) | Scaled iterative residuals |
 | [views.csv](reference/views.csv) | Native image key, quantity, range, object, camera and pixel dimensions |
 | [sst_grid.csv](sensitivity/sst_grid.csv) | Unequally spaced grid comparisons and absolute and relative grid indices |
@@ -27,6 +32,8 @@ The [reference](reference) folder contains tabular data from the fine-grid, stea
 - Heat uptake by the liquid is positive. Heat from solid surfaces to the surroundings is positive. The ambient term for the colder plate is negative.
 - Cell indices ascend from the port end. The local normal in a liquid section points to the left looking downstream. The vertical axis follows the stack height.
 - The entrance heat-flux and wall-shear maxima depend on resolution. Empty extrapolation cells indicate that the three measurements did not identify a positive order.
+
+The [sheet tables](design/sheets) resolve each gap separately. **left_in_W** and **right_in_W** are signed net powers into a sheet. **received_W** and **returned_W** integrate just the positive and negative magnitudes across both faces. **to_top_W** and **to_sides_W** are positive out to air, and **to_plate_W** is positive down through the foot. The last heat balance uses the sum of all five signed terms, with received and returned power provided as a decomposition.
 
 ## Interactive arrays
 

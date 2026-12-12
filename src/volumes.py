@@ -125,9 +125,20 @@ def plates(d,c,out,scale=1.):
     render(p,out/'separated.png',[183,0,-7.5],[-.18,-1.75,.69],277.)
     return data
 
+def spreader_style(cfg):
+    if not cfg.get('positions'):
+        return 'baseline_3d','stack3d',(295.,385.),[295,310,325,340,355,370,385]
+    thick=cfg.get('insert_width_mm',1.)
+    if isinstance(thick,list):
+        return 'graded_3d','graded3d',(294.,310.),[294,296,298,300,302,304,306,308,310]
+    if thick==4.:
+        return 'thick_3d','thick3d',(294.,310.),[294,296,298,300,302,304,306,308,310]
+    if thick==1. and list(cfg['positions'])==[1,3,5,7,9,11]:
+        return 'fins_3d','spreader3d',(295.,330.),[295,300,305,310,315,320,325,330]
+    raise ValueError('No dedicated plate for this design')
 def volume(d,out,scale=1.,mode='slice'):
     data={}
-    lim=(295.,385.) if not d.cfg.get('positions') else (295.,330.)
+    lim=spreader_style(d.cfg)[2]
     xyz=d.mesh['nodes']
     ax=d.data['xyz']
     P=d.data['zone']
@@ -137,6 +148,8 @@ def volume(d,out,scale=1.,mode='slice'):
         conn=d.mesh['conn'+str(block_no)]
         xx,yy,zz=ax[P==zone].T
         vals=d.T[P==zone]
+        assert vals.min()>=lim[0] and vals.max()<=lim[1],(zone,vals.min(),vals.max(),lim)
+        assert np.max(abs(xyz[conn].mean(axis=1)-ax[P==zone]))<2e-6
         if mode=='slice':
             mask=(xx<99.)|(yy>0.)|(xx>268.)|(zz<28.)
         elif mode=='levels':
@@ -203,19 +216,20 @@ def paper_pair(folder,out,stem,items,cmap,clim,label,ext='neither',height=62,tic
     if ticks is not None:cb.set_ticks(ticks)
     save(fig,stem,out)
 
-def pairs(folder,out,fin=False):
+def pairs(folder,out,fin=False,cfg=None):
     if not fin:
         paper_pair(folder,out,'stack3d',[('stack_slice','Cutaway through the stack'),('stack_levels','Stepped horizontal cuts')],cm.batlow,(295.,385.),'Cell temperature (K)',ticks=[295,310,325,340,355,370,385])
         paper_pair(folder,out,'flux3d',[('flux_ports','Final turns and outlet legs'),('flux_return','Return bends')],cm.batlow,(0.,5.),'Heat flux into the coolant (kW m$^{-2}$)',ext='both',height=54)
         paper_pair(folder,out,'surfaces3d',[('separated','Contact, tube walls and underside'),('T_return','Tube walls at the return bends')],cm.lajolla_r,(294.2,296.3),'Wall temperature (K)',ticks=[294.2,294.5,294.8,295.1,295.4,295.7,296.,296.3])
     else:
-        paper_pair(folder,out,'spreader3d',[('stack_slice','Cutaway of the modified stack'),('stack_fins','Exposed spreaders and end cells')],cm.batlow,(295.,330.),'Solid temperature (K)',ticks=[295,300,305,310,315,320,325,330])
+        _,figure,limits,ticks=spreader_style(cfg)
+        paper_pair(folder,out,figure,[('stack_slice','Cutaway of the modified stack'),('stack_fins','Exposed spreaders and end cells')],cm.batlow,limits,'Solid temperature (K)',ticks=ticks)
 
 def main(job,output=FIG,scale=1.,plots='grid,stack,plates,tubes'):
     d=Data(job)
     out=Path(output)
     out.mkdir(exist_ok=True,parents=True)
-    views=out/('fins_3d' if d.cfg.get('positions') else 'baseline_3d')
+    views=out/spreader_style(d.cfg)[0]
     views.mkdir(exist_ok=True,parents=True)
     scale=float(scale)
     plots=plots.split(',')
@@ -233,7 +247,7 @@ def main(job,output=FIG,scale=1.,plots='grid,stack,plates,tubes'):
             for field,view in [('flux','return'),('flux','ports'),('T','return'),('flux','all'),('shear','return')]:
                 stats[field+'_'+view]=packets(d,c,views,scale,field,view)
                 gc.collect()
-    if set(['stack','plates','tubes']).issubset(plots) or 'pairs' in plots:pairs(views,out,fin)
+    if set(['stack','plates','tubes']).issubset(plots) or 'pairs' in plots:pairs(views,out,fin,d.cfg)
     write(views/'data_ranges.json',stats)
     d.close()
 

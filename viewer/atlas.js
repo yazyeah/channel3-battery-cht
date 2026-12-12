@@ -93,7 +93,7 @@ function xy(c,e){
  const r=c.getBoundingClientRect(),m=Math.min(r.width/c.width,r.height/c.height)
  return [(e.clientX-r.x-r.width/2)/m+c.width/2,(e.clientY-r.y-r.height/2)/m+c.height/2]
 }
-function paint(canvas,pts,scalar,field,index,offset=0,limits=null){
+function paint(canvas,pts,scalar,field,index,offset=0,limits=null,region=null){
  // Flat-shaded finite-volume polygons, with per-pixel depth testing for three-dimensional faces.
  const w=canvas.width,h=canvas.height,context=canvas.getContext('2d')
  const image=context.createImageData(w,h),rgb=image.data
@@ -127,6 +127,21 @@ function paint(canvas,pts,scalar,field,index,offset=0,limits=null){
   const cc=palette[clamp(Math.round(255*(scalar[ix]-lo)/span),0,255)]
   triangle(i,i+3,i+6,cc[0],cc[1],cc[2],k)
   triangle(i,i+6,i+9,cc[0],cc[1],cc[2],k)
+ }
+ if(region){
+  // Mark only seams between visible polygons. The depth buffer excludes
+  // edges behind solid material and leaves the probe index unchanged.
+  for(let y=0;y<h-1;y++)for(let x=0;x<w-1;x++){
+   const p=y*w+x,j=face[p],right=face[p+1],below=face[p+w]
+   if(j<0)continue
+   const tag=region[j],rt=right>=0?region[right]:tag,bt=below>=0?region[below]:tag
+   if(tag===rt&&tag===bt)continue
+   const fold=(tag>>4)!==(rt>>4)||(tag>>4)!==(bt>>4)
+   for(let q=0;q<3;q++){
+    const a=p*4+q
+    rgb[a]=fold?Math.round(.24*rgb[a]+.76*[11,20,29][q]):Math.round(.54*rgb[a]+.46*255)
+   }
+  }
  }
  context.putImageData(image,0,0)
  return function(x,y){return x<0||x>=w||y<0||y>=h?-1:face[Math.floor(y)*w+Math.floor(x)]}
@@ -228,15 +243,16 @@ function flowEvents(){
  }
 }
 const volume=$('volume')
+let selection=null,selectionLimits=null,selectionRequest=0
 let cam={yaw:-.42,pitch:.97,zoom:1},holding=null,hoverFace,queue=0
 function viewTransform(x,y,z,ori){
  let [cos,sin,cp,sp]=ori
  return [cos*x+sin*y,sp*(-sin*x+cos*y)+cp*z,cp*(sin*x-cos*y)+sp*z]
 }
 function project(key){
- const xyz=get(key),buf=new Float32Array(xyz.length)
+ const xyz=key==='inside'?selection.points:get(key),buf=new Float32Array(xyz.length)
  const cos=Math.cos(cam.yaw),sin=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch)
- const ori=[cos,sin,cp,sp],cx=183,cy=0,cz=key==='outer'?50:-7.5
+ const ori=[cos,sin,cp,sp],cx=183,cy=0,cz=key==='inside'?57.5:key==='outer'?50:-7.5
  let a=0,b=0
  for(let i=0;i<xyz.length;i+=3){
   const x=xyz[i]-cx,y=xyz[i+1]-cy,z=xyz[i+2]-cz
@@ -252,11 +268,11 @@ function project(key){
  return {points:buf,ori}
 }
 function drawVolume(){
- const k=$('surfaceField').value,mesh=k==='exterior'?'outer':'wall'
+ const k=$('surfaceField').value,mesh=selection?'inside':k==='exterior'?'outer':'wall'
  $('camera').querySelector('[data-view="in"]').disabled=cam.zoom>=5.
  $('camera').querySelector('[data-view="out"]').disabled=cam.zoom<=.4
  const {points,ori}=project(mesh)
- hoverFace=paint(volume,points,get(k),k)
+ hoverFace=selection?paint(volume,points,selection.temperature,'solid',selection.index,0,selectionLimits,selection.mode==='cutaway'?selection.region:null):paint(volume,points,get(k),k)
  const ctx=volume.getContext('2d'),ox=115,oy=volume.height-105
  ctx.save()
  ctx.fillStyle='#000000c0'
@@ -269,9 +285,43 @@ function drawVolume(){
    ctx.fillStyle=col;ctx.fillText('xyz'[j],ox+86*v[0],oy-86*v[1]+8)
  })
  ctx.restore()
- $('faceAt').textContent='Point to a face for its value and location'
+ $('faceAt').textContent=surfaceHint()
+}
+function surfaceHint(){
+ return selection?'Inspect an exposed volume for its centre temperature.':'Point to a face for its value and location'
+}
+function showInterior(kind){
+ const cut=kind==='cutaway'
+ $('removeControl').hidden=!cut
+ $('thresholdControl').hidden=cut
+ const h=Number($(cut?'faceLevel':'heatLevel').value)
+ selection=exposedCells(D.axes,293.15,get('solid'),kind,h)
+ const v=selection
+ selectionLimits=cut?null:[Math.floor(h),Math.ceil(v.maximum)]
+ $('lowerPlane').disabled=h<=0
+ $('raisePlane').disabled=h>=N[2]-1
+ if(cut){
+   $('cutPosition').textContent='z = '+fmt(pos(2,h),2)+' mm'
+   $('viewLabel').textContent='Cutaway temperature'
+   $('cellNote').innerHTML='<strong>Cutaway.</strong> The cut exposes a horizontal layer in the front half of cells 4–9. The displayed height is the centre of its uppermost retained volume. Dark edges mark changes of face orientation and white lines separate the cells. The statistics describe the retained part of the solid. The cold plate is omitted.'
+ }else{
+   $('thresholdPosition').textContent=fmt(h)+' K'
+   $('viewLabel').textContent='Hot volume'
+   $('cellNote').innerHTML='<strong>Hot volume.</strong> Only cell volumes with centre temperatures above the selected level are visible. The colour scale follows the selected interval. The volume fraction uses the actual mesh spacing and the total volume of all twelve cells. The threshold is a display setting and has no safety significance.'
+ }
+ $('faces').textContent=v.count.toLocaleString('en-US')+' / '+v.temperature.length.toLocaleString('en-US')+' volumes'
+ legend('surfaceLegend','solid',selectionLimits)
+ values('surfaceStats',[['Volume fraction',fmt(100*v.fraction,2)+'%'],['Mean',fmt(v.mean,2)+' K'],['Maximum',fmt(v.maximum,2)+' K']])
+ drawVolume()
 }
 function showVolume(){
+ const kind=$('surfaceField').value
+ const interior=kind==='cutaway'||kind==='threshold'
+ $('internalControls').hidden=!interior
+ $('boundaryNote').hidden=interior
+ $('cellNote').hidden=!interior
+ if(interior){showInterior(kind);return}
+ selection=null;selectionLimits=null
  const k=$('surfaceField').value,arr=get(k)
  $('viewLabel').textContent=F[k][0]
  $('faces').textContent=arr.length.toLocaleString('en-US')+' boundary faces'
@@ -285,7 +335,27 @@ function requestVolume(){
  queue=requestAnimationFrame(()=>{queue=0;drawVolume()})
 }
 function surfaceEvents(){
- $('surfaceField').onchange=()=>{cam.zoom=1;showVolume()}
+ $('faceLevel').value=D.hottest[0]
+ $('heatLevel').value='373.15'
+ $('surfaceField').onchange=()=>{
+  cam.zoom=1
+  if(['cutaway','threshold'].includes($('surfaceField').value))cam={yaw:-.39,pitch:.51,zoom:1}
+  showVolume()
+ }
+ $('dissect').onclick=()=>{
+  $('surfaceField').value='cutaway'
+  $('faceLevel').value=plane===2?layer:D.hottest[0]
+  cam={yaw:-.39,pitch:.51,zoom:1}
+  visit('surface')
+ }
+ const refreshSelection=()=>{
+  if(selectionRequest)return
+  selectionRequest=requestAnimationFrame(()=>{selectionRequest=0;if(!$('surface').hidden)showVolume()})
+ }
+ $('faceLevel').oninput=$('heatLevel').oninput=refreshSelection
+ $('lowerPlane').onclick=()=>{$('faceLevel').stepDown();showVolume()}
+ $('raisePlane').onclick=()=>{$('faceLevel').stepUp();showVolume()}
+ $('thermalReset').onclick=()=>{$('heatLevel').value='373.15';showVolume()}
  list('#camera button').forEach(b=>b.onclick=()=>{
   const opt=b.dataset.view
   if(opt==='in'||opt==='out'){
@@ -311,7 +381,14 @@ function surfaceEvents(){
    return
   }
   let j=hoverFace(...xy(volume,e)),field=$('surfaceField').value
-  if(j<0){$('faceAt').textContent='Point to a face for its value and location';return}
+  if(j<0){$('faceAt').textContent=surfaceHint();return}
+  if(selection){
+   const id=selection.index[j]
+   const i=id%N[0],m=Math.floor(id/N[0])%N[1],l=Math.floor(id/(N[0]*N[1]))
+   const coordinates=[i,m,l].map((a,b)=>fmt(pos(b,a),2)).join(', ')
+   $('faceAt').textContent='Cell '+(1+Math.floor(i/6))+'  ·  '+info(selection.temperature[id],'solid')+'  ·  ('+coordinates+') mm'
+   return
+  }
   const xyz=get(field==='exterior'?'outer':'wall'),off=j*12
   const tri=xyz[off+6]===xyz[off+9]&&xyz[off+7]===xyz[off+10]&&xyz[off+8]===xyz[off+11],n=tri?3:4
   let p=[0,0,0]
@@ -479,7 +556,7 @@ async function go(id){
  window.scrollTo(0,0)
  const required={
   overview:[],flow:['plan','planIDs','disc','speed','t','p'],
-  surface:['outer','wall','exterior','wt','q','shear','yp'],cells:['solid'],
+  surface:['outer','wall','exterior','wt','q','shear','yp','solid'],cells:['solid'],
   original:['pic_'+D.gallery[frame].key],design:[]
  }[id]
  try{
@@ -507,7 +584,14 @@ function visit(id){
  if(location.hash===fragment)go(id)
  else location.hash=fragment
 }
-function route(){go(location.hash.slice(2))}
+function route(){
+ const id=location.hash.slice(2)
+ if(id==='cutaway'||id==='hot'){
+   $('surfaceField').value=id==='hot'?'threshold':'cutaway'
+   cam={yaw:-.39,pitch:.51,zoom:1}
+   go('surface')
+ }else go(id)
+}
 function start(){
  const entries=[['Peak cell temperature',fmt(M.t_peak),'K'],['Mixed outlet',fmt(M.Tmix,4),'K'],
                 ['Static pressure drop',fmt(M.pdrop),'Pa'],['Heat to coolant',fmt(M.qfluid,3),'W']]

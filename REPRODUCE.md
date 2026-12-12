@@ -99,14 +99,31 @@ The laminar model uses the same mesh as the reference. Use the full reference wo
 
 The final three commands solve width-averaged conduction problems. They need no Fluent licence. A separate comparison of prescribed gap positions in three dimensions uses the same initial and boundary conditions as the reference. The scalar objective in the screen is maximum cell temperature for a fixed amount of aluminium.
 
+## Reconstruct the spatial analyses
+
+After creating the full reference solution and the local atlas, use the following sequence to regenerate the competing elbow maxima, clipped plate balances, isothermal-base comparison and hot-volume figures. The last command uses Node.js 20 or later to compare the face geometry of the interactive cutaway to the control volumes.
+
+~~~powershell
+.\.venv\Scripts\python.exe src/turns.py
+.\.venv\Scripts\python.exe src/plate_balance.py
+.\.venv\Scripts\python.exe src/ideal.py
+.\.venv\Scripts\python.exe src/ideal_maps.py
+.\.venv\Scripts\python.exe src/hot_volume.py
+.\.venv\Scripts\python.exe src/regions.py
+node viewer/check_interior.cjs
+~~~
+
+The ideal-base comparison uses both cosine modes and an independently discretised finite-volume operator. The clipping procedure integrates a constant flux on the portion of each polygon lying upstream of the x cut. The region selector uses the centre temperature and the exact volume of every retained grid element.
+
 ## Repeat the design study
 
 The optional sheet study uses the original liquid passages. Films of solid aluminium occupy selected gaps. A gap number denotes the cell immediately preceding it in increasing x. As the stack lengthens, the two end margins decrease equally.
 
-The browser solves the width-averaged problem locally. To rebuild all 1,486 records after the three conduction commands above, run the first two commands below. The last two, which require Node.js, are optional and compare the browser temperatures with the two Python methods.
+The browser solves the width-averaged problem locally. To rebuild all 1,486 records after the three conduction commands above, run the first three commands below. The last two, which require Node.js, are optional and compare the browser temperatures with the two Python methods.
 
 ~~~powershell
 .\.venv\Scripts\python.exe src/thickness.py
+.\.venv\Scripts\python.exe src/appendix_plots.py
 .\.venv\Scripts\python.exe src/study_data.py
 node viewer/validate.cjs
 .\.venv\Scripts\python.exe src/study_data.py --verify
@@ -119,9 +136,17 @@ After the complete three-grid reference plan, use this sequence to generate each
 .\.venv\Scripts\python.exe src/sequence.py plans/design.json
 .\.venv\Scripts\python.exe src/process_results.py --plan plans/design.json
 .\.venv\Scripts\python.exe src/variant_fields.py
+$cases = Import-Csv data/design/solutions.csv
+foreach ($case in $cases) {
+    if ($case.gaps) {
+        .\.venv\Scripts\python.exe src/footprint.py $case.study
+        if ($LASTEXITCODE -ne 0) { throw "Sheet balance failed" }
+    }
+}
+.\.venv\Scripts\python.exe src/exchange_maps.py
 ~~~
 
-The files under **viewer** store the placement rankings and sections shipped with this release. The last command replaces the section file with the results in the local working tree. To combine these with locally generated reference fields after the atlas export, run the next command.
+The files under **viewer** store the placement rankings and sections shipped with this release. The section exporter replaces the section file with the results in the local working tree. To combine these with locally generated reference fields after the atlas export, run the next command.
 
 ~~~powershell
 .\.venv\Scripts\python.exe src/web_atlas.py

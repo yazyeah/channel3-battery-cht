@@ -73,20 +73,34 @@
 <section id="surface" hidden>
 <div class="head"><div><span class="kicker"><em>02</em> &nbsp; / &nbsp; Surface fields</span><h2>Three-dimensional surfaces</h2><small>Drag to rotate, select a face to inspect it and use + or − to zoom.</small></div>
 <div class="controls">
-<select id="surfaceField" aria-label="Surface field"><option value="wt">Wetted wall temperature</option><option value="q">Heat flux into liquid</option><option value="shear">Wall shear stress</option><option value="yp">Wall y⁺</option><option value="exterior">Full exterior temperature</option></select>
+<select id="surfaceField" aria-label="Surface field"><option value="wt">Wetted wall temperature</option><option value="q">Heat flux into liquid</option><option value="shear">Wall shear stress</option><option value="yp">Wall y⁺</option><option value="exterior">Full exterior temperature</option><option value="cutaway">Cutaway of the cells</option><option value="threshold">Hot volume</option></select>
 <div class="segs" id="camera"><button data-view="top">Plan</button><button data-view="front">Front</button><button data-view="iso">Reset</button><button data-view="out" aria-label="Zoom out">−</button><button data-view="in" aria-label="Zoom in">+</button></div>
 </div></div>
+<div id="internalControls" hidden>
+<div id="removeControl" class="slider">
+<label for="faceLevel">Cut height</label>
+<button id="lowerPlane" aria-label="Lower the horizontal cut">−</button>
+<input type="range" id="faceLevel" min="0" max="43" step="1">
+<button id="raisePlane" aria-label="Raise the horizontal cut">+</button>
+<output id="cutPosition" for="faceLevel"></output>
+</div>
+<div id="thresholdControl" class="slider">
+<label for="heatLevel">Warmer than</label><input type="range" id="heatLevel" min="295" max="380" step="0.05" value="373.15">
+<output for="heatLevel" id="thresholdPosition"></output>
+<button id="thermalReset" aria-label="Reset the temperature threshold to 373.15 K">Reset</button>
+</div>
+</div>
 <div class="panel"><div class="split"><h3 id="viewLabel"></h3><small id="faces"></small></div>
 <canvas id="volume" width="1752" height="876" tabindex="0" aria-label="Interactive 3D model. Use arrow keys to rotate and plus or minus to zoom."></canvas>
 <div class="split"><span class="read" id="faceAt"></span><small>Axes in millimetres &nbsp;·&nbsp; Orthographic projection</small></div>
 </div>
 <div class="blockfoot"><div id="surfaceLegend" class="legend"></div><div id="surfaceStats" class="values"></div></div>
-<div class="note"><strong>Face quantities.</strong> Each polygon retains its native face value. No lighting is applied to the colours. A positive wall heat flux enters the coolant. The exterior includes the plate and exposed cell faces. The six port openings are excluded.</div>
+<div class="note" id="boundaryNote"><strong>Face quantities.</strong> Each polygon retains its native face value. No lighting is applied to the colours. A positive wall heat flux enters the coolant. The exterior includes the plate and exposed cell faces. The six port openings are excluded.</div><div class="note" id="cellNote" hidden></div>
 </section>
 <section id="cells" hidden>
 <div class="head"><div><span class="kicker"><em>03</em> &nbsp; / &nbsp; Solid sections</span><h2>Temperature inside the cells</h2><small>Select a plane and move the slider to step between control-volume centres.</small></div><div class="controls">
 <select id="orientation" aria-label="Cell section normal"><option value="2">Horizontal · z</option><option value="1">Longitudinal · y</option><option value="0">Transverse · x</option></select>
-<button id="hotspot">Hottest layer</button>
+<button id="hotspot">Hottest layer</button><button id="dissect">View in 3D</button>
 <label class="check"><input id="localScale" type="checkbox">Local scale</label>
 </div></div>
 <div class="panel">

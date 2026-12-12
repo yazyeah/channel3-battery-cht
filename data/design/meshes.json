@@ -40,5 +40,19 @@
       11
     ],
     "insert_width_mm": 1.0
+  },
+  "medium_even": {
+    "level": "medium",
+    "sha256": "8f51c297fa3978141be07764422c8ea3efd219598f1d28c023c26bab53119f23",
+    "volumes": 508513,
+    "positions": [
+      1,
+      3,
+      5,
+      7,
+      9,
+      11
+    ],
+    "insert_width_mm": 1.0
   }
 }

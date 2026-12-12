@@ -113,6 +113,82 @@ def cell_volumes(metadata, fields, reported):
     return power
 
 
+def regions(metadata, fields):
+    x, y, z = [[b - a for a, b in zip(axis, axis[1:])] for axis in metadata["axes"]]
+    reported = rows(DATA / "reference/regions.csv")
+    separate = rows(DATA / "reference/cell_regions.csv")
+    require(len(reported) == 15 and len(separate) == 12, "Selection table size")
+    # Independently reconstruct volumes in cubic centimetres using the three axes.
+    volumes = [dz * dy * dx / 1000 for dz in z for dy in y for dx in x]
+    total = math.fsum(volumes)
+    check("Total volume cm3", total, 33.6 * 14.8 * 11.5, 1e-7)
+    temperatures = [u + 293.15 for u in fields["solid"]]
+    for row in reported:
+        threshold = float(row["threshold_K"])
+        ids = [i for i, t in enumerate(temperatures) if t > threshold]
+        require(len(ids) == int(row["count"]), f"Number of volumes above {threshold} K")
+        volume = math.fsum(volumes[i] for i in ids)
+        check("Volume above threshold", volume, float(row["volume_cm3"]), 2e-5)
+        check("Percentage above threshold", 100 * volume / total, float(row["percent"]), 3e-7)
+        mean = math.fsum(volumes[i] * temperatures[i] for i in ids) / volume
+        check("Mean above threshold", mean, float(row["mean_K"]), 1e-7)
+        col = "pct_over_" + str(threshold).replace(".", "_")
+        if col in separate[0]:
+            split = [[] for _ in range(12)]
+            for i in ids:
+                split[(i % 72) // 6].append(volumes[i])
+            for i, parts in enumerate(split):
+                check("Fraction per cell", math.fsum(parts) * 1200 / total, float(separate[i][col]), 5e-7)
+    return len(reported)
+
+
+def plate_and_base(ref):
+    cuts = rows(DATA / "reference/plate_sections.csv")
+    for level in ("coarse", "medium", "fine"):
+        selection = [r for r in cuts if r["mesh"] == level]
+        require([float(r["x_mm"]) for r in selection] == [40, 110, 180, 250, 320, 366], level)
+        for r in selection:
+            net = float(r["from_cells_W"]) + float(r["from_air_W"]) - float(r["to_liquid_W"])
+            check("Aluminium section heat balance", net, float(r["axial_W"]), 1e-8)
+        end = selection[-1]
+        check("End of plate", float(end["axial_W"]), 0.0, 1e-6)
+        stats = json.loads(read(DATA / ("sensitivity/grid_" + level + ".json")))
+        check("Plate to liquid", float(end["to_liquid_W"]), stats["qfluid"], 1e-6)
+        check("Cells to plate", float(end["from_cells_W"]), stats["qcontact"], 1e-6)
+        check("Plate exterior", float(end["from_air_W"]), -stats["qambient_plate"], 1e-6)
+    ideal = rows(DATA / "sensitivity/isothermal.csv")
+    for boundary, r in zip([293.15, ref["base_T_min"], ref["base_T_avg"], ref["base_T_max"]], ideal, strict=True):
+        check("Base condition", float(r["tb_K"]), boundary)
+        check("Uniform-base heat balance", sum(float(r[k]) for k in ("base_W","top_W","side_W")), ref["qgen"], 1e-6)
+    require(float(ideal[1]["peak_K"]) < ref["t_peak"] < float(ideal[3]["peak_K"]), "Temperature bracket")
+    modes = rows(DATA / "sensitivity/isothermal_modes.csv")
+    require(len(modes) == 24, "Isothermal cases and metrics")
+    for r in modes:
+        tol = .0015 if r["metric"] == "z_mm" else .00003
+        check("Modal truncation", float(r["cosine_64"]), float(r["cosine_128"]), .00003)
+        check("Finite volume to series", float(r["extrapolated"]), float(r["cosine_128"]), tol)
+    return len(cuts), len(ideal)
+
+
+def sheet_fluxes(name, item):
+    sheets = rows(DATA / ("design/sheets/" + name + ".csv"))
+    direct = json.loads(read(DATA / ("design/sheets/" + name + ".json")))
+    require([int(row["gap"]) for row in sheets] == item["gaps"], name + " sheet numbers")
+    for sheet, width in zip(sheets, item["widths"], strict=True):
+        check("Sheet thickness", float(sheet["thickness_mm"]), width)
+        lateral = float(sheet["left_in_W"]) + float(sheet["right_in_W"])
+        check("Signed heat input", lateral, float(sheet["received_W"])-float(sheet["returned_W"]), 1e-6)
+        check("Sheet heat output", lateral,
+              math.fsum(float(sheet[k]) for k in ["to_top_W","to_sides_W","to_plate_W"]), 1e-6)
+        check("Sheet foot flux", float(sheet["foot_flux_mean_W_m2"]) * width * .000148,
+              float(sheet["to_plate_W"]), 1e-6)
+        check("Contact temperature", float(sheet["sheet_face_mean_K"])-float(sheet["plate_face_mean_K"]),
+              float(sheet["jump_K"]), 1e-6)
+    for col, key in [("to_plate_W", "foot_W"),("received_W","total_in_W"),("returned_W","return_W")]:
+        check("Sheet heat " + col, math.fsum(float(row[col]) for row in sheets), direct[key], 1e-6)
+    check("Heat into plate", direct["foot_W"], item["foot"], 1e-6)
+
+
 def wall_area(points, j):
     # The vector area of a quadrilateral is half the cross product of its diagonals.
     start = 12 * j
@@ -189,6 +265,8 @@ def designs():
     for s, r in zip(sections, records):
         name = r["study"]
         cells = rows(DATA / "design/cells" / (name + ".csv"))
+        if s["gaps"]:
+            sheet_fluxes(name, s)
         require(len(cells) == 12 and s["level"] == r["grid"], name)
         means = [float(c["T_mean"]) for c in cells]
         check(name + " spread", max(means)-min(means), s["spread"])
@@ -221,6 +299,9 @@ def main():
         check("Atlas " + k, value, ref[k])
     power = cell_volumes(metadata, fields, ref)
     heat, mixed, dp, yplus = channels(metadata, fields, ref)
+    levels = regions(metadata, fields)
+    cuts, limits = plate_and_base(ref)
+    print(f"{levels} volume selections, {cuts} plate sections and {limits} isothermal bases checked.")
     placements = rows(DATA / "screen/level2.csv")
     require(len(set(r["positions"] for r in placements)) == math.comb(11, 6), "Layout count")
     winner = min(placements, key=lambda r: float(r["peak"]))

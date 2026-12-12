@@ -40,6 +40,20 @@ The pressure-based solver runs in double precision on four processes. Hybrid ini
 - Temperatures described as volume extrema are control-volume values. Native Fluent contours can be interpolated to nodes. A local wall maximum close to a sharp velocity inlet depends on spatial resolution.
 - Grid estimates fit a power law to unequal effective spacings proportional to the inverse cube root of the total grid count. Set the extrapolated value and grid index aside when no positive fitted order exists.
 
+## The hot region and the plate
+
+For each temperature level the atlas selects full cell control volumes with a centre value strictly above that level. The volume fraction is the sum of their volumes divided by 5,718.72 cm³. Neighbouring selected elements share no visible face. The visible boundary follows the mesh and can therefore be stepped. A cutaway removes just the nearer half of cells 4 through 9 above the selected layer. Temperatures on newly exposed faces are those of the retained elements.
+
+To find the heat crossing a plane at x, integrate the heat entering the aluminium between the ports and x, then subtract the heat removed by the liquid there. Positive values indicate conduction in increasing x. Where a plane intersects a face, the flux is weighted by the area on the port side. The [integrated load](data/reference/plate_sections.csv) tends to zero at the end of the plate.
+
+## Ideal base and spreaders
+
+A second problem retains the original material and heating in the 336 × 148 × 115 mm stack and replaces the cold plate by a spatially uniform base. Symmetry about both horizontal midpoints permits a cosine expansion. For half-width a and in-plane conductivity k, the wavenumbers solve kλ tan(λa) = h. The z-dependent modes satisfy fixed temperature at the bottom and convective cooling at the top. A uniform base at 293.15 K gives the coldest possible bound within this passive model. Setting the base to the minimum or maximum contact temperature in the conjugate solution brackets the corresponding non-uniform conjugate prediction. [Series convergence](data/sensitivity/isothermal_modes.csv) and a [separate finite-volume solution](data/sensitivity/isothermal_fv.csv) quantify the approximation.
+
+The placement model averages the energy equation over the 148 mm cell width. A distributed term 2h(T − 300 K)/0.148 m accounts for convection on the two broad external sides. The top and two ends retain their film conditions. Heat generation occurs only in the cells. The base is fixed at 296 K. The mesh resolves each cell by eight columns and 48 vertical layers at the finer screening resolution. The ranking minimises peak temperature at fixed total added thickness. For ties within the stated rounding, the spread of cell means and then the gap identifier set the order.
+
+In the 3-D design runs a coupled aluminium plate replaces the prescribed base. Sheets of full height and width conduct directly to their narrow feet. Their volume increases the stack length, while the volume and power of the twelve cells remain unchanged. The liquid geometry stays fixed. The reported mass is the additional aluminium only. The sheet study is thermal and idealises electrical isolation, mechanical fit, cell swelling and contact construction.
+
 ## Literature
 
 The input dimensions, material properties and prescribed operating conditions follow the University of Dundee DI41015 Computer Aided Engineering I conjugate heat-transfer exercise. The provided brief and CAD file are omitted from this repository.
