@@ -1,0 +1,37 @@
+<section id="guide" hidden>
+ <div class="head">
+  <div><span class="kicker"><em>00</em> &nbsp; / &nbsp; Reading guide</span><h2>From the inlet to the hottest cell</h2>
+   <small>Select a view below to explore the fields behind the paper. All temperatures are in kelvin.</small></div>
+  <div class="controls"><a class="link" href="#/overview">Overview ↑</a></div>
+ </div>
+ <div class="guide-line">
+  <div><p class="eyebrow">01 &nbsp; / &nbsp; Reference solution</p><h3>Flow and temperature</h3><p>The three passages run independently from the positive <i>y</i> edge to the negative <i>y</i> edge. A is the inner passage, B the middle and C the outer.</p></div>
+  <div class="directory">
+   <a href="#/flow"><strong>Coolant</strong><span>Follow a bend through 1,298 swept sections. Cuts 1–6 on B locate the sections in the paper.</span></a>
+   <a href="#/reverse"><strong>Flow reversal</strong><span>Inspect signed axial velocity on internal planes. A negative value here is local return flow inside the bore.</span></a>
+   <a href="#/surface"><strong>Surfaces</strong><span>Rotate the bores and select a wall field. Positive heat flux denotes heat entering the coolant.</span></a>
+   <a href="#/plate"><strong>Plate sections</strong><span>Cut through aluminium and liquid together. At x = 183 mm, the plane crosses all six long legs.</span></a>
+   <a href="#/cells"><strong>Cell sections</strong><span>Use Hottest layer to find the internal peak. Cell numbers increase from the port end of the stack.</span></a>
+   <a href="#/hot"><strong>Hot material</strong><span>Choose a temperature to isolate the volume above that value. The levels describe the field and carry no safety classification.</span></a>
+   <a href="#/sampling"><strong>Surface sampling</strong><span>Move a square over any exposed cell surface. Compare its average with the internal peak of <span id="readingPeak"></span>.</span></a>
+  </div>
+ </div>
+ <div class="guide-line">
+  <div><p class="eyebrow">02 &nbsp; / &nbsp; Native data</p><h3>Fluent exports</h3><p>Native contours may interpolate values at mesh nodes. The interactive maps use the stored face or control-volume values. Compare scales before interpreting colours.</p></div>
+  <div class="directory">
+   <a href="#/original/speed-path"><strong>Pathlines</strong><span>See flow from the three inlet rakes and the speed change through each elbow.</span></a>
+   <a href="#/original/cell-hot"><strong>Internal section</strong><span>Inspect the near-peak layer at z = 92 mm. The top of the plate is z = 0.</span></a>
+   <a href="#/original"><strong>Full gallery</strong><span>Browse <span id="readingFrames"></span> Fluent images. The reference case contains 50 saved views. Each image identifies its source and whether its camera was saved.</span></a>
+  </div>
+ </div>
+ <div class="guide-line">
+  <div><p class="eyebrow">03 &nbsp; / &nbsp; Extensions</p><h3>Design comparisons</h3><p>Only the reference solution represents the original module at the specified operating point. Boundary and design changes are separate experiments.</p></div>
+  <div class="directory">
+   <a href="#/conditions" id="readingConditions" hidden><strong>Conditions</strong><span>Compare a modified boundary condition against a reference on the same grid. Select a pair to see its assumptions.</span></a>
+   <a href="#/contact"><strong>Base study</strong><span>Change the prescribed cell-base temperature and recompute conduction in the original stack.</span></a>
+   <a href="#/design"><strong>Sheet placement</strong><span>Move aluminium sheets in the reduced model. Switch to Fluent comparison to see three-dimensional solutions.</span></a>
+   <a href="#/gauges" id="readingWidths" hidden><strong>Sheet thickness</strong><span>Trade peak temperature against the range of cell means at a fixed mass. This model prescribes the temperature at the base.</span></a>
+  </div>
+ </div>
+ <p class="guide-notes">The field atlas and its calculations run in your browser. The <a href="https://github.com/yazyeah/channel3-battery-cht/blob/main/METHODS.md" target="_blank" rel="noopener noreferrer">model description</a> and <a href="https://github.com/yazyeah/channel3-battery-cht/blob/main/REPRODUCE.md" target="_blank" rel="noopener noreferrer">reproduction guide</a> give the boundary conditions, discretisation and data workflow.</p>
+</section>

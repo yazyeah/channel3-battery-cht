@@ -152,10 +152,16 @@ def run(source,output,prefix='',names=None,preview=False):
     md=readj(wd/'native_images.json')
     out=Path(output)
     out.mkdir(exist_ok=True,parents=True)
-    manifest={}
+    record=wd/'print_metadata.json'
+    manifest=readj(record) if names and record.is_file() else {}
+    if names:
+        assert set(names)<=md.keys()
+        manifest={key:row for key,row in manifest.items() if key in md and row['native_sha']==md[key]['sha256']}
     for k,r in md.items():
         if names and k not in names:continue
-        size=51.52 if prefix.startswith('layout_') or k in ['cell-x29','cell-x185','cell-x337'] else 78.24
+        small=prefix.startswith('layout_') or (not prefix and k in ['cell-x29','cell-x185','cell-x337','cell-vertical','cell-y68'])
+        small=small or (prefix=='detail-' and k=='cell-flank')
+        size=51.52 if small else 78.24
         manifest[k]=frame(wd,k,r,out,size,prefix,preview)
         print(k,'OK',flush=True)
         write(wd/'print_metadata.json',manifest)

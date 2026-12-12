@@ -172,7 +172,7 @@ def volume(d,out,scale=1.,mode='slice'):
         line=skin.extract_feature_edges(feature_angle=60.,boundary_edges=True,non_manifold_edges=False,
                              feature_edges=True,manifold_edges=False)
         p.add_mesh(line,color='#18273C',line_width=1.6*scale,lighting=False)
-    floor=pv.read(str(d.work.parents[0]/'cad'/'plate.stl'))
+    floor=pv.read(str(d.work.parents[0]/'cad'/'display'/'plate.stl'))
     floor.points[:,:2]*=-1
     floor.points[:,0]+=29.
     floor=floor.clean(tolerance=.00005,absolute=True).compute_normals(split_vertices=True,feature_angle=30.,auto_orient_normals=True)

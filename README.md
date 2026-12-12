@@ -1,6 +1,6 @@
 # Conjugate heat transfer in a twelve-cell LiFePO₄ module
 
-**[Open the interactive field atlas](https://yazyeah.github.io/channel3-battery-cht/)** · [Model and numerical methods](METHODS.md) · [Reproduction guide](REPRODUCE.md) · [Data dictionary](data/README.md)
+**[Open the interactive field atlas](https://yazyeah.github.io/channel3-battery-cht/)** · [Reading guide](https://yazyeah.github.io/channel3-battery-cht/#/guide) · [Model and numerical methods](METHODS.md) · [Reproduction guide](REPRODUCE.md) · [Data dictionary](data/README.md)
 
 <p align="center">
 <a href="https://yazyeah.github.io/channel3-battery-cht/"><img src="docs/cover.png" width="480" alt="Exploded view of the cells, three return channels and the sectioned aluminium plate"></a>
@@ -21,10 +21,11 @@ The atlas opens without an account or an Ansys installation. [Build a single off
 | [Surfaces](https://yazyeah.github.io/channel3-battery-cht/#/surface) | Rotatable wetted surfaces and module exterior, with individual face probes for temperature, shear stress, heat flux and wall y⁺ |
 | [Plate sections](https://yazyeah.github.io/channel3-battery-cht/#/plate) | Move orthogonal cutting planes through 886,716 liquid and metal volumes, isolate the aluminium and zoom in on individual bores |
 | [Cells](https://yazyeah.github.io/channel3-battery-cht/#/cells) | 107,712 solid temperatures on 44 horizontal, 34 longitudinal and 72 transverse planes |
+| [Surface sampling](https://yazyeah.github.io/channel3-battery-cht/#/sampling) | Move a square over the five exposed cell faces or find its warmest position for any whole-millimetre width between 4 and 60 mm |
 | [Base study](https://yazyeah.github.io/channel3-battery-cht/#/contact) | Recalculate the temperature field after smoothing the contact temperature, setting a uniform base or cooling one footprint |
 | [Cutaway](https://yazyeah.github.io/channel3-battery-cht/#/cutaway) | Open the central six cells at any of 44 levels to expose the vertical temperature gradient |
 | [Hot volume](https://yazyeah.github.io/channel3-battery-cht/#/hot) | Select a temperature and inspect the material above it, including its volume, mean and surface geometry |
-| [Fluent](https://yazyeah.github.io/channel3-battery-cht/#/original) | 50 original exports with graphics-object and camera names. The reference case stores 50 of these views. The [gallery index](data/gallery.csv) identifies the solution behind each image |
+| [Fluent](https://yazyeah.github.io/channel3-battery-cht/#/original) | 76 original exports with graphics-object and camera names. The reference case stores 50 of these views. The [gallery index](data/gallery.csv) identifies the solution behind each image |
 | [Design](https://yazyeah.github.io/channel3-battery-cht/#/design) | Move heat spreaders in a two-dimensional model or traverse every cell and sheet in selected three-dimensional Fluent solutions |
 | [Thickness allocation](https://yazyeah.github.io/channel3-battery-cht/#/gauges) | Redistribute a fixed mass across six sheets, inspect the temperature change relative to equal gauges and explore the two thermal objectives |
 
@@ -59,6 +60,8 @@ The mean contact temperature is 295.65 K. Nearly all of the rise from the inlet 
 The hottest exposed face is on the long side, 0.98 K below the internal peak. A measurement on the upper surface would miss the peak by at least 4.74 K. The [volume statistics](data/reference/regions.csv) weight each element by its physical volume. At a threshold of 373.15 K the selected material spans all twelve cells and occupies **42.47%** of the stack. Only **1.46%** exceeds 380 K, entirely inside cells 4–9. The two temperatures are descriptive levels.
 
 [![Cell material above 373.15, 378 and 380 K](figures/thresholds.png)](https://yazyeah.github.io/channel3-battery-cht/#/hot)
+
+A [12 mm square](https://yazyeah.github.io/channel3-battery-cht/#/sampling) on either long side averages at most 379.27 K. At 40 mm the maximum reading falls to 378.16 K, about 2.20 K below the hottest control volume. The [five exposed faces](figures/apertures.png) and [optimal sampling locations](data/thermometry/locations.csv) isolate spatial averaging from sensor contact effects.
 
 In the aluminium, heat flows back towards the ports at x = 110 mm (3.16 W) and towards the far bends at x = 320 mm (2.95 W). The [section balances](data/reference/plate_sections.csv) follow the energy entering the plate from the cells and air and leaving through the wetted wall.
 
@@ -113,7 +116,7 @@ A separate design study keeps the channel geometry, generating volume and inlet 
 
 ### Coupled response
 
-The [design view](https://yazyeah.github.io/channel3-battery-cht/#/design) separates two calculations. **Placement model** solves an averaged conduction equation in the browser. Select two gaps to move a sheet. **Fluent comparison** shows completed three-dimensional runs on the same grid level. Choose a shared temperature scale to compare the fields directly. The slider moves the same section through both stacks. The archive includes all **654,144 solid temperatures** in the cells and sheets of **13 paired configurations**, covering 312 layers in y. Expand **Temperature change inside each cell** to subtract two solutions at matching local coordinates. The table uses the full volume.
+The [design view](https://yazyeah.github.io/channel3-battery-cht/#/design) separates two calculations. **Placement model** solves an averaged conduction equation in the browser. Select two gaps to move a sheet. **Fluent comparison** shows completed three-dimensional runs on the same grid level. Choose a shared temperature scale to compare the fields directly. The slider moves the same section through both stacks. The archive includes all **722,688 solid temperatures** in the cells and sheets of **14 paired configurations**, covering 340 layers in y. Expand **Temperature change inside each cell** to subtract two solutions at matching local coordinates. The table uses the full volume.
 
 The second placement screen distributes 24 mm of combined thickness among six to eleven equal sheets. A 4 mm maximum sheet thickness and 3 mm end margins define this separate study. [All 1,024 arrangements](data/screen/counts_high.csv) are included.
 
@@ -130,6 +133,7 @@ The second placement screen distributes 24 mm of combined thickness among six to
 | medium | Reference | — | 0.0000 | 380.374 | 1.375 | 88.966 | 110.24 |
 | medium | Offset | 6 × 1 | 0.2755 | 325.134 | 1.295 | 123.611 | 110.24 |
 | medium | Alternating | 6 × 1 | 0.2755 | 324.631 | 0.661 | 123.841 | 110.24 |
+| medium | Alternating | 6 × 4 | 1.1021 | 306.957 | 0.600 | 134.672 | 110.24 |
 | fine | Reference | — | 0.0000 | 380.361 | 1.372 | 88.993 | 110.66 |
 | fine | Alternating | 6 × 1 | 0.2755 | 324.583 | 0.654 | 123.896 | 110.66 |
 

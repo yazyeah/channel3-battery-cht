@@ -165,11 +165,18 @@ def plate_stl(step,folder,cut=False):
     gmsh.model.mesh.generate(2)
     gmsh.option.setNumber("Mesh.Binary",1)
     target=folder/('open_plate.stl' if cut else 'plate.stl')
-    if target.is_file():
-        print('Retaining existing',target)
-    else:
-        gmsh.write(str(target))
+    gmsh.write(str(target))
     gmsh.model.remove()
+
+
+def display_meshes():
+    """Create the same two context surfaces in a fresh Gmsh session on every run."""
+    start()
+    try:
+        for cut in (False,True):
+            plate_stl(OUT/'reference/analytic/Plate.step', ROOT/'work/cad/display',cut)
+    finally:
+        gmsh.finalize()
 
 
 def main():
@@ -198,8 +205,6 @@ def main():
             audit[file]=compare(dest/'analytic'/file,dest/'revolved'/file)
         if opts.original:
             audit['original']=compare(dest/'analytic/Module.step',ROOT/'inputs/3.STEP',True)
-        if opts.stl:
-            for cut in (False,True):plate_stl(dest/'analytic/Plate.step',ROOT/'work/cad',cut)
         (dest/'comparison.json').write_text(json.dumps(audit,indent=2))
         for k,v in audit.items():
             if k!='dimensions':
@@ -207,6 +212,7 @@ def main():
                       max(t['abs_symmetric_difference_mm3'] for t in v))
     finally:
         gmsh.finalize()
+    if opts.stl:display_meshes()
 
 
 if __name__=='__main__':main()

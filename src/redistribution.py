@@ -229,8 +229,17 @@ def run(mode):
     def one(rep):
         current=restore('sst_fine',0) if public else raw('sst_fine',rep)
         selected=OPTIONS[:1] if trial else OPTIONS
+        if public:
+            supplied={r['mm'] for r in readj(ROOT/'data/design/wet.json')}
+            selected=[q for q in OPTIONS if q[1] in supplied]
+            assert selected and len(selected)==len(supplied)
         details=[compute(current,restore(stem,mm) if public else raw(stem,rep),mm) for stem,mm in selected]
         folder=store/rep
+        if public and len(details)<len(OPTIONS):
+            folder.mkdir(parents=True,exist_ok=True)
+            table(folder/'metrics.csv',[v[0] for v in details])
+            print('All available measurements recomputed. The paired thickness figure requires both designs.')
+            return [v[0] for v in details],[],None
         if trial:details=details+details
         cmaps,limits=plot_data(current,details,folder)
         out=folder if trial or rep=='b' or public else ROOT/'report/figures'

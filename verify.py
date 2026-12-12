@@ -678,8 +678,49 @@ def operating(metadata, fields):
     print(len(book["groups"]),"boundary changes and",start,"matched station and face values.")
 
 
+def liquid_grid():
+    folder=DATA/"flow"
+    if not folder.exists():
+        return
+    summary=json.loads(read(folder/"summary.json"))
+    mesh=json.loads(read(folder/"mesh.json"))
+    limits=rows(folder/"branches.csv")
+    turns=[t for t in rows(DATA/"sensitivity/turns.csv") if t["grid"]=="flow4"]
+    reverse=rows(folder/"measurements.csv")
+    require(len(limits)==len(turns)==len(reverse)==3,"Three fluid-only passages")
+    require(summary["n"]==mesh["volumes"]==int(turns[0]["n_liquid"]),"Fluid volume count")
+    check("Mean pressure drop",math.fsum(float(t["pdrop"]) for t in limits)/3,summary["pdrop"])
+    check("Maximum y+",max(float(t["ymax"]) for t in limits),summary["ymax"])
+    check("Maximum speed",max(float(t["full_peak"]) for t in turns),summary["vmax"])
+    iters=rows(folder/"iterations.csv")
+    check("Iterations",float(iters[-1]["step"]),summary["iterations"])
+    check("Largest residual",float(iters[-1]["rmax"]),summary["rmax"],1e-15)
+    check("Last maximum speed",float(iters[-1]["vmax"]),summary["vmax"])
+    require(not summary["tests_failed"] and summary["rmax"]<2e-7,"Fluid-only solution")
+    count=0
+    for branch,t,record in zip(limits,turns,reverse):
+        k=branch["branch"]
+        require(k.upper()==record["passage"]==t["passage"],"Branch identifier")
+        stations=rows(folder/(k+".csv"))
+        require(len(stations)==int(record["between"]),"Number of interior planes")
+        check("Local peak",float(t["full_peak"]),float(branch["max_speed"]))
+        check("Mass flow",float(branch["mdot"]),1073.55*math.pi*0.005**2*0.128,1.e-11)
+        for i,line in enumerate(stations,1):
+            require(int(line["plane"])==i,"Section index")
+            net=float(line["net_kg_s"])
+            check("Conservation",net,float(branch["mdot"]),1.1e-8)
+            check("Reversed flux",100*float(line["reverse_kg_s"])/net,float(line["fraction_pct"]))
+        peak=max(stations,key=lambda u:float(u["fraction_pct"]))
+        check("Distance",float(peak["s_mm"]),float(record["s_mm"]))
+        check("Reverse fraction",float(peak["fraction_pct"]),float(record["fraction_pct"]))
+        count+=(1+len(stations))*int(t["n_section"])
+    require(count==summary["n"],"Section sums reproduce total liquid mesh")
+    print(f"Hydraulic comparison on {count:,} fluid volumes checked.")
+
+
 def main():
     n = manifest()
+    liquid_grid()
     metadata, fields = load_atlas()
     ref = json.loads(read(DATA / "reference/summary.json"))
     for k, value in metadata["metrics"].items():

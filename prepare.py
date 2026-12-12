@@ -16,9 +16,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("levels", nargs="*", metavar="GRID", help="coarse, medium, fine")
     parser.add_argument("--design", action="store_true", help="generate the extra meshes for plans/design.json")
+    parser.add_argument("--flow", action="store_true", help="build the isothermal momentum grid")
     args = parser.parse_args()
-    if not args.levels and not args.design:
-        parser.error("Choose one or more levels or --design.")
+    if not args.levels and not args.design and not args.flow:
+        parser.error("Choose one or more levels, --design or --flow.")
     if any(v not in ("coarse","medium","fine") for v in args.levels):
         parser.error("Unknown grid. The available grids are coarse, medium and fine.")
     for folder in ["work", "work/mesh", "work/tmp", "results", "results/verification", "review", "report/figures", "report/native"]:
@@ -32,11 +33,20 @@ def main():
         book = json.loads((ROOT / "data/design/meshes.json").read_text())
         chosen.extend(book.keys())
         official.update(book)
+    if args.flow:
+        flow_file = ROOT / "data/flow/mesh.json"
+        if not flow_file.exists():
+            raise ValueError("The optional isothermal mesh is absent from this release.")
+        chosen.append("flow4")
+        official["flow4"] = json.loads(flow_file.read_text())
     for name in chosen:
         base = ROOT / "work/mesh" / name
         out = base.with_suffix(".msh")
         if not out.exists():
-            if name in ("coarse", "medium", "fine"):
+            if name == "flow4":
+                from flow_grid import build
+                build()
+            elif name in ("coarse", "medium", "fine"):
                 mesh(name)
             else:
                 record = official[name]

@@ -20,10 +20,11 @@ The [online atlas](https://yazyeah.github.io/channel3-battery-cht/) requests onl
 python standalone.py
 ~~~
 
-A second check in Node.js rebuilds every element of the liquid and metal mesh and intersects it with the 43 reference planes.
+Three Node.js checks reconstruct the liquid and metal mesh at 43 planes, integrate finite measurement areas over 11,776 exposed faces and test the reduced-order thickness model.
 
 ```shell
 node viewer/check_plate.cjs
+node viewer/check_sampling.cjs
 node viewer/check_gauges.cjs
 ```
 
@@ -105,7 +106,7 @@ node viewer/check_plate.cjs b
 .\.venv\Scripts\python.exe src/plate_cuts.py
 ~~~
 
-The atlas exporter compares the two solutions' payloads and writes **review/Atlas.html** and **review/site**. If an inter-machine or graphics-driver difference prevents a byte match, inspect the comparison tables and use the released static assets for viewing. The parametric CAD builder creates two independent solid constructions of the plate and liquid domains. It compares STEP solids by Boolean intersection, writes the neutral models under **work/rebuilt**, and exports the two context surfaces used in the three-dimensional plots under **work/cad**. Rendering a new cover is optional and separate from the physical post-processing. After the CAD step, use Blender 4.5.3 with Python 3.11 for the illustration.
+The atlas exporter compares the two solutions' payloads and writes **review/Atlas.html** and **review/site**. If an inter-machine or graphics-driver difference prevents a byte match, inspect the comparison tables and use the released static assets for viewing. The parametric CAD builder creates two independent solid constructions of the plate and liquid domains. It compares STEP solids by Boolean intersection, writes the neutral models under **work/rebuilt**, and exports the two context surfaces used in the three-dimensional plots under **work/cad/display**. These surfaces provide visual context only. They are constructed from the analytic plate in a fresh Gmsh session even if an equivalent external STEP file is present. The numerical fields use the separate Fluent mesh. Rendering a new cover is optional and separate from the physical post-processing. After the CAD step, use Blender 4.5.3 with Python 3.11 for the illustration.
 
 ~~~powershell
 py -3.11 -m venv .render
@@ -230,6 +231,32 @@ To repeat the one-step sensitivity analysis at both masses, run these commands f
 .\.venv\Scripts\python.exe src/allocation_maps.py --source public --output review/transfer
 ~~~
 
+
+## Reconstruct temperatures over a finite area
+
+The [face temperatures](data/thermometry/faces.json) are piecewise constant on the exterior of the cells. Rows increase in the second in-plane coordinate and columns in the first, using the remaining axes in x, y, z order. The [area means and patch centres](data/thermometry/locations.csv) use millimetres and kelvin. The first command rebuilds the map from these tables. The second reads both local reference solutions.
+
+~~~powershell
+.\.venv\Scripts\python.exe src/aperture.py --released
+.\.venv\Scripts\python.exe src/aperture.py
+~~~
+
+## Regenerate the additional Fluent views
+
+Complete the laminar comparison, reference and design runs before exporting the corresponding images. The public gallery uses the raw Fluent PNGs. The plate exporter retains the contour colours and replaces the legend lettering for print. Parameters for each cut and camera are stored with the analysis code. The file paths are constructed from the local checkout.
+
+~~~powershell
+.\.venv\Scripts\python.exe src/scene_plans.py
+.\.venv\Scripts\python.exe src/sequence.py work/fine_details.json
+.\.venv\Scripts\python.exe src/native_qa.py native_detail_a native_detail_b
+.\.venv\Scripts\python.exe src/native_plates.py native_detail_a report/native --prefix detail-
+.\.venv\Scripts\python.exe src/native_qa.py native_lam_a native_lam_b
+.\.venv\Scripts\python.exe src/native_plates.py native_lam_a report/native --prefix lam-
+.\.venv\Scripts\python.exe src/sequence.py work/sheet_images.json
+.\.venv\Scripts\python.exe src/reload_check.py native_even_a native_even_b
+.\.venv\Scripts\python.exe src/native_qa.py native_even_a native_even_b
+.\.venv\Scripts\python.exe src/native_plates.py native_even_a report/native --prefix even-
+~~~
 
 ## Reconstruct the three-dimensional spreader views
 

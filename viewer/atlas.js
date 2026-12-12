@@ -6,7 +6,7 @@ const arrays={}
 const files=Object.create(null)
 const tasks=Object.create(null)
 const local=!D.external
-const pages=['overview','flow','surface','cells','original']
+const pages=['overview','guide','flow','surface','cells','sampling','original']
 if($('design'))pages.push('design')
 if($('contact'))pages.push('contact')
 if($('reverse'))pages.push('reverse')
@@ -637,11 +637,11 @@ async function go(id){
  $('problem').hidden=true
  $('busy').hidden=true
  for(const page of list('main section'))page.hidden=true
- for(const b of list('nav button'))b.setAttribute('aria-pressed',b.dataset.page===(id==='contact'?'cells':(id==='reverse'||id==='conditions')?'flow':id==='plate'?'surface':id==='gauges'?'design':id))
+ for(const b of list('nav button'))b.setAttribute('aria-pressed',b.dataset.page===((id==='contact'||id==='sampling')?'cells':(id==='reverse'||id==='conditions')?'flow':id==='plate'?'surface':id==='gauges'?'design':id))
  if($('lightbox').open)$('lightbox').close()
  window.scrollTo(0,0)
  const required={
-  overview:[],flow:['plan','planIDs','disc','speed','t','p'],
+  overview:[],guide:[],sampling:['outer','exterior'],flow:['plan','planIDs','disc','speed','t','p'],
   surface:['outer','wall','exterior','wt','q','shear','yp','solid',...(D.changes||[]).flatMap(r=>[r.temperature,r.flux])],cells:['solid'],
   original:['pic_'+D.gallery[frame].key],design:D.comparison?['stacks']:[],contact:['solid'],conditions:['operating'],reverse:['disc','normal'],plate:['prisms','metal','t'],gauges:(D.gauges||[]).map(batch=>batch.field)
  }[id]
@@ -654,6 +654,8 @@ async function go(id){
   $('busy').hidden=true
   const renders={flow:showBore,surface:showVolume,cells:showCells,original:showOriginal}
   if(renders[id])await renders[id]()
+  if(id==='guide')guidePage()
+  if(id==='sampling')sampleApp.show()
   if(id==='contact')setupContact()
   if(id==='conditions')showOperating()
   if(id==='reverse')setupReverse()
@@ -666,6 +668,8 @@ async function go(id){
   document.title='Channel 03 • '+(id==='overview'?'Thermal field atlas':$(id).querySelector('h2').textContent)
   if(id==='overview')$('method').textContent='Steady flow   /   '+D.cells.toLocaleString('en-US')+' control volumes'
   if(!['overview','original','design','surface'].includes(id))$('method').innerHTML='Reference solution &nbsp; / &nbsp; 0.128 <span class="si">m/s</span> per inlet'
+  if(id==='sampling')$('method').textContent='Area means   /   Original cell surfaces'
+  if(id==='guide')$('method').textContent='Guide to the accompanying results'
   if(id==='gauges')$('method').textContent='Prescribed plate trace   /   Fixed mass'
   if(id==='plate')$('method').textContent='Metal and coolant   /   886,716 control volumes'
   if(id==='conditions')$('method').textContent='Boundary conditions   /   Coarse conjugate solutions'

@@ -3,42 +3,19 @@ from pathlib import Path
 import numpy as np
 import pyvista as pv
 from geometry import ROOT,BRANCHES,centreline,audit_step
-import gmsh
 
 OUT=ROOT/'report'/'figures'
-WORK=ROOT/'work'/'cad'
+WORK=ROOT/'work'/'cad'/'display'
 for d in (OUT,WORK):d.mkdir(exist_ok=True,parents=True)
 PALETTE=['#215777','#148678','#CA682D']
 EDGE='#293E50'
 AL='#ABB9C1'
 
 def cad_surface(section=False):
-    if not (ROOT/'inputs/3.STEP').is_file():
-        name=WORK/('open_plate.stl' if section else 'plate.stl')
-        if not name.is_file():
-            raise FileNotFoundError('Create both display surfaces with parametric.py --stl first')
-        return display_surface(name,section)
-    gmsh.initialize()
-    gmsh.option.setNumber('General.Terminal',0)
-    occ=gmsh.model.occ
-    occ.importShapes(str(ROOT/'inputs/3.STEP'))
-    occ.synchronize()
-    bodies=gmsh.model.getEntities(3)
-    plate=min(bodies,key=lambda tag:occ.getBoundingBox(*tag)[2])
-    assert len(bodies)==13
-    occ.remove([b for b in bodies if b!=plate],recursive=True)
-    if section:
-        tool=occ.addBox(-400,-100,-7.5,500,200,60)
-        occ.cut([plate],[(3,tool)])
-    occ.synchronize()
-    gmsh.option.setNumber("Mesh.MeshSizeMax",4.)
-    gmsh.option.setNumber("Mesh.MeshSizeMin",.4)
-    gmsh.option.setNumber("Mesh.MeshSizeFromCurvature",48)
-    gmsh.model.mesh.generate(2)
+    # A single analytic plate gives the same tessellation with and without the input STEP.
     name=WORK/('open_plate.stl' if section else 'plate.stl')
-    gmsh.option.setNumber("Mesh.Binary",1)
-    gmsh.write(str(name))
-    gmsh.finalize()
+    if not name.is_file():
+        raise FileNotFoundError('Create both display surfaces with parametric.py --stl first')
     return display_surface(name,section)
 
 def display_surface(name,section):

@@ -1,0 +1,32 @@
+<section id="sampling" hidden>
+ <div class="head">
+  <div><span class="kicker"><em>03</em> &nbsp; / &nbsp; Exterior sampling</span>
+   <h2>What the surface reveals</h2><small>Place a square on a cell surface to compare its mean temperature with the internal peak.</small>
+  </div>
+  <div class="controls"><a class="link" href="#/cells">Cell sections ↗</a>
+   <select id="sampleSide" aria-label="Exposed surface">
+    <option>Side · y = −74 mm</option><option>Side · y = +74 mm</option><option>End · x = 15 mm</option>
+    <option>End · x = 351 mm</option><option>Top · z = 115 mm</option>
+   </select>
+  </div>
+ </div>
+ <div class="sample-layout">
+  <div class="panel">
+   <div class="split"><h3>Surface temperature</h3><small id="samplingExtent"></small></div>
+   <div class="sample-wrap"><canvas id="samplePlot" tabindex="0" aria-label="Wall temperature map. Tap or drag to position the square. Arrow keys move one millimetre."></canvas></div>
+   <div class="split"><small id="sampleAxes"></small><output id="samplePosition"></output></div>
+   <div class="legend" id="sampleLegend"></div>
+  </div>
+  <div class="sample-tools">
+   <h3>Square side length</h3>
+   <div class="split"><input type="range" id="sampleLength" min="4" max="60" value="12" step="1" aria-label="Square size in millimetres"><output id="sampleLengthLabel" for="sampleLength"></output></div>
+   <div class="segs" id="sampleSizes" role="group" aria-label="Sizes in the paper"><button data-mm="12">12 mm</button><button data-mm="24">24 mm</button><button data-mm="40">40 mm</button></div>
+   <label class="check"><input id="sampleLocal" type="checkbox">Local colour scale</label>
+   <button id="sampleBest">Find the warmest position</button>
+   <p class="sample-status" id="sampleHint" aria-live="polite"></p>
+   <p class="help">Drag or tap the map. Use the arrow keys to move by 1 mm, or Shift and an arrow for 5 mm. The square remains inside one surface.</p>
+  </div>
+ </div>
+ <div class="values" id="sampleValues"></div>
+ <p class="sample-method"><i>Interpretation.</i> The square averages boundary-face temperatures in proportion to the area covered. The deficit is the internal peak minus that mean. The warmest position maximises the mean on the selected face for the chosen width. This calculation assumes a passive measurement without heat exchange with a sensor. <a href="#/hot">Locate the hottest material ↗</a></p>
+</section>

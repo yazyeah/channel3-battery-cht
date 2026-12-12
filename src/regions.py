@@ -32,7 +32,7 @@ def image(points,conn,T,level,folder):
     assert not record['below'] and not record['above']
     cage=pv.Box(bounds=(15.,351.,-74.,74.,0.,115.)).outline()
     p.add_mesh(cage,lighting=False,color='#617589',line_width=1.9)
-    trace=pv.read(str(ROOT/'work/cad/plate.stl'))
+    trace=pv.read(str(ROOT/'work/cad/display/plate.stl'))
     trace.points[:,:2]*=-1
     trace.points[:,0]+=29.
     trace=trace.clean(tolerance=.00005,absolute=True).compute_normals(split_vertices=True,feature_angle=30.,auto_orient_normals=True)

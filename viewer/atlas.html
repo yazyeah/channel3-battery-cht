@@ -39,13 +39,14 @@
 <p class="intro eyebrow">Conjugate heat transfer</p>
 <h1>Thermal<br> <i>field atlas</i></h1>
 <p class="subtitle">Twelve LiFePO<sub>4</sub> cells, three return channels and a single aluminium cold plate.</p>
-<button class="ctalink" id="explore">Explore the flow <svg aria-hidden="true" viewBox="0 0 28 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M0 8H26M19 1L26 8L19 15"/></svg></button>
+<div class="hero-actions"><button class="ctalink" id="explore">Explore the flow <svg aria-hidden="true" viewBox="0 0 28 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M0 8H26M19 1L26 8L19 15"/></svg></button><a id="guideLink" href="#/guide">Reading guide <span aria-hidden="true">↗</span></a></div>
 </div>
 <figure class="hero-image"><img id="cover" src="<!--COVER-->" alt="Exploded view of twelve prismatic cells above the three coolant volumes and a cutaway of the cold plate">
 <figcaption>Exploded geometry &nbsp; / &nbsp; Coolant volumes highlighted</figcaption></figure>
 </div>
 <div class="metrics" id="metrics"></div>
 </section>
+<!--GUIDE-->
 <section id="flow" hidden>
 <div class="head">
 <div><span class="kicker"><em>01</em> &nbsp; / &nbsp; Coolant sections</span><h2>Inside the return channels</h2><small>Select a passage on the map or move the slider to inspect a cross-section.</small></div>
@@ -110,6 +111,7 @@
 <select id="orientation" aria-label="Cell section normal"><option value="2">Horizontal · z</option><option value="1">Longitudinal · y</option><option value="0">Transverse · x</option></select>
 <button id="hotspot">Hottest layer</button><button id="dissect">View in 3D</button>
 <a class="link" id="toBase" href="#/contact">Base study</a>
+<a class="link" id="toSampling" href="#/sampling">Surface sampling ↗</a>
 <label class="check"><input id="localScale" type="checkbox">Local scale</label>
 </div></div>
 <div class="panel">
@@ -135,10 +137,11 @@
 <div id="objectBox"><span class="mark" id="object"></span><br><small id="orientationName"></small></div></div>
 <div class="note"><strong>In Fluent.</strong> <span id="caseHint"></span> Detail views can show a cropped portion of a larger section. The contour limits and spatial resolution can differ across designs. Use the legend on the selected image.</div>
 </section>
+<!--SAMPLING-->
 <!--BASE-->
 <!--STUDY-->
 </main>
-<footer class="site-foot"><span>Channel 03 &nbsp; / &nbsp; Ansys Fluent 2025 R2</span><span id="method">Steady flow &nbsp; · &nbsp; Double precision</span><a href="#/overview">Overview ↑</a></footer>
+<footer class="site-foot"><span>Channel 03 &nbsp; / &nbsp; Ansys Fluent 2025 R2</span><span id="method">Steady flow &nbsp; · &nbsp; Double precision</span><div class="end-links"><a href="#/guide">Guide</a><a href="#/overview">Overview ↑</a></div></footer>
 <dialog id="lightbox" aria-label="Full-resolution Fluent export"><div class="toolbar"><span id="photoTitle"></span><div>
 <button id="photoPrev" aria-label="Previous photo">←</button><button id="photoNext" aria-label="Next photo">→</button><button id="fit">Actual size</button><button id="dismiss">Close</button></div></div>
 <div id="photoScroll"><img id="zoomed" alt=""></div>

@@ -38,7 +38,7 @@ def soften(obj,r,segments):
     weight.keep_sharp=True
 
 def plate(mat):
-    path=ROOT/'work/cad/open_plate.stl'
+    path=ROOT/'work/cad/display/open_plate.stl'
     assert path.is_file(), 'Prepare the sectioned aluminium surface first'
     bpy.ops.wm.stl_import(filepath=str(path),use_facet_normal=False,forward_axis='Y',up_axis='Z')
     obj=bpy.context.object
