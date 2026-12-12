@@ -8,6 +8,7 @@ The [reference](reference) folder contains tabular data from the fine-grid, stea
 | [branches.csv](reference/branches.csv) | Port integrals, pressure drops and wall statistics for A, B and C |
 | [stations.csv](reference/stations.csv) | 1,298 local cross-sections in order from each inlet, including the centreline distance and velocity moments |
 | [bend.csv](reference/bend.csv) | Six marked cuts in B along the pair of remote turns |
+| [Internal planes](normal) | One row per internal face plane on the fine reference grid and one row per branch at peak flow reversal on the four grid and flow-model combinations |
 | [outlets.csv](reference/outlets.csv) | Outward normal velocity and temperature on discharge faces |
 | [outflow_moments.csv](reference/outflow_moments.csv) | Kinetic energy, loss coefficients and offsets of the mass-flow centroid |
 | [cell_summary.csv](reference/cell_summary.csv) | Temperature and downward heat transfer for each physical cell |
@@ -48,6 +49,7 @@ The [sheet tables](design/sheets) resolve each gap separately. **left_in_W** and
 |:--|:--|
 | plan, planIDs | Horizontal mid-plane quadrilaterals in x, y and indices of the corresponding liquid volumes |
 | disc | Four local corner pairs for each of the 477 section elements |
+| normal | Signed velocity in m/s through transverse faces, in passage, station and disc-element order. **planes** gives a zero-based field offset, a zero-based peak index and each station's distance, x, y, tangent x and y, net and reverse flow in kg/s and reversed area in percent |
 | speed, p, t | Speed magnitude, static gauge pressure and coolant temperature in the swept volumes |
 | wall, wt, yp, shear, q | Wetted-face corners and corresponding wall quantities |
 | outer, exterior | Triangles with the final vertex repeated, or quadrilaterals, and exterior temperatures |

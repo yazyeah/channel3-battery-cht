@@ -74,7 +74,7 @@ def load_atlas():
             values.byteswap()
         fields[key] = values
     require(len(photos) == 50 and set(photos) == {d["key"] for d in metadata["gallery"]}, "Native catalogue")
-    require(len(fields) == 14, "Reference dataset")
+    require(len(fields) == 15, "Reference dataset")
     return metadata, fields
 
 
@@ -227,6 +227,58 @@ def wall_area(points, j):
     return 0.5e-6 * math.hypot(q * w - r * v, r * u - p * w, p * v - q * u)
 
 
+def interior_planes(metadata, fields):
+    count = metadata["per"]
+    vertices = fields["disc"]
+    velocity = fields["normal"]
+    require(count == 477 and len(vertices) == count*8, "Disc grid")
+    require(len(velocity) == 1295*count, "Axial field")
+    area = []
+    for i in range(count):
+        x, y = vertices[8*i:8*i+8:2], vertices[8*i+1:8*i+8:2]
+        a = math.fsum(x[j-1]*y[j] - x[j]*y[j-1] for j in range(4)) * 5.e-7
+        require(a > 0, "Inverted disc element")
+        area.append(a)
+    total = math.fsum(area)
+    check("Flow area", total, math.pi*.005**2, 1e-15)
+    offset, reverse_count = 0, 0
+    for i, group in enumerate(metadata["planes"]):
+        k = "abc"[i]
+        require(group["offset"] == offset and group["k"] == k.upper(), "Passage offset")
+        source = rows(DATA / "normal" / ("sst_fine_"+k+".csv"))
+        require(len(group["stations"]) == len(source), "Plane count")
+        fractions = []
+        for j, (station, item) in enumerate(zip(group["stations"], source)):
+            require(j+1 == int(item["plane"]), "Plane order")
+            s, x, y, tx, ty, net, neg, percent = station
+            for name, value in (("s_mm",s), ("x_mm",x), ("y_mm",y)):
+                check(name, value, float(item[name]))
+            check("Unit tangent", math.hypot(tx,ty), 1.0)
+            us = velocity[offset:offset+count]
+            mass = [1073.55*a*u for a,u in zip(area,us)]
+            through = math.fsum(mass)
+            backwards = -math.fsum(m for m in mass if m<0)
+            ratio = 100*backwards/through
+            fractions.append(ratio)
+            reverse_count += int(backwards>0)
+            share = 100*math.fsum(a for a,m in zip(area,mass) if m<0)/total
+            check("Mass flow", through, 1073.55*.128*total, 1e-11)
+            check("Atlas net", through, net, 1e-14)
+            check("Atlas reversal", backwards, neg, 1e-14)
+            check("Atlas area", share, percent)
+            check("CSV net", through, float(item["net_kg_s"]), 1e-14)
+            check("CSV reversal", backwards, float(item["reverse_kg_s"]), 1e-14)
+            for name,value in (("fraction_pct",ratio), ("area_pct",share),
+                               ("min_m_s",min(us)), ("max_m_s",max(us))):
+                check(name, value, float(item[name]))
+            offset += count
+        require(fractions.index(max(fractions)) == group["peak"], "Peak index")
+        row = rows(DATA / "normal/sst_fine_measurements.csv")[i]
+        check("Peak fraction", max(fractions), float(row["fraction_pct"]))
+    require(offset == len(velocity) and reverse_count == 196, "Reversed planes")
+    return offset
+
+
 def channels(metadata, fields, reported):
     fluid_count = reported["fluid_n"]
     require(sum(len(a["stations"]) for a in metadata["profiles"]) == 1298, "Section count")
@@ -335,6 +387,7 @@ def main():
         check("Atlas " + k, value, ref[k])
     power = cell_volumes(metadata, fields, ref)
     heat, mixed, dp, yplus = channels(metadata, fields, ref)
+    faces = interior_planes(metadata, fields)
     levels = regions(metadata, fields)
     base_problem(ref)
     cuts, limits = plate_and_base(ref)
@@ -343,7 +396,8 @@ def main():
     require(len(set(r["positions"] for r in placements)) == math.comb(11, 6), "Layout count")
     winner = min(placements, key=lambda r: float(r["peak"]))
     require(winner["positions"] == "1-3-5-7-9-11", "Reduced-model minimum")
-    print(f"{n} file hashes, 14 arrays and 50 native exports verified.")
+    print(f"{faces} transverse faces integrated on 1295 internal planes.")
+    print(f"{n} file hashes, 15 arrays and 50 native exports verified.")
     print(f"Generation {power:.5f} W, coolant uptake {heat:.6f} W, mixed outlet {mixed:.6f} K")
     print(f"Delta p {dp:.6f} Pa, mean y+ {yplus:.6f}, peak cell T {ref['t_peak']:.6f} K")
     total, count = designs()

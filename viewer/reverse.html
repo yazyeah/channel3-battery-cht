@@ -1,0 +1,30 @@
+<section id="reverse" hidden>
+<div class="head">
+<div><span class="kicker"><em>01</em> &nbsp; / &nbsp; Flow reversal</span><h2>Where the flow turns back</h2><small>Select an elbow or move along a passage. Blue in the circular section marks upstream motion.</small></div>
+<div class="controls">
+<a class="link" href="#/flow">← Coolant sections</a>
+<span id="reverseBranch" class="segs" role="group" aria-label="Largest reverse flow in each passage">
+<button data-index="0">Peak A</button><button data-index="1">Peak B</button><button data-index="2">Peak C</button>
+</span>
+</div></div>
+<div class="dual">
+<div class="panel">
+<div class="split"><h3 id="reverseHeading">Reverse mass fraction</h3>
+<div class="segs" id="reverseView"><button id="mapPlan" aria-pressed="true">Plan</button><button id="mapStack" aria-pressed="false">Five cuts</button></div></div>
+<canvas id="reverseMap" width="1464" height="632" tabindex="0" aria-label="Passage map. Select a position or use the arrow keys."></canvas>
+<div class="split" id="reverseScale"><small>0%</small><div></div><small>1.00%</small><small>Reverse / net mass flow</small></div>
+<div class="split" id="reverseKey" hidden><small>The arrow follows the passage. A white rim marks the selected face plane.</small></div>
+<div class="split" id="reverseMove"><small>Distance from inlet</small><output id="reverseAt"></output></div>
+<div class="slider"><button id="reversePrev" aria-label="Previous face plane">−</button><input type="range" step="1" min="0" id="reverseSlider" aria-label="Distance along the passage"><button id="reverseNext" aria-label="Next face plane">+</button></div>
+</div>
+<div class="panel">
+<div class="split"><h3 id="reverseTitle">Cross-section</h3><small>Diameter 10 mm</small></div>
+<canvas id="reverseDisc" width="680" height="680" aria-label="Signed velocity along the passage on the 477 transverse faces"></canvas>
+<div class="split"><span class="read" id="reverseRead">Select a face to read its velocity</span></div>
+<p class="help" id="reverseLocation"></p>
+</div></div>
+<div class="blockfoot">
+<div class="legend" id="reverseLegend"><div class="unit">Velocity along the passage (m/s)</div><div class="chip"></div><div class="ticks"><span>−0.060</span><span>−0.030</span><span>0</span><span>0.130</span><span>0.260</span></div></div>
+<div class="values" id="reverseStats"></div></div>
+<div class="note"><strong>Reading the sign.</strong> Each polygon gives the mass flow through a mesh face divided by density and area. The two halves of the velocity scale cover different intervals. The horizontal coordinate <i>n</i> increases to the left when looking downstream. <i>z</i> increases upwards. The reverse mass fraction divides the magnitude of the upstream mass flow by the net downstream flow through that plane. Reversal occurs inside the bends and their exit legs. All three outlets discharge over their entire area.</div>
+</section>

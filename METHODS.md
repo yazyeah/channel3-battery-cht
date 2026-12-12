@@ -40,6 +40,12 @@ The pressure-based solver runs in double precision on four processes. Hybrid ini
 - Temperatures described as volume extrema are control-volume values. Native Fluent contours can be interpolated to nodes. A local wall maximum close to a sharp velocity inlet depends on spatial resolution.
 - Grid estimates fit a power law to unequal effective spacings proportional to the inverse cube root of the total grid count. Set the extrapolated value and grid index aside when no positive fitted order exists.
 
+### Passage-normal velocities
+
+An internal face between two successive layers has a signed mass rate from the pressure correction. Orient the rate towards increasing arc length, then divide by the density and the polygon area to obtain a face-normal velocity. The liquid grid has 1,298 layers distributed among three passages. Removing the port planes leaves 1,295 internal cuts. These lie between the layers sampled in the coolant view. Each has 477 quadrilaterals.
+
+The [flow reversal view](https://yazyeah.github.io/channel3-battery-cht/#/reverse) uses the sum of the magnitudes of all negative mass rates on a cut divided by the net rate. The colour scale for the local velocity assigns half its extent to each sign. The plan uses a separate linear scale for the integrated fraction. At each of the 196 planes containing reversed faces, the net mass rate remains positive. The largest fraction in B increases from 0.328% on the coarse grid to 0.736% on the medium grid and 0.906% on the fine grid. With laminar flow it reaches 0.954% at a different elbow. The exact strength and position are sensitive to resolution and closure.
+
 ## The hot region and the plate
 
 For each temperature level the atlas selects full cell control volumes with a centre value strictly above that level. The volume fraction is the sum of their volumes divided by 5,718.72 cm³. Neighbouring selected elements share no visible face. The visible boundary follows the mesh and can therefore be stepped. A cutaway removes just the nearer half of cells 4 through 9 above the selected layer. Temperatures on newly exposed faces are those of the retained elements.

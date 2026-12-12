@@ -9,12 +9,14 @@ const local=!D.external
 const pages=['overview','flow','surface','cells','original']
 if($('design'))pages.push('design')
 if($('contact'))pages.push('contact')
+if($('reverse'))pages.push('reverse')
 // Each scale maps the full numerical interval onto a legible part of a perceptual colour map.
 for(const [key,source] of Object.entries(D.palettes)){
  const pal=['wall','flow','pressure'].includes(key)?[...source].reverse():source
  const lo=key==='wall'?46:key==='yp'?33:37
  D.palettes[key]=pal.map((_,i)=>pal[Math.round(lo+(255-lo)*i/255)])
 }
+D.palettes.sign=D.signColours
 function unpack(k,buf){
  const kind=k==='planIDs'?Uint32Array:Float64Array
  return new kind(buf)
@@ -57,6 +59,7 @@ function need(k){
  return tasks[k]
 }
 const F={
+ normal:['Velocity along the passage','m/s',-.06,.26,4,'sign',0],
  speed:['Speed','m/s',0,.26,4,'heat',0],
  p:['Static gauge pressure','Pa',-12,116,2,'pressure',0],
  t:['Coolant temperature','K',293.1,296.3,3,'wall',293.15],
@@ -125,7 +128,9 @@ function paint(canvas,pts,scalar,field,index,offset=0,limits=null,region=null){
  }
  for(let k=0,i=0;i<pts.length;k++,i+=12){
   const ix=index?index[k]:k+offset
-  const cc=palette[clamp(Math.round(255*(scalar[ix]-lo)/span),0,255)]
+  const value=scalar[ix]
+  const tone=field==='normal' ? .5+.5*value/(value<0?-lo:lo+span) : (value-lo)/span
+  const cc=palette[clamp(Math.round(255*tone),0,255)]
   triangle(i,i+3,i+6,cc[0],cc[1],cc[2],k)
   triangle(i,i+6,i+9,cc[0],cc[1],cc[2],k)
  }
@@ -552,13 +557,13 @@ async function go(id){
  $('problem').hidden=true
  $('busy').hidden=true
  for(const page of list('main section'))page.hidden=true
- for(const b of list('nav button'))b.setAttribute('aria-pressed',b.dataset.page===(id==='contact'?'cells':id))
+ for(const b of list('nav button'))b.setAttribute('aria-pressed',b.dataset.page===(id==='contact'?'cells':id==='reverse'?'flow':id))
  if($('lightbox').open)$('lightbox').close()
  window.scrollTo(0,0)
  const required={
   overview:[],flow:['plan','planIDs','disc','speed','t','p'],
   surface:['outer','wall','exterior','wt','q','shear','yp','solid'],cells:['solid'],
-  original:['pic_'+D.gallery[frame].key],design:[],contact:['solid']
+  original:['pic_'+D.gallery[frame].key],design:[],contact:['solid'],reverse:['disc','normal']
  }[id]
  try{
   if(!local&&required.some(k=>!arrays[k]&&!files[k])){
@@ -570,6 +575,7 @@ async function go(id){
   const renders={flow:showBore,surface:showVolume,cells:showCells,original:showOriginal}
   if(renders[id])await renders[id]()
   if(id==='contact')setupContact()
+  if(id==='reverse')setupReverse()
   if(id==='design'&&typeof showDesign==='function')showDesign()
   if(token!==navigation)return
   $(id).hidden=false
@@ -577,6 +583,7 @@ async function go(id){
   document.title='Channel 03 • '+(id==='overview'?'Thermal field atlas':$(id).querySelector('h2').textContent)
   if(id==='overview')$('method').textContent='Steady flow   /   '+D.cells.toLocaleString('en-US')+' control volumes'
   if(!['overview','original','design'].includes(id))$('method').innerHTML='Reference solution &nbsp; / &nbsp; 0.128 <span class="si">m/s</span> per inlet'
+  if(id==='reverse')$('method').textContent='Signed face fluxes   /   1,295 internal sections'
   if(id==='contact')$('method').textContent='Prescribed base   /   Cell conduction only'
   document.body.dataset.page=id
   document.body.dataset.ready='yes'

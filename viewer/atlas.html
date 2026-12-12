@@ -51,6 +51,7 @@
 <div><span class="kicker"><em>01</em> &nbsp; / &nbsp; Coolant sections</span><h2>Inside the return channels</h2><small>Select a passage on the map or move the slider to inspect a cross-section.</small></div>
 <div class="controls">
 <span class="segs" id="branch" role="group" aria-label="Passage"><button data-k="0">A</button><button data-k="1">B</button><button data-k="2">C</button></span>
+<a href="#/reverse" class="link" id="toReverse">Flow reversal ↗</a>
 <select id="fluidField" aria-label="Coolant field"><option value="speed">Speed</option><option value="t">Temperature</option><option value="p">Gauge pressure</option></select>
 </div></div>
 <div class="dual">
@@ -70,6 +71,7 @@
 <div class="blockfoot"><div id="flowLegend" class="legend"></div><div class="values" id="flowStats"></div></div>
 <div class="note"><strong>Reading the section.</strong> The cross marks the current section. Horizontal position in the disc increases with the local transverse coordinate <i>n</i>, positive to the left looking downstream. The vertical axis points upwards. Each disc uses one swept layer of control volumes. The small arrow in plan follows the flow.</div>
 </section>
+<!--REVERSE-->
 <section id="surface" hidden>
 <div class="head"><div><span class="kicker"><em>02</em> &nbsp; / &nbsp; Surface fields</span><h2>Three-dimensional surfaces</h2><small>Drag to rotate, select a face to inspect it and use + or − to zoom.</small></div>
 <div class="controls">

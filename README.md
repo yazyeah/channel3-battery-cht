@@ -15,6 +15,7 @@ The atlas opens without an account or an Ansys installation. [Build a single off
 | View | Content |
 |:--|:--|
 | [Coolant](https://yazyeah.github.io/channel3-battery-cht/#/flow) | 1,298 swept sections, 477 volumes per section, with speed, static gauge pressure and temperature |
+| [Flow reversal](https://yazyeah.github.io/channel3-battery-cht/#/reverse) | Local axial velocities on 1,295 internal planes. Select a peak and open **Five cuts** to see how flow changes through an elbow |
 | [Surfaces](https://yazyeah.github.io/channel3-battery-cht/#/surface) | Rotatable wetted surfaces and module exterior, with individual face probes for temperature, shear stress, heat flux and wall y⁺ |
 | [Cells](https://yazyeah.github.io/channel3-battery-cht/#/cells) | 107,712 solid temperatures on 44 horizontal, 34 longitudinal and 72 transverse planes |
 | [Base study](https://yazyeah.github.io/channel3-battery-cht/#/contact) | Recalculate the temperature field after smoothing the contact temperature, setting a uniform base or cooling one footprint |
@@ -90,6 +91,12 @@ The [interactive base study](https://yazyeah.github.io/channel3-battery-cht/#/co
 
 [![Influence of local base temperatures on several horizontal layers](figures/spreading.png)](https://yazyeah.github.io/channel3-battery-cht/#/contact)
 
+### Reversed flow near the elbows
+
+The largest reverse-to-net mass-flow ratio occurs 3.6 mm downstream of the last elbow in passage B. Fluid moves upstream on 5.30% of the section and carries 0.906% of the net flow in reverse. Every outlet face discharges. The [section data](data/normal) include the net and upstream mass rates and the affected area.
+
+[![Velocity projected along the passage from internal mass fluxes](figures/reverse_flow.png)](https://yazyeah.github.io/channel3-battery-cht/#/reverse)
+
 ## Intercell heat spreaders
 
 A separate design study keeps the channel geometry, generating volume and inlet conditions fixed. A width-averaged conduction model compares all 462 ways of placing six identical 1 mm aluminium sheets in eleven internal gaps. A fixed base at 296 K makes the initial ranking inexpensive to compute. Sheets after cells 1, 3, 5, 7, 9 and 11 give the lowest peak in this design space. The [screening table](data/screen/level2.csv) lists every candidate. The reduced model and the three-dimensional conjugate model have different thermal boundary conditions.
@@ -134,7 +141,7 @@ Python 3.11 or newer can verify the release directly from the root of a clean ch
 python verify.py
 ~~~
 
-The standard-library check reconstructs cell averages and hot volumes, integrates the wetted surface, weights outlet temperatures and compares section and sheet balances. It also checks the placement tables and design sections against the web application. [Recompute the cell and sheet temperatures](REPRODUCE.md#recompute-the-cell-field-without-fluent) directly from the released contact data with Python and SciPy. [Full regeneration](REPRODUCE.md) uses Python 3.12 and Ansys Fluent 2025 R2 on Windows. The mesh generator constructs the three passages analytically. It needs no external CAD file. The native case and data pair accompany the course submission separately.
+The standard-library check reconstructs cell averages and hot volumes, integrates the wetted surface and all 617,715 transverse faces, weights outlet temperatures and compares section and sheet balances. It also checks the placement tables and design sections against the web application. [Recompute the cell and sheet temperatures](REPRODUCE.md#recompute-the-cell-field-without-fluent) directly from the released contact data with Python and SciPy. [Full regeneration](REPRODUCE.md) uses Python 3.12 and Ansys Fluent 2025 R2 on Windows. The mesh generator constructs the three passages analytically. It needs no external CAD file. The native case and data pair accompany the course submission separately.
 
 The results describe a steady, constant-property system with ideal contacts and prescribed heat generation. No experimental measurements are used. The thermal predictions apply to the stated assumptions.
 

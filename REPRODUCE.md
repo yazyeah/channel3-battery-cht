@@ -89,6 +89,8 @@ After the full reference plan, the following commands build section plots and na
 .\.venv\Scripts\python.exe src/balance_plot.py sst_fine_a
 .\.venv\Scripts\python.exe src/parametric.py --stl
 .\.venv\Scripts\python.exe src/volumes.py sst_fine_a report/figures 1.2
+.\.venv\Scripts\python.exe src/internal_flow.py sst_coarse sst_medium sst_fine
+.\.venv\Scripts\python.exe src/reversal_views.py
 .\.venv\Scripts\python.exe src/atlas_data.py
 ~~~
 

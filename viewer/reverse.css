@@ -1,0 +1,22 @@
+#reverseMap{cursor:crosshair;width:100%;aspect-ratio:366/158;margin:12px 0}
+#reverseDisc{max-width:min(88%,380px);margin:0 auto 10px;cursor:crosshair}
+#reverseScale,#reverseKey{min-height:24px;justify-content:flex-start;gap:11px}
+#reverseScale div{width:32%;min-width:75px;height:7px}
+#reverseScale small:last-child{margin-left:8px}
+#reverseMove{margin:16px 0 6px}
+#reverseView button{min-height:32px;padding-block:3px}
+#reverseRead{min-height:1.45em}
+#reverseLegend .ticks{position:relative;height:1.5em;font-variant-numeric:tabular-nums}
+#reverseLegend .ticks span{position:absolute;transform:translateX(-50%);left:50%}
+#reverseLegend .ticks span:first-child{left:0;transform:none}
+#reverseLegend .ticks span:nth-child(2){left:25%}
+#reverseLegend .ticks span:nth-child(4){left:75%}
+#reverseLegend .ticks span:last-child{left:100%;transform:translateX(-100%)}
+@media(max-width:720px){
+ #reverseDisc{max-width:290px}
+ #reverseScale,#reverseKey{gap:7px}
+ #reverseScale div{width:25%}
+ #reverseScale small:last-child{margin-left:0}
+ #toReverse{order:3}
+}
+@media(max-width:385px){#reverseScale div{width:18%;min-width:52px}}

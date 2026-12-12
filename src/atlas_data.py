@@ -75,6 +75,26 @@ def pack(rep):
         assert abs(s[-1]-d.info['profiles'][k]['stations_mm'][-1])<1.
         profiles.append(dict(k=k.upper(),offset=int(d.offset[j]),end=d.info['profiles'][k]['stations_mm'][-1],
                         stations=values.tolist()))
+    planes=[]
+    with np.load(ROOT/'results/normal'/('sst_fine_'+rep)/'planes.npz') as flux:
+        assert np.array_equal(flux['section'],d.uv)
+        velocities=[]
+        offset=0
+        for key,profile in zip(BRANCHES,profiles):
+            s=flux[key+'_s']
+            u=flux[key+'_speed']
+            area=flux[key+'_area']
+            assert len(s)+1==len(profile['stations'])
+            assert u.shape==(len(s),d.nf) and -.06<u.min() and u.max()<.26
+            net,neg=flux[key+'_net'],flux[key+'_reverse']
+            assert np.max(np.abs(1073.55*(u@area)-net))<1e-14
+            assert np.max(np.abs(1073.55*(-np.minimum(u,0.)@area)-neg))<1e-14
+            pct=(u<0)@area/area.sum()*100.
+            cols=np.column_stack([s,flux[key+'_centre'],flux[key+'_tangent'],net,neg,pct])
+            planes.append(dict(k=key.upper(),offset=offset,peak=int((neg/net).argmax()),stations=cols.tolist()))
+            velocities.append(u)
+            offset+=u.size
+        add('normal',np.concatenate(velocities))
     sids=[int(np.argmin(abs(d.slabs('b')[0]-s))) for j,s,xy,v,ids in d.slices()]
     assert len(sids)==6
     nx,ny,nz=d.info['settings'][-3:]
@@ -118,6 +138,7 @@ def pack(rep):
                 ('wall',cm.lajolla_r),('yp',cm.lapaz),('pressure',cm.devon_r),('flux',cm.batlow)]}
     info=dict(cells=d.stats['n'],liquid=nt,per=d.nf,profiles=profiles,bend=sids,axes=axes,
               hottest=[int(i) for i in np.unravel_index(cell_T.argmax(),cell_T.shape)],
+              planes=planes,signColours=cm.vik(a,bytes=True)[:,:3].tolist(),
               palettes=palettes,gallery=catalogue_data,metrics={k:d.stats[k] for k in
               ('t_peak','t_mean','Tmix','pdrop','vmax','mean_spread','qfluid','qgen','yplus','ymax')})
     table(CHECK/f'atlas_{rep}.csv',checks)
