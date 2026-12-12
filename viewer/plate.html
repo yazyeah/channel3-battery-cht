@@ -1,0 +1,38 @@
+<section id="plate" hidden>
+<div class="head">
+<div><span class="kicker"><em>02</em> &nbsp; / &nbsp; Plate sections</span><h2>Inside the cold plate</h2><small>Select a point in plan to place the vertical section. Select a point below to change the height.</small></div>
+<div class="controls">
+<a class="link" href="#/surface">← Surfaces</a>
+<select id="metalMode" aria-label="Plate material"><option value="both">Metal and coolant</option><option value="solid">Aluminium only</option></select>
+</div></div>
+<div id="plateBody">
+<div class="panel">
+<div class="split"><h3>Horizontal section</h3><small>366 × 158 mm &nbsp;·&nbsp; Inlets on the upper edge</small></div>
+<canvas id="platePlan" width="1830" height="790" aria-label="Temperature in the metal and liquid, viewed from above"></canvas>
+<div class="split"><output id="planReading"></output><small id="planBand"></small></div>
+</div>
+<div id="plateControl">
+<div class="split"><h3>Section position</h3><button id="metalReset">Reset</button></div>
+<div class="segs" id="verticalType" role="group" aria-label="Vertical section plane">
+<button data-axis="0" aria-pressed="true">Across the plate</button><button data-axis="1" aria-pressed="false">Along the plate</button></div>
+<div class="metalLevel" id="metalLevelX"><div class="split"><label for="metalX">Length <i>x</i></label><output id="metalXNow"></output></div>
+<input type="range" id="metalX" step="0.05" min="0.05" max="365.95" value="183"></div>
+<div class="metalLevel" id="metalLevelY"><div class="split"><label for="metalY">Width <i>y</i></label><output id="metalYNow"></output></div>
+<input type="range" id="metalY" min="-78.95" max="78.95" step="0.05" value="-19"></div>
+<div class="metalLevel"><div class="split"><label for="metalZ">Height <i>z</i></label><output id="metalZNow"></output></div>
+<input type="range" id="metalZ" min="-14.95" max="-0.05" step="0.05" value="-7.5"></div>
+<div class="row" id="metalPresets"><button data-preset="0">Ports</button><button data-preset="1">Six bores</button><button data-preset="2">Return A</button><button data-preset="3">Cover</button></div>
+<div class="legend" id="metalLegend"></div>
+</div></div>
+<div id="plateLower">
+<div class="split"><h3 id="verticalHeading">Vertical section</h3>
+<div class="segs" id="metalZoom" role="group" aria-label="Horizontal span">
+<button data-span="0" aria-pressed="true">Full width</button><button data-span="70" aria-pressed="false">70 mm</button><button data-span="40" aria-pressed="false">40 mm</button>
+</div></div>
+<div class="depth" id="plateZoomBox" hidden><div class="slider"><label for="zoomCentre">Pan</label><input type="range" id="zoomCentre" step="0.05" min="-59" max="59" value="0"><output id="zoomNow"></output></div></div>
+<canvas id="plateVertical" width="1896" height="180" aria-label="Temperature on the vertical section with the actual aspect ratio"></canvas>
+<div class="split"><output id="verticalReading"></output><small id="verticalBand"></small></div>
+</div>
+<div class="values" id="plateStats"></div>
+<div class="note"><strong>How to read a cut.</strong> The white dashed line on each view locates the other plane. Both views preserve physical aspect ratios. The zoom changes the displayed span of the vertical section. The statistics apply to its full extent and use intersection area as the weight. Each polygon carries its control-volume temperature. When the plane coincides with a grid face, the trace comes from the positive-coordinate side. On metal-only views black denotes a passage. The colour scale changes with the selected material.</div>
+</section>

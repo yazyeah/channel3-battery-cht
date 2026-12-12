@@ -9,6 +9,7 @@ from plates import Data,cm,BRANCHES
 from cff import Pair
 from closure import mid_plane
 from frame_names import catalogue
+from plate_data import geometry
 
 CHECK=ROOT/'results/verification'
 FOLDER=ROOT/'work/atlas'
@@ -63,6 +64,7 @@ def pack(rep):
     add('speed',d.speed,1.6e-8)
     add('p',d.p,4.e-6)
     add('t',d.T[:nt]-293.15,1.3e-7)
+    plate=geometry(d,BRANCHES,add)
     profiles=[]
     station_data=list(csv.DictReader((d.path/'stations.csv').read_text().splitlines()))
     for j,k in enumerate(BRANCHES):
@@ -138,7 +140,7 @@ def pack(rep):
                 ('wall',cm.lajolla_r),('yp',cm.lapaz),('pressure',cm.devon_r),('flux',cm.batlow)]}
     info=dict(cells=d.stats['n'],liquid=nt,per=d.nf,profiles=profiles,bend=sids,axes=axes,
               hottest=[int(i) for i in np.unravel_index(cell_T.argmax(),cell_T.shape)],
-              planes=planes,signColours=cm.vik(a,bytes=True)[:,:3].tolist(),
+              plate=plate,planes=planes,signColours=cm.vik(a,bytes=True)[:,:3].tolist(),
               palettes=palettes,gallery=catalogue_data,metrics={k:d.stats[k] for k in
               ('t_peak','t_mean','Tmix','pdrop','vmax','mean_spread','qfluid','qgen','yplus','ymax')})
     table(CHECK/f'atlas_{rep}.csv',checks)

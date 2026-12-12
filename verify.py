@@ -74,7 +74,7 @@ def load_atlas():
             values.byteswap()
         fields[key] = values
     require(len(photos) == 50 and set(photos) == {d["key"] for d in metadata["gallery"]}, "Native catalogue")
-    require(len(fields) == 15, "Reference dataset")
+    require(len(fields) == 17, "Reference dataset")
     return metadata, fields
 
 
@@ -225,6 +225,42 @@ def wall_area(points, j):
     p, q, r = (points[start + 6 + k] - points[start + k] for k in range(3))
     u, v, w = (points[start + 9 + k] - points[start + 3 + k] for k in range(3))
     return 0.5e-6 * math.hypot(q * w - r * v, r * u - p * w, p * v - q * u)
+
+
+def plate_cuts(metadata, fields, ref):
+    data = json.loads(read(DATA / "reference/plate_cuts.json"))
+    summary = rows(DATA / "reference/plate_cuts.csv")
+    structure = metadata["plate"]
+    require(sum(structure["counts"][:3]) == len(fields["t"]), "Tube population")
+    require(sum(structure["counts"][3:]) == len(fields["metal"]), "Plate population")
+    require(len(fields["prisms"])//6*(len(structure["levels"])-1) == structure["counts"][4], "Triangular columns")
+    check("Maximum metal temperature", max(fields["metal"])+293.15, ref["t_pla_max"])
+    check("Minimum metal temperature", min(fields["metal"])+293.15, ref["t_pla_min"])
+    require(len(data)==43, "Plate planes")
+    n=0
+    for rec in data:
+        axis, z=rec["axis"], rec["value"]
+        flow,metal=rec["stats"]
+        check("Full plate area", flow["area"]+metal["area"], [2370,5490,57828][axis], 1.e-6)
+        if axis==0 and 110<=z<=285.25:
+            check("Six straight legs", flow["area"], 6*math.pi*25)
+        if axis==1 and (abs(z)<=7.2 or abs(z)>=70):
+            check("Three straight legs", flow["area"], 3*math.pi*25)
+        for kind,a in zip(("liquid","metal"),(flow,metal)):
+            if not a["count"]:
+                require(a["area"]==0 and a["mean"] is None, "Empty section")
+                continue
+            row=summary[n]
+            n+=1
+            require(row["medium"]==kind and row["axis"]=="xyz"[axis], "Order of plate cuts")
+            check("Plane position", float(row["level_mm"]), z)
+            check("Polygons", int(row["polygons"]), a["count"])
+            check("Cut area",float(row["area_mm2"]),a["area"],1.e-6)
+            check("Area mean",float(row["mean_K"]),a["sum"]/a["area"])
+            check("Maximum",float(row["maximum_K"]),a["max"])
+            check("Minimum",float(row["minimum_K"]),a["min"])
+    require(n==len(summary),"Unaccounted plate cut")
+    return len(data)
 
 
 def interior_planes(metadata, fields):
@@ -387,6 +423,7 @@ def main():
         check("Atlas " + k, value, ref[k])
     power = cell_volumes(metadata, fields, ref)
     heat, mixed, dp, yplus = channels(metadata, fields, ref)
+    geometry = plate_cuts(metadata, fields, ref)
     faces = interior_planes(metadata, fields)
     levels = regions(metadata, fields)
     base_problem(ref)
@@ -396,8 +433,9 @@ def main():
     require(len(set(r["positions"] for r in placements)) == math.comb(11, 6), "Layout count")
     winner = min(placements, key=lambda r: float(r["peak"]))
     require(winner["positions"] == "1-3-5-7-9-11", "Reduced-model minimum")
+    print(f"{geometry} conjugate cuts through {len(fields['t'])+len(fields['metal'])} metal and liquid volumes.")
     print(f"{faces} transverse faces integrated on 1295 internal planes.")
-    print(f"{n} file hashes, 15 arrays and 50 native exports verified.")
+    print(f"{n} file hashes, 17 arrays and 50 native exports verified.")
     print(f"Generation {power:.5f} W, coolant uptake {heat:.6f} W, mixed outlet {mixed:.6f} K")
     print(f"Delta p {dp:.6f} Pa, mean y+ {yplus:.6f}, peak cell T {ref['t_peak']:.6f} K")
     total, count = designs()

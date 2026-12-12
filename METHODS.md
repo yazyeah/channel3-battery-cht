@@ -46,6 +46,12 @@ An internal face between two successive layers has a signed mass rate from the p
 
 The [flow reversal view](https://yazyeah.github.io/channel3-battery-cht/#/reverse) uses the sum of the magnitudes of all negative mass rates on a cut divided by the net rate. The colour scale for the local velocity assigns half its extent to each sign. The plan uses a separate linear scale for the integrated fraction. At each of the 196 planes containing reversed faces, the net mass rate remains positive. The largest fraction in B increases from 0.328% on the coarse grid to 0.736% on the medium grid and 0.906% on the fine grid. With laminar flow it reaches 0.954% at a different elbow. The exact strength and position are sensitive to resolution and closure.
 
+### Orthogonal sections of the cooling plate
+
+The [plate explorer](https://yazyeah.github.io/channel3-battery-cht/#/plate) reconstructs the geometry of every liquid and metal control volume. It sweeps the 477 liquid and 144 collar quadrilaterals at the original station positions, extrudes each triangle between the collars and adds the conformal top layer. Each cut intersects the element edges with a plane and retains the original temperature on the resulting polygon. Area averages use the intersection areas in each material separately. A plane coincident with an internal face takes the trace on the side of increasing coordinate. The common range enables direct trace-to-trace comparisons. A narrower range in the metal-only mode resolves smaller differences in aluminium.
+
+At x = 183 mm the transverse plane meets six circular passages. At y = 78.8 mm a section near the inlet intersects only the three entrance legs. The [integrated sections](data/reference/plate_cuts.csv) include 43 cuts along three axes. They sample volume-centred temperatures, so values at exposed or coupled faces must be read from the separate boundary fields.
+
 ## The hot region and the plate
 
 For each temperature level the atlas selects full cell control volumes with a centre value strictly above that level. The volume fraction is the sum of their volumes divided by 5,718.72 cm³. Neighbouring selected elements share no visible face. The visible boundary follows the mesh and can therefore be stepped. A cutaway removes just the nearer half of cells 4 through 9 above the selected layer. Temperatures on newly exposed faces are those of the retained elements.

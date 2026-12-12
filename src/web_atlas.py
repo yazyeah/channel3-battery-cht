@@ -43,6 +43,10 @@ def materials():
     for word in ['Segoe UI','Arial','Georgia','sans-serif','monospace']:
         assert word not in css and word not in js
     assert 'Times New Roman' in css and 'Times New Roman' in js
+    if (V/'plate.html').is_file():
+        raw=raw.replace('<!--PLATE-->',read(V/'plate.html'))
+        css+='\n'+read(V/'plate.css')
+        js=js.replace("try{start()}",read(V/'plate_mesh.js')+'\n'+read(V/'plate.js')+"\ntry{start()}")
     if (V/'reverse.html').is_file():
         raw=raw.replace('<!--REVERSE-->',read(V/'reverse.html'))
         css+='\n'+read(V/'reverse.css')

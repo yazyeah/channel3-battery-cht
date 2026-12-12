@@ -1,0 +1,37 @@
+#plateBody{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(320px,1fr);gap:clamp(30px,4vw,56px);padding:24px 0}
+#plateBody .panel{padding:0}
+#plateControl{border-left:1px solid var(--line);padding-left:clamp(24px,3vw,44px)}
+#metalReset,#metalZoom button{min-height:32px;padding:3px 12px;font-size:15px}
+#verticalType{display:flex;width:100%;margin:15px 0 16px}
+#verticalType button{flex:1;padding-inline:7px}
+#platePlan,#plateVertical{display:block;width:100%;height:auto;cursor:crosshair;margin:16px auto 11px;outline:1px solid #ffffff28;aspect-ratio:auto}
+#plateVertical{max-height:380px;object-fit:contain;outline:none}
+#plateLower{padding:20px 0 13px;border-top:1px solid var(--line)}
+#plateZoomBox{max-width:740px;margin:16px auto}
+#zoomNow{width:184px;text-align:right}
+#metalPresets{gap:6px;margin:12px 0 18px}
+#metalPresets button{flex:1 0 auto;font-size:15px;min-height:33px;padding:3px 8px}
+#plate output{color:var(--warm);font-variant-numeric:tabular-nums}
+#plateStats{justify-content:space-between;border-top:1px solid var(--line);padding-block:22px;flex-wrap:wrap}
+#metalLegend{width:100%;min-width:0}
+.metalLevel .split{margin-bottom:0}
+.metalLevel input{display:block;width:100%;min-width:40px;margin:0 0 6px}
+#plate .slider{gap:12px}
+#plate .slider input{min-width:35px}
+@media(max-width:1000px){
+ #plateBody{grid-template-columns:1fr;gap:15px;padding-bottom:18px}
+ #plateControl{padding:16px 0 0;border-top:1px solid var(--line);border-left:0}
+ #verticalType,#metalPresets{max-width:450px}
+ #plateControl .metalLevel{max-width:680px}
+ #plateStats{display:grid;grid-template-columns:1fr 1fr}
+}
+@media(max-width:520px){
+ #metalZoom button{font-size:15px}
+ #plateLower>.split:first-child{row-gap:11px}
+ #zoomNow{font-size:14px;width:149px}
+ #plate #planReading,#plate #verticalReading{font-size:15px}
+ #plateStats{gap:14px 16px}
+ #plateStats b{font-size:17px}
+ #plateBody{padding-top:18px}
+ #toPlate{order:4}
+}

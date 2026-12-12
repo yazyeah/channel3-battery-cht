@@ -8,6 +8,7 @@ The [reference](reference) folder contains tabular data from the fine-grid, stea
 | [branches.csv](reference/branches.csv) | Port integrals, pressure drops and wall statistics for A, B and C |
 | [stations.csv](reference/stations.csv) | 1,298 local cross-sections in order from each inlet, including the centreline distance and velocity moments |
 | [bend.csv](reference/bend.csv) | Six marked cuts in B along the pair of remote turns |
+| [Plate cuts](reference/plate_cuts.csv) | Geometric intersections of the liquid and metal grids with 43 coordinate planes. Columns give the number of cut elements, area and temperature statistics for each material present |
 | [Internal planes](normal) | One row per internal face plane on the fine reference grid and one row per branch at peak flow reversal on the four grid and flow-model combinations |
 | [outlets.csv](reference/outlets.csv) | Outward normal velocity and temperature on discharge faces |
 | [outflow_moments.csv](reference/outflow_moments.csv) | Kinetic energy, loss coefficients and offsets of the mass-flow centroid |
@@ -43,11 +44,13 @@ The [sheet tables](design/sheets) resolve each gap separately. **left_in_W** and
 
 ## Interactive arrays
 
-[The atlas](../docs/index.html) carries metadata for the field files and the original PNGs. Values under **docs/fields** are gzip-compressed, little-endian float64 values, except **planIDs** which contains unsigned 32-bit indices. All four temperatures in the field arrays are represented relative to 293.15 K. The display restores the offset. The variable **q** is in kW/m².
+[The atlas](../docs/index.html) carries metadata for the field files and the original PNGs. Values under **docs/fields** are gzip-compressed, little-endian float64 values, except **planIDs** which contains unsigned 32-bit indices. All five temperatures in the field arrays are represented relative to 293.15 K. The display restores the offset. The variable **q** is in kW/m².
 
 | Key | Interpretation |
 |:--|:--|
 | plan, planIDs | Horizontal mid-plane quadrilaterals in x, y and indices of the corresponding liquid volumes |
+| metal | Aluminium temperatures relative to 293.15 K, in collar, triangular prism and cap order |
+| prisms | Three x,y corner pairs per triangular column in mm. The vertical coordinates, tube profiles and top layer grid are stored under **plate** in the metadata |
 | disc | Four local corner pairs for each of the 477 section elements |
 | normal | Signed velocity in m/s through transverse faces, in passage, station and disc-element order. **planes** gives a zero-based field offset, a zero-based peak index and each station's distance, x, y, tangent x and y, net and reverse flow in kg/s and reversed area in percent |
 | speed, p, t | Speed magnitude, static gauge pressure and coolant temperature in the swept volumes |

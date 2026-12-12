@@ -20,6 +20,12 @@ The [online atlas](https://yazyeah.github.io/channel3-battery-cht/) requests onl
 python standalone.py
 ~~~
 
+A second check in Node.js rebuilds every element of the liquid and metal mesh and intersects it with the 43 reference planes.
+
+```shell
+node viewer/check_plate.cjs
+```
+
 Open **Channel3_Atlas.html** in a current browser. The static website's index alone cannot read sibling arrays through a file URL. The standalone edition embeds those data.
 
 ## Recompute the cell field without Fluent
@@ -92,6 +98,9 @@ After the full reference plan, the following commands build section plots and na
 .\.venv\Scripts\python.exe src/internal_flow.py sst_coarse sst_medium sst_fine
 .\.venv\Scripts\python.exe src/reversal_views.py
 .\.venv\Scripts\python.exe src/atlas_data.py
+node viewer/check_plate.cjs a
+node viewer/check_plate.cjs b
+.\.venv\Scripts\python.exe src/plate_cuts.py
 ~~~
 
 The atlas exporter compares the two solutions' payloads and writes **review/Atlas.html** and **review/site**. If an inter-machine or graphics-driver difference prevents a byte match, inspect the comparison tables and use the released static assets for viewing. The parametric CAD builder creates two independent solid constructions of the plate and liquid domains. It compares STEP solids by Boolean intersection, writes the neutral models under **work/rebuilt**, and exports the two context surfaces used in the three-dimensional plots under **work/cad**. Rendering a new cover is optional and separate from the physical post-processing. After the CAD step, use Blender 4.5.3 with Python 3.11 for the illustration.

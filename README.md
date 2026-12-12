@@ -17,6 +17,7 @@ The atlas opens without an account or an Ansys installation. [Build a single off
 | [Coolant](https://yazyeah.github.io/channel3-battery-cht/#/flow) | 1,298 swept sections, 477 volumes per section, with speed, static gauge pressure and temperature |
 | [Flow reversal](https://yazyeah.github.io/channel3-battery-cht/#/reverse) | Local axial velocities on 1,295 internal planes. Select a peak and open **Five cuts** to see how flow changes through an elbow |
 | [Surfaces](https://yazyeah.github.io/channel3-battery-cht/#/surface) | Rotatable wetted surfaces and module exterior, with individual face probes for temperature, shear stress, heat flux and wall y⁺ |
+| [Plate sections](https://yazyeah.github.io/channel3-battery-cht/#/plate) | Move orthogonal cutting planes through 886,716 liquid and metal volumes, isolate the aluminium and zoom in on individual bores |
 | [Cells](https://yazyeah.github.io/channel3-battery-cht/#/cells) | 107,712 solid temperatures on 44 horizontal, 34 longitudinal and 72 transverse planes |
 | [Base study](https://yazyeah.github.io/channel3-battery-cht/#/contact) | Recalculate the temperature field after smoothing the contact temperature, setting a uniform base or cooling one footprint |
 | [Cutaway](https://yazyeah.github.io/channel3-battery-cht/#/cutaway) | Open the central six cells at any of 44 levels to expose the vertical temperature gradient |
@@ -76,6 +77,8 @@ The three full conjugate grids contain 189,459, 496,789 and 994,428 control volu
 The fastest region moves from the last bend of C to the last bend of B and finally into the outlet leg of B. The [two local maxima](data/sensitivity/turns.csv) compete as the mesh changes.
 
 ![Final turns of B and C at each mesh resolution](figures/last_turns.png)
+
+At mid-length, the [transverse cut](https://yazyeah.github.io/channel3-battery-cht/#/plate) intersects six straight bores. It has 471.24 mm² of coolant and 1,898.76 mm² of aluminium. The area means are 293.937 and 296.010 K, respectively. These values describe a geometric cut that includes flow in both directions. They differ from a bulk temperature weighted by the mass flow.
 
 At a bore Reynolds number of 660.65 the turbulence treatment merits scrutiny. Replacing SST with laminar flow on the fine grid changes the cell maximum by 0.0019 K. Local differences in speed and coolant temperature reach 46.06 mm/s and 0.693 K, respectively, over the full liquid volume.
 

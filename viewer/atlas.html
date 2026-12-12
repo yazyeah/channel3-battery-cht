@@ -75,6 +75,7 @@
 <section id="surface" hidden>
 <div class="head"><div><span class="kicker"><em>02</em> &nbsp; / &nbsp; Surface fields</span><h2>Three-dimensional surfaces</h2><small>Drag to rotate, select a face to inspect it and use + or − to zoom.</small></div>
 <div class="controls">
+<a href="#/plate" class="link" id="toPlate">Plate sections ↗</a>
 <select id="surfaceField" aria-label="Surface field"><option value="wt">Wetted wall temperature</option><option value="q">Heat flux into liquid</option><option value="shear">Wall shear stress</option><option value="yp">Wall y⁺</option><option value="exterior">Full exterior temperature</option><option value="cutaway">Cutaway of the cells</option><option value="threshold">Hot volume</option></select>
 <div class="segs" id="camera"><button data-view="top">Plan</button><button data-view="front">Front</button><button data-view="iso">Reset</button><button data-view="out" aria-label="Zoom out">−</button><button data-view="in" aria-label="Zoom in">+</button></div>
 </div></div>
@@ -99,6 +100,7 @@
 <div class="blockfoot"><div id="surfaceLegend" class="legend"></div><div id="surfaceStats" class="values"></div></div>
 <div class="note" id="boundaryNote"><strong>Face quantities.</strong> Each polygon retains its native face value. No lighting is applied to the colours. A positive wall heat flux enters the coolant. The exterior includes the plate and exposed cell faces. The six port openings are excluded.</div><div class="note" id="cellNote" hidden></div>
 </section>
+<!--PLATE-->
 <section id="cells" hidden>
 <div class="head"><div><span class="kicker"><em>03</em> &nbsp; / &nbsp; Solid sections</span><h2>Temperature inside the cells</h2><small>Select a plane and move the slider to step between control-volume centres.</small></div><div class="controls">
 <select id="orientation" aria-label="Cell section normal"><option value="2">Horizontal · z</option><option value="1">Longitudinal · y</option><option value="0">Transverse · x</option></select>
