@@ -29,7 +29,8 @@ EXTRA=[
     ('layout_near','Offset · 1 mm','Offset, coarse SST, 1 mm','fin_coarse_near'),
     ('layout_even','Alternating · coarse','Alternating, coarse SST, 1 mm','fin_coarse_even'),
     ('even','Alternating · 1 mm','Alternating, fine SST, 1 mm','fin_fine_even'),
-    ('thick','Alternating · 4 mm','Alternating, fine SST, 4 mm','fin_fine_thick4')
+    ('thick','Alternating · 4 mm','Alternating, fine SST, 4 mm','fin_fine_thick4'),
+    ('eight','Eight sheets · 3 mm','Eight sheets, fine SST, 3 mm','fin_fine_eight')
 ]
 
 def sources(rep):
@@ -70,7 +71,7 @@ def sources(rep):
             if meta['legend']:
                 scale=obj['range_options']
                 legend=f"{scale['minimum']:g} to {scale['maximum']:g} {UNITS[field]}"
-            manifest.append(dict(key=key,title=LABELS[frame],group=category,field=field,limits=legend,
+            manifest.append(dict(key=key,title=('Eight aluminium spreaders' if tag=='eight' and frame=='sheets' else LABELS[frame]),group=category,field=field,limits=legend,
                     name=obj['name'],view='view-'+frame,pixels=' × '.join(map(str,meta['actual_pixels'])),
                     series=tag,frame=frame,study=stem,configuration=label,saved=bool(cfg['save_views']),sha256=meta['sha256']))
             photos[key]=directory/(frame+'.png')

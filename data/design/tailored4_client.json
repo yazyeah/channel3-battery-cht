@@ -1,0 +1,11 @@
+{
+  "nominal": 4,
+  "records": 32661,
+  "unknowns": 159908256,
+  "minimum": 296.6119794866765,
+  "maximum": 308.25215922374093,
+  "maxErr": 7.769642706989544e-10,
+  "data": "7cbef651f6abacc2a83ac097f22888b325cb22063fc8b7e6a7d60cfa22c17895",
+  "solver": "cd02daaf28d99d4bd77fa65dd7584e689668262f10d8ca5419df52ec1c6e81b6",
+  "interface": "13a03805e672e20bf4969c537ab9e58a11027271292cc995976839d0104a22b0"
+}

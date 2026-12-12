@@ -52,6 +52,7 @@
 <div class="controls">
 <span class="segs" id="branch" role="group" aria-label="Passage"><button data-k="0">A</button><button data-k="1">B</button><button data-k="2">C</button></span>
 <a href="#/reverse" class="link" id="toReverse">Flow reversal ↗</a>
+<a href="#/conditions" class="link" id="toConditions" hidden>Conditions ↗</a>
 <select id="fluidField" aria-label="Coolant field"><option value="speed">Speed</option><option value="t">Temperature</option><option value="p">Gauge pressure</option></select>
 </div></div>
 <div class="dual">
@@ -72,11 +73,13 @@
 <div class="note"><strong>Reading the section.</strong> The cross marks the current section. Horizontal position in the disc increases with the local transverse coordinate <i>n</i>, positive to the left looking downstream. The vertical axis points upwards. Each disc uses one swept layer of control volumes. The small arrow in plan follows the flow.</div>
 </section>
 <!--REVERSE-->
+<!--OPERATING-->
 <section id="surface" hidden>
 <div class="head"><div><span class="kicker"><em>02</em> &nbsp; / &nbsp; Surface fields</span><h2>Three-dimensional surfaces</h2><small>Drag to rotate, select a face to inspect it and use + or − to zoom.</small></div>
 <div class="controls">
 <a href="#/plate" class="link" id="toPlate">Plate sections ↗</a>
 <select id="surfaceField" aria-label="Surface field"><option value="wt">Wetted wall temperature</option><option value="q">Heat flux into liquid</option><option value="shear">Wall shear stress</option><option value="yp">Wall y⁺</option><option value="exterior">Full exterior temperature</option><option value="cutaway">Cutaway of the cells</option><option value="threshold">Hot volume</option></select>
+<select id="wallCase" aria-label="Stack design or change from reference" hidden><option value="ref">Reference</option></select>
 <div class="segs" id="camera"><button data-view="top">Plan</button><button data-view="front">Front</button><button data-view="iso">Reset</button><button data-view="out" aria-label="Zoom out">−</button><button data-view="in" aria-label="Zoom in">+</button></div>
 </div></div>
 <div id="internalControls" hidden>
@@ -98,6 +101,7 @@
 <div class="split"><span class="read" id="faceAt"></span><small>Axes in millimetres &nbsp;·&nbsp; Orthographic projection</small></div>
 </div>
 <div class="blockfoot"><div id="surfaceLegend" class="legend"></div><div id="surfaceStats" class="values"></div></div>
+<div class="note" id="changeNote" hidden></div>
 <div class="note" id="boundaryNote"><strong>Face quantities.</strong> Each polygon retains its native face value. No lighting is applied to the colours. A positive wall heat flux enters the coolant. The exterior includes the plate and exposed cell faces. The six port openings are excluded.</div><div class="note" id="cellNote" hidden></div>
 </section>
 <!--PLATE-->

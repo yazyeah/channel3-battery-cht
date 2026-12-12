@@ -131,6 +131,8 @@ def spreader_style(cfg):
     thick=cfg.get('insert_width_mm',1.)
     if isinstance(thick,list):
         return 'graded_3d','graded3d',(294.,310.),[294,296,298,300,302,304,306,308,310]
+    if thick==3. and len(cfg['positions'])==8:
+        return 'eight_3d','eight3d',(294.,310.),[294,296,298,300,302,304,306,308,310]
     if thick==4.:
         return 'thick_3d','thick3d',(294.,310.),[294,296,298,300,302,304,306,308,310]
     if thick==1. and list(cfg['positions'])==[1,3,5,7,9,11]:

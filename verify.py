@@ -82,7 +82,7 @@ def load_atlas():
         require(item["sha256"] == metadata["external"]["pic_" + item["key"]]["sha256"], "Image digest")
         require(item["view"] == "view-" + item["frame"], "View name")
     require(metadata["comparison"] and "stacks" in fields, "Complete design volumes")
-    require(len(fields) == 18 + len(metadata["gauges"]), "All physical arrays")
+    require(len(fields) == 18 + len(metadata["gauges"]) + int(bool(metadata.get("operating"))) + 2*len(metadata.get("changes",[])), "All physical arrays")
     return metadata, fields
 
 
@@ -561,12 +561,131 @@ def width_studies(metadata, fields):
     return count
 
 
+def load_shifts(metadata, fields):
+    """Integrate the surface and volume differences, including the local contact warming."""
+    shifts=metadata.get("changes",[])
+    if not shifts:
+        return
+    require(shifts==json.loads(read(DATA/"design/wet.json")), "Matching wall comparison")
+    designs={r["study"]:r for r in json.loads(read(ROOT/"viewer/variants.json"))}
+    baseline=designs['sst_fine']
+    area=[wall_area(fields["wall"],i) for i in range(len(fields["wt"]))]
+    total=math.fsum(area)
+    for change in shifts:
+        mm=change["mm"]
+        case=designs["fin_fine_even" if mm==1 else "fin_fine_thick4"]
+        wt,q=(fields[change[k]] for k in ("temperature","flux"))
+        require(len(wt)==len(q)==len(area)==change["n_faces"],"Wall surface area count")
+        dt=[x-y for x,y in zip(wt,fields["wt"])]
+        dq=[x-y for x,y in zip(q,fields["q"])]
+        check("Wetted area",total,change["area_m2"])
+        check("Coolant power",math.fsum(x*y*1000 for x,y in zip(q,area)),case["q"],1e-6)
+        check("Wall power gain",math.fsum(x*y*1000 for x,y in zip(dq,area)),change["extra_W"],1e-6)
+        check("Mean temperature rise",math.fsum(x*y for x,y in zip(dt,area))/total,change["wall_mean_K"])
+        check("Smallest rise",min(dt),change["wall_min_K"])
+        check("Largest rise",max(dt),change["wall_max_K"])
+        check("Local losses",100*math.fsum(a for x,a in zip(dq,area) if x>0)/total,change["wall_gained_pct"])
+        delta,vol=[],[]
+        cubes=fields["stacks"]
+        count=len(baseline["owner"])
+        nz=len(case["z"])-1
+        for iy in range(case["layers"]):
+            k=0
+            for j,owner in enumerate(case["owner"]):
+                if owner==0:
+                    continue
+                require(owner==baseline["owner"][k],"Material coordinates")
+                dx=case["edges"][j]-baseline["edges"][k]
+                check("Cell displacement",dx,change["shift_mm"][owner-1])
+                for iz in range(nz):
+                    before=baseline["offset"]+(iy*count+k)*nz+iz
+                    after=case["offset"]+(iy*len(case["owner"])+j)*nz+iz
+                    delta.append(cubes[after]-cubes[before])
+                    vol.append((case["z"][iz+1]-case["z"][iz])*(case["edges"][j+1]-case["edges"][j])*148/case["layers"])
+                k+=1
+            require(k==count,"Matched columns")
+        require(len(delta)==change["n_solid"], "Matched volumes")
+        check("Coldest change",min(delta),change["cell_min_K"])
+        check("Warmest change",max(delta),change["cell_max_K"])
+        check("Mean cell change",math.fsum(t*v for t,v in zip(delta,vol))/math.fsum(vol),change["cell_mean_K"])
+        check("Volume cooled",100*math.fsum(v for t,v in zip(delta,vol) if t<0)/math.fsum(vol),change["cooled_pct"])
+    print(len(shifts), "designs compared on",len(area),"identical faces and",len(delta),"cell volumes each.")
+
+
+def operating(metadata, fields):
+    book=metadata.get("operating")
+    if not book:
+        return
+    folder=DATA/"conditions"
+    require(book==json.loads(read(folder/"index.json")), "Operating metadata")
+    data=fields["operating"]
+    require(metadata["external"]["operating"]["sha256"]==book["sha256"],"Station values")
+    start=0
+    cases=book["cases"]
+    records=rows(folder/"results.csv")
+    for result,case in zip(records,cases,strict=True):
+        stem=case["study"]
+        source=folder/stem
+        require(start==case["offset"] and stem==result["study"], "Condition order")
+        summary=json.loads(read(source/"summary.json"))
+        for k in result:
+            if k in ("study","reverse"):
+                require(result[k]==case[k], "Condition identity")
+            else:
+                check(k,float(result[k]),case[k])
+                if k in summary:
+                    check(k,case[k],summary[k])
+        check("Load",case["qext"]+case["qfluid"],137.24928,1e-5)
+        check("Power",case["pdrop"]*case["flow_lmin"]/60,case["power_mW"],1e-6)
+        check("Speed",3*60000*case["U"]*math.pi*(.005**2),case["flow_lmin"])
+        raw=gzip.decompress((source/"stations.csv.gz").read_bytes())
+        rings=list(csv.DictReader(raw.decode("utf-8-sig").splitlines()))
+        n=sum(len(path)-1 for path in book["paths"])
+        require(n==len(rings), "Station count")
+        for k in book["columns"]:
+            require(all(data[start+i]==float(row[k]) for i,row in enumerate(rings)), "Section data "+k)
+            start+=n
+        rate=0.
+        for path_index,letter in enumerate("ABC"):
+            path=book["paths"][path_index]
+            selected=[row for row in rings if row["branch"]==letter]
+            r=case["branches"][path_index]
+            require(len(selected)+1==len(path), "Strip count")
+            for i,row in enumerate(selected):
+                for k,j in [("x_mm",0),("y_mm",1),("s_mm",4)]:
+                    check(k,float(row[k]),.5*(path[i][j]+path[i+1][j]))
+            wall=math.fsum(float(row["Qincrement_W"]) for row in selected)
+            rate+=wall
+            check("Passage heat",wall,r["Qwall"],1e-7)
+            check("Passage speed",max(float(row["Umax_m_s"]) for row in selected),r["speed_max"])
+        check("Heat pickup",rate,case["qfluid"],1e-5)
+        faces=rows(source/"base.csv")
+        x,y=case["x"],case["y"]
+        require(len(faces)==(len(x)-1)*(len(y)-1), "Contact coverage")
+        for i,face in enumerate(faces):
+            ix,iy=divmod(i,len(y)-1)
+            check("Face x",float(face["x_mm"]),.5*(x[ix]+x[ix+1]))
+            check("Face y",float(face["y_mm"]),.5*(y[iy]+y[iy+1]))
+            require(case["labels"][ix]==int(face["cell"]), "Cell assignment")
+            require(float(face["base_K"])==data[start+i], "Face temperature")
+            require(float(face["to_plate_W"])==data[start+len(faces)+i], "Face heat rate")
+        check("Stack heat",math.fsum(float(t["to_plate_W"]) for t in faces),case["qcontact"],1e-6)
+        start+=2*len(faces)
+    require(start==len(data),"Operating field size")
+    for choice in book["groups"]:
+        a,b=[cases[choice[k]] for k in ("baseline","test")]
+        require(all(a[k]==b[k] for k in ("x","y","n","labels","sheet")),"Same grid")
+    print(len(book["groups"]),"boundary changes and",start,"matched station and face values.")
+
+
 def main():
     n = manifest()
     metadata, fields = load_atlas()
     ref = json.loads(read(DATA / "reference/summary.json"))
     for k, value in metadata["metrics"].items():
         check("Atlas " + k, value, ref[k])
+    operating(metadata, fields)
+    load_shifts(metadata, fields)
     power = cell_volumes(metadata, fields, ref)
     heat, mixed, dp, yplus = channels(metadata, fields, ref)
     geometry = plate_cuts(metadata, fields, ref)

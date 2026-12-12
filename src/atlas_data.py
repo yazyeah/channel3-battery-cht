@@ -141,9 +141,13 @@ def pack(rep):
     gauges=publish(add)
     from variant_fields import embed_cubes
     comparison=embed_cubes(rep,add)
+    from redistribution import publish as capture_walls
+    changes=capture_walls(rep,add,wall,fields0['wt'],fields0['q'])
+    from operating import publish as operating_fields
+    operating=operating_fields(rep,add)
     info=dict(cells=d.stats['n'],liquid=nt,per=d.nf,profiles=profiles,bend=sids,axes=axes,
               hottest=[int(i) for i in np.unravel_index(cell_T.argmax(),cell_T.shape)],
-              plate=plate,comparison=comparison,gauges=gauges,planes=planes,signColours=cm.vik(a,bytes=True)[:,:3].tolist(),
+              changes=changes,operating=operating,plate=plate,comparison=comparison,gauges=gauges,planes=planes,signColours=cm.vik(a,bytes=True)[:,:3].tolist(),
               palettes=palettes,gallery=catalogue_data,metrics={k:d.stats[k] for k in
               ('t_peak','t_mean','Tmix','pdrop','vmax','mean_spread','qfluid','qgen','yplus','ymax')})
     table(CHECK/f'atlas_{rep}.csv',checks)

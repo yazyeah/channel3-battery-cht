@@ -1,0 +1,40 @@
+<section id="conditions" hidden>
+<div class="head">
+<div><span class="kicker"><em>01</em> &nbsp; / &nbsp; Boundary conditions</span><h2>How the cooling load shifts</h2>
+<small>Compare two coarse-grid solutions at the same locations. The inlet edge is at the top unless indicated.</small></div>
+<div class="controls"><a class="link" href="#/flow">← Coolant</a><select id="opCase" aria-label="Changed boundary condition"></select></div>
+</div>
+<div class="split opCaption"><h3 id="opHeadline">Passage maps</h3>
+<div class="controls"><select id="opVar" aria-label="Variable shown in the maps">
+<option value="Tarea_K">Section temperature</option>
+<option value="Twall_K">Wall temperature</option>
+<option value="flux_mean_W_m2">Wall heat flux</option>
+<option value="Umax_m_s">Peak speed</option>
+<option value="Ucross_rms">Secondary speed</option>
+<option value="p_area_Pa">Static pressure</option>
+<option value="shear_mean_Pa">Wall shear</option>
+<option value="yplus">Wall y⁺</option>
+<option value="base_K">Contact temperature</option>
+<option value="base_flux">Base heat flux</option>
+</select><div class="segs" role="group" aria-label="Right panel">
+<button id="opFull" aria-pressed="true">Shared scale</button><button id="opDelta" aria-pressed="false">Difference</button>
+</div></div></div>
+<div class="opTwins">
+<div class="opPlot">
+<div class="split"><h3 id="opNameA"></h3><small id="opDetailA"></small></div>
+<div class="opFrame"><canvas id="opMapA" tabindex="0" width="1464" height="632" aria-label="Reference map. Use the left and right arrows to sample the field."></canvas><span id="opMarkA" aria-hidden="true"></span></div>
+<div id="opKeyA" class="legend"></div>
+</div>
+<div class="opPlot">
+<div class="split"><h3 id="opNameB"></h3><small id="opDetailB"></small></div>
+<div class="opFrame"><canvas id="opMapB" tabindex="0" width="1464" height="632" aria-label="Selected case. Use the left and right arrows to sample the field."></canvas><span id="opMarkB" aria-hidden="true"></span></div>
+<div id="opKeyB" class="legend"></div>
+</div></div>
+<div class="split opCursor"><output id="opWhere"></output><output id="opRead"></output></div>
+<div id="opExplain" class="note"></div>
+<div class="opTwins opTables">
+<div><h3>Module balance</h3><table><thead><tr><th>Quantity</th><th>A</th><th>B</th><th>B − A</th></tr></thead><tbody id="opValues"></tbody></table></div>
+<div><h3>Passage outlets</h3><table><thead><tr><th>Quantity</th><th>A</th><th>B</th><th>B − A</th></tr></thead><tbody id="opPassage"></tbody></table></div>
+</div>
+<div class="note"><strong>Interpretation.</strong> A and B in the tables refer to the left and right panels. Both resolve the same geometry, with the original heat source and a total input of 137.24928 W. Static pressure losses are averaged over the three equal mass flows. The signed air term is positive for heat leaving the exposed solids. The coarse grid is used to compare changes. The principal results use the fine reference grid.</div>
+</section>

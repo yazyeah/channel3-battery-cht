@@ -52,6 +52,11 @@ def plans():
     thick=render('fin_fine_thick4','thick','fine_thick4',FINS,
              dict(positions=fins['positions'],insert_width_mm=4.),
              dict(**paper,Tcell=[290.,310.],Tsurface=[302.,310.],Tpkviz=[302.,310.],foot_flux=[0.,60000.]),True)
+    eight=render('fin_fine_eight','eight','fine_eight',
+             'assembly cell-vertical sheets plate-cover wall-q wall-t temperature-mid plate-through',
+             dict(positions=[1,2,4,5,7,8,10,11],insert_width_mm=3.),
+             dict(Tplate=[294.,299.],Tfluid=[293.15,299.],heat_flux=[-500.,22000.],Tcell=[290.,310.]))
+    write('eight_images',eight)
     write('fine_details',refine+lam)
     write('layout_images',study)
     write('sheet_images',sheet)

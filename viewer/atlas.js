@@ -10,6 +10,7 @@ const pages=['overview','flow','surface','cells','original']
 if($('design'))pages.push('design')
 if($('contact'))pages.push('contact')
 if($('reverse'))pages.push('reverse')
+if($('conditions')&&D.operating?.groups?.length){pages.push('conditions');$('toConditions').hidden=false}
 if($('plate'))pages.push('plate')
 if($('gauges')&&D.gauges?.length){pages.push('gauges');$('toGauges').hidden=false}
 // Each scale maps the full numerical interval onto a legible part of a perceptual colour map.
@@ -276,12 +277,52 @@ function project(key){
  }
  return {points:buf,ori}
 }
+const wetCache=new Map()
+function wallField(){
+ const field=$('surfaceField').value
+ const option=$('wallCase').value
+ if(!['wt','q'].includes(field)||!option||option==='ref')return field
+ return (option.startsWith('d')?'d':'')+field+option.slice(-1)
+}
+function wetValue(k){
+ if(!k.startsWith('d'))return get(k)
+ if(!wetCache.has(k)){
+  const origin=get(k.slice(1,-1)),variant=get(k.slice(1))
+  wetCache.set(k,Float64Array.from(variant,(v,i)=>v-origin[i]))
+ }
+ return wetCache.get(k)
+}
+function wetFields(){
+ if(!D.changes?.length)return
+ const menu=$('wallCase'), all=D.changes
+ const wallHi=Math.ceil(Math.max(...all.map(o=>o.T_max_K))*2)*.5
+ const fluxHi=Math.ceil(Math.max(...all.map(o=>o.peak_q)))
+ const diffHigh=Math.ceil(Math.max(...all.map(o=>o.dq_max)))
+ const diffLow=Math.min(-1,Math.floor(Math.min(...all.map(o=>o.dq_min))))
+ const tempHigh=Math.max(2,Math.ceil(Math.max(...all.map(o=>o.wall_max_K))*2)*.5)
+ const first=D.palettes.sign
+ D.palettes.heatChange=first.map((_,i)=>{
+   const v=diffLow+(diffHigh-diffLow)*i/255
+   const fraction=.5+.5*v/(v<0?-diffLow:diffHigh)
+   return first[clamp(Math.round(fraction*255),0,255)]
+ })
+ for(const g of all){
+  const ix=String(g.mm)
+  menu.add(new Option(ix+' mm sheets',ix))
+  menu.add(new Option(ix+' mm − reference','d'+ix))
+  F[g.temperature]=['Wetted wall temperature','K',294,wallHi,3,'wall',293.15]
+  F[g.flux]=['Heat flux into the coolant','kW/m²',-.5,fluxHi,3,'flux',0]
+  F['d'+g.temperature]=['Change in wetted wall temperature','K',.4,tempHigh,3,'wall',0]
+  F['d'+g.flux]=['Change in heat flux into the coolant','kW/m²',diffLow,diffHigh,3,'heatChange',0]
+ }
+ menu.onchange=()=>showVolume()
+}
 function drawVolume(){
- const k=$('surfaceField').value,mesh=selection?'inside':k==='exterior'?'outer':'wall'
+ const k=wallField(),mesh=selection?'inside':k==='exterior'?'outer':'wall'
  $('camera').querySelector('[data-view="in"]').disabled=cam.zoom>=5.
  $('camera').querySelector('[data-view="out"]').disabled=cam.zoom<=.4
  const {points,ori}=project(mesh)
- hoverFace=selection?paint(volume,points,selection.temperature,'solid',selection.index,0,selectionLimits,selection.mode==='cutaway'?selection.region:null):paint(volume,points,get(k),k)
+ hoverFace=selection?paint(volume,points,selection.temperature,'solid',selection.index,0,selectionLimits,selection.mode==='cutaway'?selection.region:null):paint(volume,points,wetValue(k),k)
  const ctx=volume.getContext('2d'),ox=115,oy=volume.height-105
  ctx.save()
  ctx.fillStyle='#000000c0'
@@ -327,11 +368,27 @@ function showVolume(){
  const kind=$('surfaceField').value
  const interior=kind==='cutaway'||kind==='threshold'
  $('internalControls').hidden=!interior
- $('boundaryNote').hidden=interior
+ const useWall=['wt','q'].includes(kind)&&D.changes?.length
+ $('wallCase').hidden=!useWall
+ const option=$('wallCase').value
+ const modified=useWall&&option!=='ref'
+ $('changeNote').hidden=!modified
+ $('boundaryNote').hidden=interior||modified
+ if(modified){
+  const row=D.changes.find(o=>o.mm===Number(option.slice(-1)))
+  const gain=option.startsWith('d')
+  $('method').textContent='Fine grid   /   Six '+row.mm+' mm sheets'+(gain?' − reference':'')
+  const explanation=(gain?'The field subtracts the reference on each of the 46,728 matching wetted faces. ':'The selected field uses the same coolant geometry and inlet flow as the reference. ')+
+    (gain&&kind==='q'?'Blue indicates a smaller local heat flux and red a larger one. The colour transition is centred at zero. ':'')
+  $('changeNote').innerHTML='<strong>Six alternating '+row.mm+' mm sheets.</strong> '+explanation+
+   'The liquid gains '+fmt(row.total_W,3)+' W, an increase of '+fmt(row.extra_W,3)+' W. The area-weighted wall temperature rises by '+
+   fmt(row.wall_mean_K,3)+' K. <a href="#/design">Compare the cell temperatures ↗</a>'
+ }else $('method').textContent='Reference solution   /   0.128 m/s per inlet'
  $('cellNote').hidden=!interior
  if(interior){showInterior(kind);return}
  selection=null;selectionLimits=null
- const k=$('surfaceField').value,arr=get(k)
+ const k=wallField(),arr=wetValue(k)
+ if(modified&&(extrema(arr)[0]+F[k][6]<F[k][2]||extrema(arr)[1]+F[k][6]>F[k][3]))throw Error('Surface range exceeds the colour scale')
  $('viewLabel').textContent=F[k][0]
  $('faces').textContent=arr.length.toLocaleString('en-US')+' boundary faces'
  let [a,b]=extrema(arr)
@@ -389,7 +446,7 @@ function surfaceEvents(){
    requestVolume()
    return
   }
-  let j=hoverFace(...xy(volume,e)),field=$('surfaceField').value
+  let j=hoverFace(...xy(volume,e)),field=wallField()
   if(j<0){$('faceAt').textContent=surfaceHint();return}
   if(selection){
    const id=selection.index[j]
@@ -402,7 +459,7 @@ function surfaceEvents(){
   const tri=xyz[off+6]===xyz[off+9]&&xyz[off+7]===xyz[off+10]&&xyz[off+8]===xyz[off+11],n=tri?3:4
   let p=[0,0,0]
   for(let i=0;i<3;i++)for(let it=0;it<n;it++)p[i]+=xyz[off+it*3+i]/n
-  $('faceAt').textContent=info(get(field)[j],field)+'  ·  ('+p.map(q=>fmt(q,2)).join(', ')+') mm'
+  $('faceAt').textContent=info(wetValue(field)[j],field)+'  ·  ('+p.map(q=>fmt(q,2)).join(', ')+') mm'
  }
  volume.onpointerup=volume.onlostpointercapture=volume.onpointercancel=e=>{if(holding&&holding[4]===e.pointerId)holding=null}
  volume.onwheel=e=>{e.preventDefault();cam.zoom=clamp(cam.zoom*Math.exp(-e.deltaY*.0015),.4,5);requestVolume()}
@@ -580,13 +637,13 @@ async function go(id){
  $('problem').hidden=true
  $('busy').hidden=true
  for(const page of list('main section'))page.hidden=true
- for(const b of list('nav button'))b.setAttribute('aria-pressed',b.dataset.page===(id==='contact'?'cells':id==='reverse'?'flow':id==='plate'?'surface':id==='gauges'?'design':id))
+ for(const b of list('nav button'))b.setAttribute('aria-pressed',b.dataset.page===(id==='contact'?'cells':(id==='reverse'||id==='conditions')?'flow':id==='plate'?'surface':id==='gauges'?'design':id))
  if($('lightbox').open)$('lightbox').close()
  window.scrollTo(0,0)
  const required={
   overview:[],flow:['plan','planIDs','disc','speed','t','p'],
-  surface:['outer','wall','exterior','wt','q','shear','yp','solid'],cells:['solid'],
-  original:['pic_'+D.gallery[frame].key],design:D.comparison?['stacks']:[],contact:['solid'],reverse:['disc','normal'],plate:['prisms','metal','t'],gauges:(D.gauges||[]).map(batch=>batch.field)
+  surface:['outer','wall','exterior','wt','q','shear','yp','solid',...(D.changes||[]).flatMap(r=>[r.temperature,r.flux])],cells:['solid'],
+  original:['pic_'+D.gallery[frame].key],design:D.comparison?['stacks']:[],contact:['solid'],conditions:['operating'],reverse:['disc','normal'],plate:['prisms','metal','t'],gauges:(D.gauges||[]).map(batch=>batch.field)
  }[id]
  try{
   if(!local&&required.some(k=>!arrays[k]&&!files[k])){
@@ -598,6 +655,7 @@ async function go(id){
   const renders={flow:showBore,surface:showVolume,cells:showCells,original:showOriginal}
   if(renders[id])await renders[id]()
   if(id==='contact')setupContact()
+  if(id==='conditions')showOperating()
   if(id==='reverse')setupReverse()
   if(id==='plate')setupPlate()
   if(id==='gauges')showGauges()
@@ -607,9 +665,10 @@ async function go(id){
   if(id==='original'||id==='design')$('method').textContent=id==='original'?'Original Fluent exports':'Separate design study'
   document.title='Channel 03 • '+(id==='overview'?'Thermal field atlas':$(id).querySelector('h2').textContent)
   if(id==='overview')$('method').textContent='Steady flow   /   '+D.cells.toLocaleString('en-US')+' control volumes'
-  if(!['overview','original','design'].includes(id))$('method').innerHTML='Reference solution &nbsp; / &nbsp; 0.128 <span class="si">m/s</span> per inlet'
+  if(!['overview','original','design','surface'].includes(id))$('method').innerHTML='Reference solution &nbsp; / &nbsp; 0.128 <span class="si">m/s</span> per inlet'
   if(id==='gauges')$('method').textContent='Prescribed plate trace   /   Fixed mass'
   if(id==='plate')$('method').textContent='Metal and coolant   /   886,716 control volumes'
+  if(id==='conditions')$('method').textContent='Boundary conditions   /   Coarse conjugate solutions'
   if(id==='reverse')$('method').textContent='Signed face fluxes   /   1,295 internal sections'
   if(id==='contact')$('method').textContent='Prescribed base   /   Cell conduction only'
   document.body.dataset.page=id
@@ -637,7 +696,7 @@ function start(){
  const entries=[['Peak cell temperature',fmt(M.t_peak),'K'],['Mixed outlet',fmt(M.Tmix,4),'K'],
                 ['Static pressure drop',fmt(M.pdrop),'Pa'],['Heat to coolant',fmt(M.qfluid,3),'W']]
  $('metrics').innerHTML=entries.map(e=>'<div class="metric"><span>'+e[0]+'</span><b>'+e[1]+' <i>'+e[2]+'</i></b></div>').join('')
- flowEvents();surfaceEvents();cellEvents();galleryEvents();lightboxEvents()
+ wetFields();flowEvents();surfaceEvents();cellEvents();galleryEvents();lightboxEvents()
  $('explore').onclick=()=>visit('flow')
  for(const b of list('nav button'))b.onclick=()=>visit(b.dataset.page)
  list('select').forEach(s=>s.selectedIndex=0)

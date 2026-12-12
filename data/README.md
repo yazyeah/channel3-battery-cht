@@ -84,3 +84,9 @@ The binary point cloud **widths1** (and **widths4** for the heavier study) conta
 ### Response to a single transfer
 
 The [24-layer](design/tolerance1_24.json) and [48-layer](design/tolerance1_48.json) records retain the worst peak and spread for equal gauges and for the two nominal and minimax selections on the interior of the allocation grid. Responses start with the unchanged geometry and then give ordered transfers by increasing donor and recipient gap, excluding the diagonal. Each pair is the peak and the range of cell means in K. Each objective has its own optimiser. The maximum over the two measures need not occur for the same transfer.
+
+## Matching the wetted walls
+
+[Changes at the wet surface](design/wet.json) compare the same 46,728 mesh faces in each fine-grid configuration. Arrays **wt1** and **q1** contain fluid-side wall temperatures relative to 293.15 K and heat flux into the liquid in kW/m² for six 1 mm sheets. Other numerical suffixes designate thickness in mm. The viewer subtracts the original face value when displaying the change. The area used for averaging is the vector area of each quadrilateral face.
+
+Inside the cells the reference and aluminium variants share the same local grid. **shift_mm** gives the horizontal translation of each cell relative to its initial position. The comparison omits aluminium volumes. **cooled_pct** is the fraction of cell volume in percent whose temperature declined. This is a volume integral, independent of the local mesh density.

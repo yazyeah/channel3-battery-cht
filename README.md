@@ -24,9 +24,11 @@ The atlas opens without an account or an Ansys installation. [Build a single off
 | [Base study](https://yazyeah.github.io/channel3-battery-cht/#/contact) | Recalculate the temperature field after smoothing the contact temperature, setting a uniform base or cooling one footprint |
 | [Cutaway](https://yazyeah.github.io/channel3-battery-cht/#/cutaway) | Open the central six cells at any of 44 levels to expose the vertical temperature gradient |
 | [Hot volume](https://yazyeah.github.io/channel3-battery-cht/#/hot) | Select a temperature and inspect the material above it, including its volume, mean and surface geometry |
-| [Fluent](https://yazyeah.github.io/channel3-battery-cht/#/original) | 50 original reference exports with graphics-object and camera names. The [gallery index](data/gallery.csv) identifies the solution behind each image |
+| [Fluent](https://yazyeah.github.io/channel3-battery-cht/#/original) | 50 original exports with graphics-object and camera names. The reference case stores 50 of these views. The [gallery index](data/gallery.csv) identifies the solution behind each image |
 | [Design](https://yazyeah.github.io/channel3-battery-cht/#/design) | Move heat spreaders in a two-dimensional model or traverse every cell and sheet in selected three-dimensional Fluent solutions |
 | [Thickness allocation](https://yazyeah.github.io/channel3-battery-cht/#/gauges) | Redistribute a fixed mass across six sheets, inspect the temperature change relative to equal gauges and explore the two thermal objectives |
+
+In **Surfaces**, choose wetted wall temperature or heat flux and then a stack design. A difference map subtracts the original value on the same face. The [wall comparison](data/design/wet.json) reports surface averages and changes through the full cell volume. Warm bands on the bores develop beneath the sheet feet.
 
 The orange volumes in the cover illustration mark the channels. Quantitative colours appear in each data view with a scale and units. The interactive viewer uses control-volume and face data. Native contour images can use nodal interpolation.
 
@@ -111,7 +113,7 @@ A separate design study keeps the channel geometry, generating volume and inlet 
 
 ### Coupled response
 
-The [design view](https://yazyeah.github.io/channel3-battery-cht/#/design) separates two calculations. **Placement model** solves an averaged conduction equation in the browser. Select two gaps to move a sheet. **Fluent comparison** shows completed three-dimensional runs on the same grid level. Choose a shared temperature scale to compare the fields directly. The slider moves the same section through both stacks. The archive includes all **537,024 solid temperatures** in the cells and sheets of **9 paired configurations**, covering 232 layers in y. Expand **Temperature change inside each cell** to subtract two solutions at matching local coordinates. The table uses the full volume.
+The [design view](https://yazyeah.github.io/channel3-battery-cht/#/design) separates two calculations. **Placement model** solves an averaged conduction equation in the browser. Select two gaps to move a sheet. **Fluent comparison** shows completed three-dimensional runs on the same grid level. Choose a shared temperature scale to compare the fields directly. The slider moves the same section through both stacks. The archive includes all **654,144 solid temperatures** in the cells and sheets of **13 paired configurations**, covering 312 layers in y. Expand **Temperature change inside each cell** to subtract two solutions at matching local coordinates. The table uses the full volume.
 
 The second placement screen distributes 24 mm of combined thickness among six to eleven equal sheets. A 4 mm maximum sheet thickness and 3 mm end margins define this separate study. [All 1,024 arrangements](data/screen/counts_high.csv) are included.
 
@@ -121,6 +123,10 @@ The second placement screen distributes 24 mm of combined thickness among six to
 | coarse | Clustered | 6 × 1 | 0.2755 | 338.460 | 14.998 | 120.644 | 109.25 |
 | coarse | Offset | 6 × 1 | 0.2755 | 325.239 | 1.286 | 123.501 | 109.25 |
 | coarse | Alternating | 6 × 1 | 0.2755 | 324.723 | 0.679 | 123.734 | 109.25 |
+| coarse | Alternating | 6 × 2 | 0.5510 | 314.103 | 0.625 | 130.236 | 109.25 |
+| coarse | Alternating | 6 × 3 | 0.8266 | 309.565 | 0.625 | 133.018 | 109.25 |
+| coarse | Alternating | 6 × 4 | 1.1021 | 307.047 | 0.620 | 134.568 | 109.25 |
+| coarse | Eight sheets | 8 × 3 | 1.1021 | 306.941 | 0.819 | 134.723 | 109.25 |
 | medium | Reference | — | 0.0000 | 380.374 | 1.375 | 88.966 | 110.24 |
 | medium | Offset | 6 × 1 | 0.2755 | 325.134 | 1.295 | 123.611 | 110.24 |
 | medium | Alternating | 6 × 1 | 0.2755 | 324.631 | 0.661 | 123.841 | 110.24 |
@@ -144,6 +150,9 @@ Each row is a **two-dimensional prediction** for six sheets in gaps 1, 3, 5, 7, 
 | [6 mm](data/design/tailored1_48.csv.gz) | Equal gauges | 1.00 · 1.00 · 1.00 · 1.00 · 1.00 · 1.00 | 324.640 | 0.679 |
 | [6 mm](data/design/tailored1_48.csv.gz) | Minimum peak | 0.90 · 1.05 · 1.05 · 1.00 · 1.15 · 0.85 | 324.484 | 0.320 |
 | [6 mm](data/design/tailored1_48.csv.gz) | Minimum spread | 0.85 · 1.05 · 1.10 · 1.05 · 1.10 · 0.85 | 324.562 | 0.083 |
+| [24 mm](data/design/tailored4_48.csv.gz) | Equal gauges | 4.00 · 4.00 · 4.00 · 4.00 · 4.00 · 4.00 | 307.028 | 0.620 |
+| [24 mm](data/design/tailored4_48.csv.gz) | Minimum peak | 3.80 · 3.80 · 4.40 · 4.00 · 4.20 · 3.80 | 306.909 | 0.366 |
+| [24 mm](data/design/tailored4_48.csv.gz) | Minimum spread | 3.40 · 4.00 · 4.40 · 4.40 · 4.20 · 3.60 | 307.148 | 0.053 |
 
 Each search covers all **32,661** allocations at 5% increments between 80% and 120% of the nominal thickness. The allowed thickness range is specific to this search. The two objectives have separate minima. As the plate responds to the heat distribution, coupled three-dimensional temperatures can differ from these predictions.
 
@@ -154,6 +163,9 @@ An allocation with all six gauges between 85% and 115% of nominal permits every 
 | Total | Largest peak, equal (K) | Lowest worst peak (K) | Largest spread, equal (K) | Lowest worst spread (K) |
 |:--|--:|--:|--:|--:|
 | [6 mm](data/design/tolerance1_48.json) | 324.717 | 324.645 | 0.946 | 0.485 |
+| [24 mm](data/design/tolerance4_48.json) | 307.109 | 307.042 | 0.832 | 0.335 |
+
+![Competing objectives at both mass budgets](figures/allocations.png)
 
 
 ### Local heat paths

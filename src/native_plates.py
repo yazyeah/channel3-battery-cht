@@ -155,7 +155,7 @@ def run(source,output,prefix='',names=None,preview=False):
     manifest={}
     for k,r in md.items():
         if names and k not in names:continue
-        size=51.52 if k in ['cell-x29','cell-x185','cell-x337'] else 78.24
+        size=51.52 if prefix.startswith('layout_') or k in ['cell-x29','cell-x185','cell-x337'] else 78.24
         manifest[k]=frame(wd,k,r,out,size,prefix,preview)
         print(k,'OK',flush=True)
         write(wd/'print_metadata.json',manifest)

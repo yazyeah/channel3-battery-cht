@@ -223,9 +223,27 @@ node viewer/check_gauges.cjs --all
 
 To use a locally solved plate, complete the coupled design plan and omit **--released** above. Then repeat the atlas export and build. The browser table is keyed by the six thicknesses, so it contains only unique fixed-mass allocations. The coupled temperature sections remain a separate dataset.
 
-To repeat the one-step sensitivity analysis for the lighter design, run this command from the repository root. It enumerates the perturbations in two ways and compares the optimal responses with the supplied tables. The diagrams require a working plotting environment. The numerical results are in **results/screen**.
+To repeat the one-step sensitivity analysis at both masses, run these commands from the repository root. It enumerates the perturbations in two ways and compares the optimal responses with the supplied tables. The diagrams require a working plotting environment. The numerical results are in **results/screen**.
 
 ~~~powershell
-.\.venv\Scripts\python.exe src/tolerance.py --released --masses 1 --output review/transfer
+.\.venv\Scripts\python.exe src/tolerance.py --released --output review/transfer
+.\.venv\Scripts\python.exe src/allocation_maps.py --source public --output review/transfer
+~~~
+
+
+## Reconstruct the three-dimensional spreader views
+
+Run after the matching fine-grid design.
+
+~~~powershell
+.\.venv\Scripts\python.exe src/volumes.py fin_fine_even_a report/figures 1.2 stack,pairs
+~~~
+
+## Package the local results
+
+Rebuild the gallery, packed fields and offline HTML after completing the steps for all included studies. A new Fluent run may differ slightly in the final decimal places. The SHA-256 list identifies the distributed release.
+
+~~~powershell
+.\.venv\Scripts\python.exe src/atlas_data.py
 ~~~
 
