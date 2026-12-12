@@ -161,7 +161,7 @@ def render():
     field('cuts-fluid','solids','temperature',cores,Tfluid,tilt(),True)
     if fins:
         field('sheets','spreaders','wall-temperature',['cell-fin-shadow','fin-top','fin-flank'],Tcell,oblique(),True)
-        field('cell-direct','spreaders','heat-flux',['cell-base'],[-1600.,0.],top(),False)
+        field('cell-direct','spreaders','heat-flux',['cell-base'],cfg.get('direct_flux',[-1600.,0.]),top(),False)
         field('feet','spreaders','heat-flux',['fin-foot'],cfg.get('foot_flux',[0.,180000.]),tilt(),False)
     if V.frames:
         s.results.graphics.views.write_views(file_name=(wd/'section-views.vw').as_posix(),view_list=['view-'+k for k in V.frames])

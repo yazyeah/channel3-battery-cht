@@ -30,7 +30,7 @@ def diagram(rep, folder):
         h = w*160/107*148/336
         ax = fig.add_axes([x,y,w,h])
         im = ax.imshow(T.T, origin="lower", cmap=cmap, norm=Normalize(lo,hi),
-                       extent=(15,351,-74,74), interpolation="none")
+                       extent=(15,351,-74,74), interpolation="nearest", resample=False)
         assert np.array_equal(np.asarray(im.get_array()), T.T)
         ax.set_yticks([-60,0,60])
         ax.set_xticks([50,100,150,200,250,300,350])

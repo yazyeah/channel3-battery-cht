@@ -1,11 +1,12 @@
+<!--GAUGES-->
 <section id="design" hidden>
 <div class="head">
 <div><span class="kicker"><em>05</em> &nbsp; / &nbsp; Design study</span>
 <h2>Intercell heat spreaders</h2>
 <small>Compare sheet positions and thicknesses at the original heat load.</small></div>
-<div id="designMode" class="segs" role="group" aria-label="Design model">
+<div class="controls"><!--GAUGELINK--><div id="designMode" class="segs" role="group" aria-label="Design model">
 <button id="screenMode" aria-pressed="true">Placement model</button><button id="fluentMode" aria-pressed="false">Fluent comparison</button>
-</div>
+</div></div>
 </div>
 <div id="placement">
 <div class="studyChoose">
@@ -38,11 +39,13 @@
 <div class="twoDesign">
 <div class="studyView">
 <select id="variant0" aria-label="Left design"></select>
+<small class="gaugeList" id="gauges0"></small>
 <canvas id="case0" aria-label="Fluent temperature section in the first solid design"></canvas>
 <div id="caseProbe0" class="read"></div><div id="caseKey0" class="legend"></div>
 </div>
 <div class="studyView">
 <select id="variant1" aria-label="Right design"></select>
+<small class="gaugeList" id="gauges1"></small>
 <canvas id="case1" aria-label="Fluent temperature section in the second solid design"></canvas>
 <div id="caseProbe1" class="read"></div><div id="caseKey1" class="legend"></div>
 </div>

@@ -14,7 +14,7 @@ function sectionPlot(id,probe,record,lim){
  const nz=record.z.length-1,z=record.z,offset=e[0],w=e[e.length-1]-offset
  const scale=6,top=0,line=top+115*scale
  canvas.width=Math.round(w*scale);canvas.height=line+32
- const pal=D.palettes.heat
+ const pal=record.delta?D.signColours:D.palettes.heat
  const px=j=>Math.round((e[j]-offset)*scale)
  const py=k=>Math.round(top+(115-z[k])*scale)
  for(let j=0;j<own.length;j++){
@@ -49,7 +49,7 @@ function sectionPlot(id,probe,record,lim){
     ctx.fillStyle='#fafafa'
    }
  }
- const hint=record.y===undefined?'Inspect a cell or sheet to read its temperature.':'Point to the section to inspect a control volume.'
+ const hint=record.delta?'Inspect a cell or sheet to read its temperature change.':record.y===undefined?'Inspect a cell or sheet to read its temperature.':'Point to the section to inspect a control volume.'
  $(probe).textContent=hint
  function at(e0,t){return e0.findIndex(v=>v>t)-1}
  canvas.onpointermove=canvas.onpointerdown=ev=>{
@@ -59,7 +59,7 @@ function sectionPlot(id,probe,record,lim){
   const cell=own[i]
   const xx=(e[i]+e[i+1])*.5,zz=(z[k]+z[k+1])*.5
   const loc=cell?'Cell '+cell:'Aluminium'
-  $(probe).textContent=loc+'   ·   '+fmt(T[i*nz+k],3)+' K   ·   x '+fmt(xx,1)+' mm, z '+fmt(zz,1)+' mm'
+  $(probe).textContent=loc+'   ·   '+(record.delta?'ΔT ':'')+fmt(T[i*nz+k],3)+' K   ·   x '+fmt(xx,1)+' mm, z '+fmt(zz,1)+' mm'
  }
 }
 function layoutRender(){
@@ -134,6 +134,9 @@ function pairRender(){
  $('designPlane').textContent='Cell layer at y = '+fmt(a.y,2)+' mm   ·   115 mm high   ·   0.128 m/s at each inlet'
  ;[a,b].forEach((sol,j)=>{
   const limits=$('sameScale').checked?both:lim(sol)
+  const variable=sol.widths.some(t=>t!==sol.widths[0])
+  $('gauges'+j).textContent=variable?'Sheets (mm)  ·  '+sol.widths.map(t=>fmt(t,2)).join(', '):
+    sol.gaps.length?'Gaps after cells '+sol.gaps.join(', '):'Twelve cells in direct contact'
   sectionPlot('case'+j,'caseProbe'+j,sol,limits)
   sectionKey('caseKey'+j,limits)
  })

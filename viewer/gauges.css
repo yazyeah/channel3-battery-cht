@@ -1,0 +1,56 @@
+#gaugeLayout{display:grid;grid-template-columns:minmax(0,1.68fr) minmax(330px,1fr);gap:clamp(30px,4vw,67px);margin:25px 0 22px}
+#pointCloud{padding-left:clamp(24px,3.4vw,49px);border-left:1px solid var(--line);min-width:0}
+#gaugeDisplay button{min-height:31px;font-size:15px;padding:3px 9px}
+#gaugeDeltaText{margin-top:8px;display:block;font-size:14px}
+#gaugeChart{display:block;margin:0 auto 10px;cursor:crosshair;max-width:min(100%,500px);height:auto}
+#gaugeLayout output{font-variant-numeric:tabular-nums;color:var(--warm)}
+#gaugePresets{gap:6px;margin:17px 0 19px}
+#gaugePresets button{flex:1 0 auto;font-size:15px;min-height:34px;padding:4px 10px}
+#gaugeButtons{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#gaugeButtons button{padding:8px 3px;min-width:0}
+#gaugeButtons span{display:block;font-size:14px;margin-bottom:5px}
+#gaugeButtons b{display:block;font-weight:400;font-size:20px;font-variant-numeric:tabular-nums}
+#gaugeChange{margin:22px 0 13px;padding-top:18px;border-top:1px solid var(--line)}
+#gaugeHint{margin-top:9px;color:var(--quiet);min-height:2em}
+#gaugeStats{border-top:1px solid var(--line);padding:23px 0;justify-content:space-between}
+#gaugeLayout .cellNumbers{margin-top:15px}
+@media(max-width:980px){
+ #gaugeLayout{grid-template-columns:minmax(0,1fr);gap:18px}
+ #pointCloud{border:0;border-top:1px solid var(--line);padding:20px 0 0}
+ #gaugeChart{max-width:min(100%,465px)}
+ #gaugePresets{max-width:440px}
+ #pointCloud .slider,#pointCloud .split{max-width:550px}
+ #gaugeHint{min-height:0}
+ #gaugeStats{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}
+}
+@media(max-width:550px){
+ #gaugeButtons{grid-template-columns:repeat(3,1fr)}
+ #gaugeButtons b{font-size:18px}
+ #gaugeButtons button{padding:6px 2px}
+ #gaugeLayout{margin:19px 0}
+ #gaugeStats{grid-template-columns:repeat(2,1fr)}
+ #gaugeStats b{font-size:18px}
+ #gaugeHint{font-size:15px}
+ #toGauges{padding:6px 10px}
+}
+
+#sensitivity{border-top:1px solid var(--line);padding:17px 0 18px}
+#sensitivity summary{cursor:pointer;font-size:18px;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#sensitivity summary::after{content:'+';font-size:21px}
+#sensitivity[open] summary::after{content:'−'}
+#sensLayout{display:grid;grid-template-columns:1.08fr 1fr;gap:clamp(24px,4vw,85px);margin:22px 0}
+#sensLayout p{margin:12px 0 16px;color:var(--quiet);max-width:62ch}
+#sensLayout .segs button{min-height:31px;font-size:15px;padding:3px 12px}
+#sensLayout #sensStatus{color:white;min-height:2.9em}
+#sensActions{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+#sensActions button{font-size:15.5px;padding:5px 11px}
+#sensWidths,#sensRead{color:var(--warm);font-variant-numeric:tabular-nums;display:block}
+#sensGrid{margin:9px 0 12px;border-spacing:3px;width:100%;table-layout:fixed}
+#sensGrid th,#sensGrid td{font-weight:400;text-align:center;font-variant-numeric:tabular-nums;padding:0}
+#sensGrid th{color:#dfdfe2}
+#sensGrid td{color:#83888c}
+#sensGrid button{width:100%;min-height:35px;padding:0;border:1px solid transparent;background:var(--cell);color:white}
+#sensGrid button:hover,#sensGrid button:focus-visible{border-color:white}
+#sensGrid button[data-high="true"]{border-color:#ffbe8d}
+@media(max-width:980px){#sensLayout{grid-template-columns:1fr;gap:26px;margin:18px 0}#sensLayout #sensStatus{min-height:0}#sensGrid{max-width:570px}}
+@media(max-width:570px){#sensGrid button{font-size:14px;min-height:34px}#sensGrid{border-spacing:2px}#sensActions button{flex:1 0 140px;font-size:14px;padding:2px 5px}}

@@ -8,6 +8,7 @@
 .studyAside{border-left:1px solid var(--line);padding-left:clamp(20px,2.8vw,46px);align-self:stretch;min-width:0}
 .studyAside h3{font-size:25px}
 .studyView{min-width:0}
+.studyView .gaugeList{display:block;margin:12px 0 5px;min-height:1.45em;color:var(--quiet)}
 .studyView select{max-width:100%;min-width:68%}
 .cellNumbers{display:block;position:relative;margin:17px 0 0;height:21px;color:var(--quiet);font-size:14px;line-height:17px;font-variant-numeric:tabular-nums}
 .cellNumbers span{position:absolute;transform:translateX(-50%)}

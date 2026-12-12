@@ -24,6 +24,7 @@ A second check in Node.js rebuilds every element of the liquid and metal mesh an
 
 ```shell
 node viewer/check_plate.cjs
+node viewer/check_gauges.cjs
 ```
 
 Open **Channel3_Atlas.html** in a current browser. The static website's index alone cannot read sibling arrays through a file URL. The standalone edition embeds those data.
@@ -198,5 +199,32 @@ The following example constructs the modified CAD independently in STEP format. 
 
 ~~~powershell
 .\.venv\Scripts\python.exe src/parametric.py --tag alternating1 --gaps 1 3 5 7 9 11 --mm 1
+~~~
+
+## Repeat the fixed-mass search
+
+Use the plate traces supplied with this release to repeat both resolutions. The first two commands select a single CPU thread for the numerical libraries. No Fluent installation is needed. The results directory is local to the checkout. The quick browser test samples the trade-off points and selected additional cases. The complete test solves every fine-grid allocation.
+
+~~~powershell
+$env:OPENBLAS_NUM_THREADS = '1'
+$env:OMP_NUM_THREADS = '1'
+$gauges = Get-ChildItem data/design -Filter 'boundary_tailored?.csv'
+foreach ($file in $gauges) {
+    $mm = [int]($file.BaseName.Substring($file.BaseName.Length-1))
+    .\.venv\Scripts\python.exe src/graded_design.py --released --nominal $mm
+    if ($LASTEXITCODE -ne 0) { throw "Allocation study failed" }
+    .\.venv\Scripts\python.exe src/gauge_data.py $mm
+    if ($LASTEXITCODE -ne 0) { throw "Allocation export failed" }
+}
+node viewer/check_gauges.cjs
+node viewer/check_gauges.cjs --all
+~~~
+
+To use a locally solved plate, complete the coupled design plan and omit **--released** above. Then repeat the atlas export and build. The browser table is keyed by the six thicknesses, so it contains only unique fixed-mass allocations. The coupled temperature sections remain a separate dataset.
+
+To repeat the one-step sensitivity analysis for the lighter design, run this command from the repository root. It enumerates the perturbations in two ways and compares the optimal responses with the supplied tables. The diagrams require a working plotting environment. The numerical results are in **results/screen**.
+
+~~~powershell
+.\.venv\Scripts\python.exe src/tolerance.py --released --masses 1 --output review/transfer
 ~~~
 

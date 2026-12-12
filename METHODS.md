@@ -74,6 +74,18 @@ The placement model averages the energy equation over the 148 mm cell width. A d
 
 In the 3-D design runs a coupled aluminium plate replaces the prescribed base. Sheets of full height and width conduct directly to their narrow feet. Their volume increases the stack length, while the volume and power of the twelve cells remain unchanged. The liquid geometry stays fixed. The reported mass is the additional aluminium only. The sheet study is thermal and idealises electrical isolation, mechanical fit, cell swelling and contact construction.
 
+### Thickness redistribution
+
+A separate study fixes the positions at gaps 1, 3, 5, 7, 9 and 11. Each thickness is a multiple of 5% of the nominal gauge and lies between 80% and 120% of that gauge. The sum stays at six times the nominal gauge. These constraints yield 32,661 ordered six-tuples, the coefficient of x²⁴ in (1 + x + … + x⁸)⁶. This design space permits gauges above 4 mm for the heavier budget. The 4 mm limit in the earlier equal-gauge count study applies only to that study.
+
+For each mass the coarse coupled equal-gauge solution supplies the width-averaged temperature along the contact. Linear interpolation gives the boundary value under each column of the new stack. The first and last values extend to the ends. One column resolves each sheet. Each cell uses four columns and 24 layers, then eight columns and 48 layers. Both grids retain the same side convection and generation. The ranking orders peak temperature and then the range of the twelve volume means at seven decimal places. A record on the trade-off curve improves the lowest spread among all preceding rows. The map of changes subtracts temperatures at the same fractional coordinate within each cell or sheet, accounting for the displacement of the interfaces.
+
+The frozen boundary isolates in-plane redistribution but omits feedback to the plate. A selected coupled calculation can therefore have a different spread or ranking. The minima apply to the enumerated widths and the stated model.
+
+### One-step sensitivity
+
+At each mass a transfer reduces one sheet by 5% of the nominal gauge and increases a different sheet by the same amount. A starting allocation with all thicknesses in the interval 85–115% permits all 30 ordered transfers. Exactly 9,331 starts qualify. The largest peak, or largest spread, is taken over the 30 changes and the unmodified start. Minimising this maximum is a finite search for each objective separately. For ties the next criteria are the other worst-case objective, the two unperturbed objectives in the same order and finally the six thicknesses in gap order. This is a deterministic perturbation test. There is no fitted probability model for production tolerances.
+
 ## Literature
 
 The input dimensions, material properties and prescribed operating conditions follow the University of Dundee DI41015 Computer Aided Engineering I conjugate heat-transfer exercise. The provided brief and CAD file are omitted from this repository.

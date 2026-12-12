@@ -74,7 +74,7 @@ def load_atlas():
             values.byteswap()
         fields[key] = values
     require(len(photos) == 50 and set(photos) == {d["key"] for d in metadata["gallery"]}, "Native catalogue")
-    require(len(fields) == 17, "Reference dataset")
+    require(len(fields) == 17 + len(metadata["gauges"]), "Reference dataset")
     return metadata, fields
 
 
@@ -415,6 +415,121 @@ def designs():
     return len(unique),len(sections)
 
 
+def worst_transfer(mm, nz, points):
+    """Recompute the worst-case responses for all eligible start points from the CSV."""
+    folder = DATA / "design"
+    ref = json.loads(read(folder / f"tolerance{mm}_{nz}.json"))
+    filename = folder / f"tailored{mm}_{nz}.csv.gz"
+    require(hashlib.sha256(filename.read_bytes()).hexdigest() == ref["input_sha256"], "Responses")
+    require(ref["states_per_centre"] == 31, "One unperturbed and 30 perturbed states")
+    pool = {}
+    for widths, val in points.items():
+        if min(widths)<1 or max(widths)>7:
+            continue
+        group = [val]
+        for a in range(6):
+            for b in range(6):
+                if a==b:
+                    continue
+                key = list(widths)
+                key[a] -= 1
+                key[b] += 1
+                group.append(points[tuple(key)])
+        pool[widths] = tuple(max(g[j] for g in group) for j in (0,1))
+    require(len(pool)==9331==ref["centres"], "Eligible starting points")
+    for j,metric in enumerate(("peak","spread")):
+        def score(key):
+            return pool[key][j],pool[key][1-j],points[key][j],points[key][1-j],key
+        optimum = min(pool,key=score)
+        chosen = ref[metric]["smallest_worst"]
+        require([(16+t)*mm/20 for t in optimum] == chosen["gauges"], "Minimax gauges")
+        check("Minimax response",pool[optimum][j],chosen["worst_"+metric]["worst"])
+        check("Equal response",pool[(4,)*6][j],ref["uniform"]["worst_"+metric]["worst"])
+        require(sum(r[j]==pool[optimum][j] for r in pool.values()) == chosen["ties"], "Minimax ties")
+        original = min(pool,key=lambda t:(points[t][j],points[t][1-j],t))
+        check("At nominal optimum",pool[original][j],ref[metric]["smallest_nominal"]["worst_"+metric]["worst"])
+
+
+def width_studies(metadata, fields):
+    """Match every fixed-mass allocation to the plate trace and the browser point cloud."""
+    folder = DATA / "design"
+    seen = set()
+    count = 0
+    for group in metadata["gauges"]:
+        mm = group["nominal"]
+        require(mm in (1, 4) and mm not in seen, "Sheet thickness")
+        seen.add(mm)
+        tag = f"tailored{mm}"
+        study = json.loads(read(folder / (tag + ".json")))
+        trace = rows(folder / f"boundary_{tag}.csv")
+        flat = "fin_coarse_even" if mm == 1 else "fin_coarse_thick4"
+        points = rows(folder / "boundary" / (flat + ".csv"))
+        require(len(points) == 1200 and len(trace) == len(group["boundary"]) == 60, "Sample count")
+        for k, (row, vertex) in enumerate(zip(trace,group["boundary"])):
+            col = points[20*k:20*(k+1)]
+            x, t = float(row["x_mm"]), float(row["base_K"])
+            for j, p in enumerate(col):
+                check("Trace x", float(p["x_mm"]), x)
+                check("Uniform y", float(p["y_mm"]), -70.3 + 7.4*j)
+            check("Trace T", math.fsum(float(p["base_K"]) for p in col)/20, t)
+            check("Web trace x", vertex[0], x)
+            check("Web trace T", vertex[1], t)
+        values = fields[group["field"]]
+        expected = sum((-1)**k * math.comb(6,k) * math.comb(29-9*k,5) for k in range(3))
+        require(len(values) == 6 * expected and group["count"] == expected, "Allocation count")
+        client = json.loads(read(folder / f"{tag}_client.json"))
+        require(client["data"] == metadata["external"][group["field"]]["sha256"], "Cloud identity")
+        require(client["unknowns"] == expected * 102 * 48 and client["maxErr"] < 1e-7, "Field test")
+        for key, source in [("solver","conduction.js"), ("interface","gauge_model.js")]:
+            require(client[key] == hashlib.sha256((ROOT / "viewer" / source).read_bytes()).hexdigest(), key)
+        for nz, info in zip((24,48), study["levels"], strict=True):
+            require(info["nz"] == nz and info["configurations"] == expected, "Grid")
+            require(info["checks_per_case"] == nz*(12*info["nx"]+6), "Grid dimensions")
+            require(info["largest_difference_K"] < 1e-7, "Field agreement")
+            visited = set()
+            choices = {}
+            low = math.inf
+            front = []
+            selected = {key:info[key] for key in ("uniform", "min_peak", "min_spread")}
+            positions = {}
+            prev = 0.
+            with gzip.open(folder / f"{tag}_{nz}.csv.gz", "rt", encoding="ascii") as stream:
+                for index, row in enumerate(csv.DictReader(stream)):
+                    dims = [float(row[f"t{i}_mm"]) for i in (1,3,5,7,9,11)]
+                    units = [round(20*w/mm)-16 for w in dims]
+                    require(sum(units)==24 and min(units)>=0 and max(units)<=8, "Fixed mass")
+                    require(all(abs((16+t)*mm/20-w)<1e-9 for t,w in zip(units,dims)), "Thickness step")
+                    code = sum(d * 9**j for j, d in enumerate(units))
+                    require(code not in visited, "Duplicate allocation")
+                    visited.add(code)
+                    summary = [float(row[key]) for key in ("peak_K","spread_K","mean_K","base_W","air_W")]
+                    peak, spread, mean, base, air = summary
+                    choices[tuple(units)] = (peak,spread)
+                    require(peak>=prev-1.01e-7 and peak>mean>293 and spread>0, "Thermal ranking")
+                    prev = peak
+                    check("Heat transfer", base+air, 137.24928, 1e-6)
+                    require(int(row["frontier"]) == int(spread<low), "Trade-off marker")
+                    if spread<low:
+                        require(info["frontier"][len(front)]["gauges"] == dims, "Trade-off widths")
+                        low = spread
+                        front.append(index)
+                    for name, ref in selected.items():
+                        if dims == ref["gauges"]:
+                            positions[name] = index
+                            for y, key in zip(summary, ("peak","spread","mean","Qbase","Qair")):
+                                check("Prediction " + key, y, ref[key])
+                    if nz==48:
+                        require(list(values[index*6:index*6+6]) == [code]+summary, "Displayed allocation")
+            worst_transfer(mm, nz, choices)
+            require(len(visited)==expected and front[0]==positions["min_peak"]==0, "Minimum peak")
+            require(len(front)==len(info["frontier"]) and front[-1]==positions["min_spread"], "Minimum spread")
+            if nz==48:
+                require(positions==group["targets"] and front==group["active"], "Interactive selections")
+                count += len(visited)
+    require(1 in seen, "Thickness study")
+    return count
+
+
 def main():
     n = manifest()
     metadata, fields = load_atlas()
@@ -435,9 +550,11 @@ def main():
     require(winner["positions"] == "1-3-5-7-9-11", "Reduced-model minimum")
     print(f"{geometry} conjugate cuts through {len(fields['t'])+len(fields['metal'])} metal and liquid volumes.")
     print(f"{faces} transverse faces integrated on 1295 internal planes.")
-    print(f"{n} file hashes, 17 arrays and 50 native exports verified.")
+    print(f"{n} file hashes, {len(fields)} arrays and 50 native exports verified.")
     print(f"Generation {power:.5f} W, coolant uptake {heat:.6f} W, mixed outlet {mixed:.6f} K")
     print(f"Delta p {dp:.6f} Pa, mean y+ {yplus:.6f}, peak cell T {ref['t_peak']:.6f} K")
+    gauges = width_studies(metadata, fields)
+    print(f"{gauges} fixed-mass allocations checked at each of two resolutions.")
     total, count = designs()
     print(f"Reduced model, {total} arrangements. The 6 mm budget has its minimum at {winner['positions']}.")
     print(f"{count} three-dimensional solutions checked against cell tables and extracted sections.")

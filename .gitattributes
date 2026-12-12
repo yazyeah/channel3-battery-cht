@@ -3,4 +3,5 @@
 *.md diff=markdown
 *.png binary
 *.pack binary
+*.gz binary
 *.html -diff

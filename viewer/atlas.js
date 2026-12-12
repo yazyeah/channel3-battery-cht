@@ -11,6 +11,7 @@ if($('design'))pages.push('design')
 if($('contact'))pages.push('contact')
 if($('reverse'))pages.push('reverse')
 if($('plate'))pages.push('plate')
+if($('gauges')&&D.gauges?.length){pages.push('gauges');$('toGauges').hidden=false}
 // Each scale maps the full numerical interval onto a legible part of a perceptual colour map.
 for(const [key,source] of Object.entries(D.palettes)){
  const pal=['wall','flow','pressure'].includes(key)?[...source].reverse():source
@@ -559,13 +560,13 @@ async function go(id){
  $('problem').hidden=true
  $('busy').hidden=true
  for(const page of list('main section'))page.hidden=true
- for(const b of list('nav button'))b.setAttribute('aria-pressed',b.dataset.page===(id==='contact'?'cells':id==='reverse'?'flow':id==='plate'?'surface':id))
+ for(const b of list('nav button'))b.setAttribute('aria-pressed',b.dataset.page===(id==='contact'?'cells':id==='reverse'?'flow':id==='plate'?'surface':id==='gauges'?'design':id))
  if($('lightbox').open)$('lightbox').close()
  window.scrollTo(0,0)
  const required={
   overview:[],flow:['plan','planIDs','disc','speed','t','p'],
   surface:['outer','wall','exterior','wt','q','shear','yp','solid'],cells:['solid'],
-  original:['pic_'+D.gallery[frame].key],design:[],contact:['solid'],reverse:['disc','normal'],plate:['prisms','metal','t']
+  original:['pic_'+D.gallery[frame].key],design:[],contact:['solid'],reverse:['disc','normal'],plate:['prisms','metal','t'],gauges:(D.gauges||[]).map(batch=>batch.field)
  }[id]
  try{
   if(!local&&required.some(k=>!arrays[k]&&!files[k])){
@@ -579,6 +580,7 @@ async function go(id){
   if(id==='contact')setupContact()
   if(id==='reverse')setupReverse()
   if(id==='plate')setupPlate()
+  if(id==='gauges')showGauges()
   if(id==='design'&&typeof showDesign==='function')showDesign()
   if(token!==navigation)return
   $(id).hidden=false
@@ -586,6 +588,7 @@ async function go(id){
   document.title='Channel 03 • '+(id==='overview'?'Thermal field atlas':$(id).querySelector('h2').textContent)
   if(id==='overview')$('method').textContent='Steady flow   /   '+D.cells.toLocaleString('en-US')+' control volumes'
   if(!['overview','original','design'].includes(id))$('method').innerHTML='Reference solution &nbsp; / &nbsp; 0.128 <span class="si">m/s</span> per inlet'
+  if(id==='gauges')$('method').textContent='Prescribed plate trace   /   Fixed mass'
   if(id==='plate')$('method').textContent='Metal and coolant   /   886,716 control volumes'
   if(id==='reverse')$('method').textContent='Signed face fluxes   /   1,295 internal sections'
   if(id==='contact')$('method').textContent='Prescribed base   /   Cell conduction only'

@@ -1,0 +1,54 @@
+<section id="gauges" hidden>
+<div class="head">
+<div><span class="kicker"><em>05</em> &nbsp; / &nbsp; Sheet thickness</span>
+<h2>Distributing a fixed mass</h2>
+<small>Explore 32,661 thickness combinations at six alternating gaps. The aluminium mass stays fixed within each set.</small></div>
+<div class="controls"><a class="link" href="#/design">← Design study</a><select id="gaugeBudget" aria-label="Total sheet thickness"></select></div>
+</div>
+<div id="gaugeLayout">
+<div class="studyView">
+<div class="split"><h3>Width-averaged model</h3><div class="segs" id="gaugeDisplay">
+<button id="gaugeAbs" aria-pressed="true">Temperature</button><button id="gaugeDif" aria-pressed="false">Change from equal</button>
+</div></div>
+<canvas id="gaugeField" aria-label="Temperatures of all twelve cells and six sheets"></canvas>
+<div id="gaugeProbe" class="read"></div>
+<div class="legend" id="gaugeKey"></div>
+<small id="gaugeDeltaText" hidden>Temperatures are subtracted at matching positions inside each cell or sheet. The scale follows the largest absolute change.</small>
+<div class="split" id="gaugeChange"><h3>Move aluminium</h3><small id="gaugeStep"></small></div>
+<div id="gaugeButtons" role="group" aria-label="Choose a donating and then a receiving sheet"></div>
+<p id="gaugeHint" aria-live="polite"></p>
+</div>
+<aside id="pointCloud">
+<div class="split"><h3>Peak and uniformity</h3><label class="check"><input type="checkbox" id="gaugeFocus">Zoom to minima</label></div>
+<canvas id="gaugeChart" width="1100" height="820" aria-label="Peak temperature and range of cell means. Select a dot to display its temperature field."></canvas>
+<small><span id="pointCount"></span> allocations. Each blue dot represents one configuration. White dots trace the trade-off between the two minima. The amber ring marks your selection.</small>
+<div id="gaugePresets" class="row">
+<button data-choice="uniform">Equal</button><button data-choice="min_peak">Lowest peak</button><button data-choice="min_spread">Lowest spread</button>
+</div>
+<div class="split"><label for="gaugeFrontier">Trade-off points</label><output id="onFrontier"></output></div>
+<div class="slider"><button id="gaugeBack" aria-label="Previous point">−</button><input id="gaugeFrontier" type="range" min="0" step="1" aria-label="Trade-off point"><button id="gaugeForward" aria-label="Next point">+</button></div>
+</aside>
+</div>
+<div id="gaugeStats" class="values"></div>
+<details id="sensitivity">
+<summary>How sensitive is this allocation to a small change?</summary>
+<div id="sensLayout">
+<div>
+<div class="split"><h3>One transfer</h3><div class="segs">
+<button id="sensPeak" aria-pressed="true">Peak</button><button id="sensSpread" aria-pressed="false">Spread</button>
+</div></div>
+<small id="sensGuide"></small>
+<table id="sensGrid" aria-label="Thermal changes in millikelvin for one transfer between sheets"></table>
+<small id="sensRead" aria-live="polite"></small>
+</div>
+<div>
+<h3>Smallest worst case</h3>
+<p id="sensStatus"></p>
+<p>For each of 9,331 starting allocations, all 30 transfers are possible. The search retains the highest value after any one transfer or no change. It then finds the starting allocation that minimises this worst case.</p>
+<div id="sensActions"><button id="sensBestP">Minimise worst peak</button><button id="sensBestS">Minimise worst spread</button></div>
+<small id="sensWidths"></small>
+</div>
+</div>
+</details>
+<div class="note"><strong>What changes here.</strong> The plate temperature comes from the three-dimensional solution for equal sheets of the selected mass. The model averages that boundary across the plate width and holds it fixed as the gauges change. Each sheet can vary between 80 and 120% of its nominal thickness. The cell heat load and the exposed convection remain fixed. The spread is the range of the twelve cell means. For selected designs with a responding cold plate, see the <a id="gaugeCompare" href="#/design">coupled Fluent comparison</a>.</div>
+</section>

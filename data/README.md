@@ -69,3 +69,17 @@ The [base problem](../viewer/base.json) contains the horizontal eigenvalues and 
 [The interactive sections](../viewer/variants.json) use absolute kelvin and millimetres. The horizontal and vertical edges are **edges** and **z**. The temperature array **T** varies fastest in z. Each horizontal column has **owner** equal to its cell number or zero for aluminium. Cell-by-cell whole-volume records accompany each solution under **design/cells**.
 
 [The placement data](../viewer/layouts.json) comprise seven families. Each uses the same combined thickness and number of sheets throughout that family. Peak and spread are ranked at seven decimal places, then by the identifier for tied positions. Reflected placements have the same physical response in the symmetric two-dimensional model. The temperature arrays are solved in the browser from these positions and material properties. Heat to the 296 K base and heat to 300 K air are in watts. The selected three-dimensional solutions have their own base temperatures, determined by the coupled problem.
+
+## Fixed-mass thickness allocation
+
+For each nominal thickness **m** in mm the design folder contains the following records, with **1** replacing **m** in the links below.
+
+* [Plate trace](design/boundary_tailored1.csv) gives x in mm and contact temperature in K at 60 column centres. Each point averages 20 equal-width samples in y from the matching coarse-grid equal-gauge case.
+* [Summary](design/tailored1.json) gives extrema, selected dimensions and trade-off points at each resolution. [Browser comparison](design/tailored1_client.json) identifies the data and algorithms used to test the independent web solver.
+* The [24-layer](design/tailored1_24.csv.gz) and [48-layer](design/tailored1_48.csv.gz) tables contain all 32,661 ordered six-tuples with cell peak, range of means and mean temperature in K, followed by heat to the base and to air in W. Each column tⱼ_mm gives the thickness immediately after cell j. A value of 1 in **frontier** identifies a new minimum spread in peak order.
+
+The binary point cloud **widths1** (and **widths4** for the heavier study) contains six little-endian Float64 numbers per fine-resolution row. They are a base-nine code, peak, spread, mean, base heat and air heat. Reading the code from least to most significant digit gives the thickness in successive odd-numbered gaps as m(16 + digit)/20 mm.
+
+### Response to a single transfer
+
+The [24-layer](design/tolerance1_24.json) and [48-layer](design/tolerance1_48.json) records retain the worst peak and spread for equal gauges and for the two nominal and minimax selections on the interior of the allocation grid. Responses start with the unchanged geometry and then give ordered transfers by increasing donor and recipient gap, excluding the diagonal. Each pair is the peak and the range of cell means in K. Each objective has its own optimiser. The maximum over the two measures need not occur for the same transfer.

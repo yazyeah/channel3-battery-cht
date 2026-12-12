@@ -2,11 +2,13 @@
 // Finite volumes of an x–z slice averaged over the 148 mm width.
 // A fixed base, constant material properties and symmetric side losses
 // give a positive definite band matrix. Temperatures are solved relative to the base.
-function solveLayout(gaps, thicknessMM){
+function solveLayout(gaps, thicknessMM, boundary=null){
  const nx=8, nz=48, length=.028, height=.115, width=.148
  const source=24000, h=5, base=296, air=300, dz=height/nz
  const kCell=14.9, kVertical=.9, kAl=225.94
- if(!(thicknessMM>0 && thicknessMM<=4))throw Error('Sheet thickness is outside the study.')
+ const gauges=Array.isArray(thicknessMM)?thicknessMM:gaps.map(()=>thicknessMM)
+ const gaugeTotal=gauges.reduce((sum,x)=>sum+x,0)
+ if(gauges.length!==gaps.length||gaugeTotal>=30||gauges.some(t=>!(t>0&&t<=5)))throw Error('Sheet thickness is outside the study.')
  if(gaps.length<6 || gaps.length>11 || new Set(gaps).size!==gaps.length ||
     !gaps.every(n=>Number.isInteger(n)&&n>=1&&n<=11))throw Error('Invalid gap selection.')
  const owner=[],dx=[],kx=[],kz=[],edges=[0]
@@ -17,7 +19,21 @@ function solveLayout(gaps, thicknessMM){
  }
  for(let i=1;i<=12;i++){
   for(let j=0;j<nx;j++)column(i,length/nx)
-  if(gaps.includes(i))column(0,thicknessMM/1000)
+  if(gaps.includes(i))column(0,gauges[gaps.indexOf(i)]/1000)
+ }
+ // When a measured base is supplied, interpolate it at each column centre.
+ // Only the spatially varying correction to the nominal 296 K enters the RHS.
+ const lift=new Float64Array(owner.length)
+ if(boundary){
+  const start=15-gaugeTotal/2
+  for(let x=0;x<lift.length;x++){
+   const centre=start+(edges[x]+edges[x+1])/2
+   let i=1
+   while(i<boundary.length-1&&boundary[i][0]<centre)i++
+   const [a,l]=boundary[i-1],[b,r]=boundary[i]
+   const u=Math.max(0,Math.min(1,(centre-a)/(b-a)))
+   lift[x]=l+(r-l)*u-base
+  }
  }
  // Vertical index varies fastest, so the matrix has just nz superdiagonals.
  const n=owner.length*nz,stride=nz+1
@@ -36,6 +52,7 @@ function solveLayout(gaps, thicknessMM){
    const i=x*nz+z
    surface[i]=side+end+(z===nz-1?top:0)
    rhs[i]=surface[i]*(air-base)+(owner[x]?source*dx[x]*width*dz:0)
+   if(z===0)rhs[i]+=2*vertical*lift[x]
    band[i*stride]+=surface[i]+(z===0?2*vertical:0)
    if(z+1<nz)edge(i,1,vertical)
    if(x+1<owner.length)edge(i,nz,2*width*dz/(dx[x]/kx[x]+dx[x+1]/kx[x+1]))
@@ -62,7 +79,7 @@ function solveLayout(gaps, thicknessMM){
  const means=new Float64Array(12),T=new Float64Array(n)
  let heat=0,loss=0,peak=-Infinity,minimum=Infinity,highest=0
  for(let x=0;x<owner.length;x++){
-  heat+=2*width*dx[x]*kz[x]/dz*rhs[x*nz]
+  heat+=2*width*dx[x]*kz[x]/dz*(rhs[x*nz]-lift[x])
   for(let z=0;z<nz;z++){
    const i=x*nz+z,t=rhs[i]+base
    T[i]=t
@@ -78,6 +95,6 @@ function solveLayout(gaps, thicknessMM){
  if(Math.abs(heat+loss-q)>1e-6)throw Error('The field failed its energy balance.')
  const mean=means.reduce((sum,t)=>sum+t,0)/12
  return {T,owner,edges,nz,means,peak,minimum,highest,spread:Math.max(...means)-Math.min(...means),
-         mean,Qbase:heat,ext:loss,mass:gaps.length*thicknessMM*.001*width*height*2698}
+         mean,Qbase:heat,ext:loss,mass:gaugeTotal*.001*width*height*2698}
 }
 if(typeof module==='object'&&module.exports)module.exports={solveLayout}

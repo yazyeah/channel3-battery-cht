@@ -42,7 +42,9 @@ def plans():
     paper=dict(Tplate=[294.,300.],Tfluid=[293.15,300.],heat_flux=[-500.,23000.])
     fins=dict(positions=[1,3,5,7,9,11],insert_width_mm=1.)
     sheet=render('fin_fine_even','even','fine_even',FINS,fins,
-                 dict(**paper,Tcell=[290.,330.],Tsurface=[321.,326.],Tpkviz=[321.,326.],foot_flux=[0.,160000.]),True)
+                 dict(Tplate=[294.5,298.5],Tfluid=[293.15,298.15],heat_flux=[-500.,17500.],
+                  Tcell=[290.,330.],Tsurface=[323.,325.],Tpkviz=[323.,325.],
+                  direct_flux=[-950.,-550.],foot_flux=[90000.,120000.]),True)
     study=[]
     for name,places in [('bank',[1,2,3,4,5,6]),('near',[1,3,6,7,8,11]),('even',fins['positions'])]:
         study+=render('fin_coarse_'+name,'layout_'+name,'coarse_'+name,'assembly cell-vertical sheets',

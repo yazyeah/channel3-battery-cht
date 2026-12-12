@@ -59,6 +59,11 @@ def materials():
         campaign=campaign.replace('/*LAYOUTS*/',read(V/'layouts.json').strip())
         campaign=campaign.replace('/*CASES*/',read(V/'variants.json').strip())
         js=js.replace("try{start()}",read(V/'conduction.js')+"\n"+campaign+"\ntry{start()}")
+    if (V/'gauges.html').exists():
+        raw=raw.replace('<!--GAUGES-->',read(V/'gauges.html')).replace('<!--GAUGELINK-->',
+              '<a id="toGauges" class="link" href="#/gauges" hidden>Sheet thickness ↗</a>')
+        css+='\n'+read(V/'gauges.css')
+        js=js.replace('try{start()}',read(V/'gauge_model.js')+'\n'+read(V/'gauges.js')+'\ntry{start()}')
     if (V/'contact.html').exists():
         raw=raw.replace('<!--BASE-->',read(V/'contact.html'))
         css+='\n'+read(V/'contact.css')

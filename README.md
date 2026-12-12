@@ -24,6 +24,7 @@ The atlas opens without an account or an Ansys installation. [Build a single off
 | [Hot volume](https://yazyeah.github.io/channel3-battery-cht/#/hot) | Select a temperature and inspect the material above it, including its volume, mean and surface geometry |
 | [Fluent](https://yazyeah.github.io/channel3-battery-cht/#/original) | 50 original solver exports, including mesh, pathlines, wall data and sections, with graphics-object and camera names |
 | [Design](https://yazyeah.github.io/channel3-battery-cht/#/design) | Move heat spreaders in a two-dimensional model or compare selected three-dimensional Fluent solutions |
+| [Thickness allocation](https://yazyeah.github.io/channel3-battery-cht/#/gauges) | Redistribute a fixed mass across six sheets, inspect the temperature change relative to equal gauges and explore the two thermal objectives |
 
 The orange volumes in the cover illustration mark the channels. Quantitative colours appear in each data view with a scale and units. The interactive viewer uses control-volume and face data. Native contour images can use nodal interpolation.
 
@@ -128,6 +129,26 @@ At 0.2755 kg of added aluminium, alternating gaps lower the coarse-grid peak by 
 On the medium grid, the lowest peak among the coupled configurations shown for that grid is **324.63 K**, a reduction of **55.74 K** from the corresponding unmodified module. Extra aluminium improves the conduction path to the plate. It adds mass and leaves less space at the ends. These results assume perfect bonding.
 
 [Coupled results and exact sheet positions](data/design/solutions.csv) · [Sheet meshes and widths](data/design/meshes.json) · [Design reproduction](REPRODUCE.md#repeat-the-design-study)
+
+### Distributing a fixed mass
+
+Each row is a **two-dimensional prediction** for six sheets in gaps 1, 3, 5, 7, 9 and 11. The plate temperature along the contact comes from the equal-gauge coarse Fluent solution at the same mass. It stays fixed when the gauges change. [Explore the predictions](https://yazyeah.github.io/channel3-battery-cht/#/gauges) by moving aluminium between sheets or selecting a point on the trade-off curve.
+
+| Study | Objective | Thicknesses in ascending gap order (mm) | Peak (K) | Spread of means (K) |
+|:--|:--|:--|--:|--:|
+| [6 mm](data/design/tailored1_48.csv.gz) | Equal gauges | 1.00 · 1.00 · 1.00 · 1.00 · 1.00 · 1.00 | 324.640 | 0.679 |
+| [6 mm](data/design/tailored1_48.csv.gz) | Minimum peak | 0.90 · 1.05 · 1.05 · 1.00 · 1.15 · 0.85 | 324.484 | 0.320 |
+| [6 mm](data/design/tailored1_48.csv.gz) | Minimum spread | 0.85 · 1.05 · 1.10 · 1.05 · 1.10 · 0.85 | 324.562 | 0.083 |
+
+Each search covers all **32,661** allocations at 5% increments between 80% and 120% of the nominal thickness. The allowed thickness range is specific to this search. The two objectives have separate minima. As the plate responds to the heat distribution, coupled three-dimensional temperatures can differ from these predictions.
+
+#### Sensitivity to a single transfer
+
+An allocation with all six gauges between 85% and 115% of nominal permits every ordered transfer of one 5% step. The search compares 9,331 such starting points. It minimises the largest response over 30 transfers and the unperturbed configuration, separately for each objective. Select **How sensitive is this allocation** in the thickness view to explore these changes.
+
+| Total | Largest peak, equal (K) | Lowest worst peak (K) | Largest spread, equal (K) | Lowest worst spread (K) |
+|:--|--:|--:|--:|--:|
+| [6 mm](data/design/tolerance1_48.json) | 324.717 | 324.645 | 0.946 | 0.485 |
 
 
 ### Local heat paths

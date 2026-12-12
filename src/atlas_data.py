@@ -138,9 +138,11 @@ def pack(rep):
     a=np.linspace(0.,1.,256)
     palettes={key:(cmap(a,bytes=True)[:,:3]).tolist() for key,cmap in [('heat',cm.batlow),('flow',cm.oslo_r),
                 ('wall',cm.lajolla_r),('yp',cm.lapaz),('pressure',cm.devon_r),('flux',cm.batlow)]}
+    from gauge_data import publish
+    gauges=publish(add)
     info=dict(cells=d.stats['n'],liquid=nt,per=d.nf,profiles=profiles,bend=sids,axes=axes,
               hottest=[int(i) for i in np.unravel_index(cell_T.argmax(),cell_T.shape)],
-              plate=plate,planes=planes,signColours=cm.vik(a,bytes=True)[:,:3].tolist(),
+              plate=plate,gauges=gauges,planes=planes,signColours=cm.vik(a,bytes=True)[:,:3].tolist(),
               palettes=palettes,gallery=catalogue_data,metrics={k:d.stats[k] for k in
               ('t_peak','t_mean','Tmix','pdrop','vmax','mean_spread','qfluid','qgen','yplus','ymax')})
     table(CHECK/f'atlas_{rep}.csv',checks)
