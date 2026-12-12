@@ -120,13 +120,16 @@
 <section id="original" hidden>
 <div class="head"><div><span class="kicker"><em>04</em> &nbsp; / &nbsp; Native images</span><h2>Fluent image archive</h2><small>Select an image to enlarge it. Use the arrow keys to move between full-resolution exports.</small></div>
 <div class="controls"><select aria-label="Image group" id="group"></select><select aria-label="Image" id="frame"></select></div></div>
+<div id="sameField" class="split">
+<span id="caseName"></span><div id="relatedFrames" class="row" role="group" aria-label="Compare this quantity across solutions" hidden></div>
+</div>
 <div class="panel" id="nativeDiv">
 <div class="split"><h3 id="nativeTitle"></h3><small id="nativeRange"></small></div>
 <button id="expand" aria-label="Enlarge the Fluent image"><img id="nativeFull" alt="Selected Ansys Fluent export"></button>
 </div>
-<div class="blockfoot"><div class="row"><button id="imgPrev">Previous</button><output id="frameNum"></output><button id="imgNext">Next</button><a id="raw" class="link" download>Save PNG</a></div>
+<div class="blockfoot"><div class="row"><button id="imgPrev">Previous</button><output id="frameNum"></output><button id="imgNext">Next</button><a id="raw" class="link" download>Save PNG</a><a class="link" id="openFrame">Image link</a></div>
 <div id="objectBox"><span class="mark" id="object"></span><br><small id="orientationName"></small></div></div>
-<div class="note"><strong>In Fluent.</strong> Open the matching case and data. Display the named graphics object and restore its saved camera. Detail views can show a cropped portion of a larger section. Wall fields use face values, while filled liquid and solid sections use interpolated nodal values.</div>
+<div class="note"><strong>In Fluent.</strong> <span id="caseHint"></span> Detail views can show a cropped portion of a larger section. The contour limits and spatial resolution can differ across designs. Use the legend on the selected image.</div>
 </section>
 <!--BASE-->
 <!--STUDY-->

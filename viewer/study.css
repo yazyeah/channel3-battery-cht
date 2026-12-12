@@ -64,3 +64,18 @@
  .twoDesign .studyView+.studyView{border-top:1px solid var(--line);padding-top:18px}
 }
 @media(max-width:395px){#design td,#design th{padding:5px 3px;font-size:13px}#design th:first-child,#design td:first-child{width:34%}#designMode button{font-size:14px}.studyChoose .controls{gap:9px}}
+
+#scanSlab{border-block:1px solid var(--line);margin:16px 0 13px;padding:16px 0 17px}
+#scanSlab .slider{max-width:100%;margin-top:7px}
+#scanSlab output{color:var(--warm);font-variant-numeric:tabular-nums}
+#scanSlab #slabReset{width:auto;padding:4px 12px;font-size:15px}
+#cellDelta{border-block:1px solid var(--line);padding:15px 0}
+#cellDelta summary{list-style:none;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:space-between}
+#cellDelta summary::after{content:'+';font-size:22px}
+#cellDelta[open] summary::after{content:'−'}
+#cellDelta .twoDesign{margin:12px 0 0}
+#cellDelta p{margin-top:11px;color:var(--quiet)}
+#cellDelta #differenceRead{color:var(--warm);font-variant-numeric:tabular-nums}
+#cellDelta h3{margin-top:9px}
+#comparison #cellDiff{width:100%;height:auto;display:block;cursor:crosshair}
+@media(max-width:540px){#scanSlab .slider{gap:7px}#cellDelta .twoDesign{gap:6px}#cellDelta p{font-size:15px}}

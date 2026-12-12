@@ -8,6 +8,8 @@
 
 A 366 × 158 × 15 mm aluminium cold plate serves twelve prismatic cells. Three separate 10 mm return channels carry a 50% ethylene glycol solution. The principal result is a large **through-height temperature gradient**. The aluminium remains below 297 K while the cell material reaches 380.36 K, about 92 mm above the plate. The peaks in the two central cells differ by less than 0.001 K.
 
+[Assembly](figures/assembled.png) · [Sectioned plate](figures/exposed.png) · [Coolant passages](figures/ducts.png) · [Aluminium spreaders](figures/fins.png)
+
 ## Explore the atlas
 
 The atlas opens without an account or an Ansys installation. [Build a single offline HTML file](REPRODUCE.md#read-the-released-data) from this checkout if needed. Select a point on the plan or move the distance slider to follow the flow through a bend. The six numbered cuts on passage B correspond to the paper. On a phone, tap an element to inspect its value.
@@ -22,8 +24,8 @@ The atlas opens without an account or an Ansys installation. [Build a single off
 | [Base study](https://yazyeah.github.io/channel3-battery-cht/#/contact) | Recalculate the temperature field after smoothing the contact temperature, setting a uniform base or cooling one footprint |
 | [Cutaway](https://yazyeah.github.io/channel3-battery-cht/#/cutaway) | Open the central six cells at any of 44 levels to expose the vertical temperature gradient |
 | [Hot volume](https://yazyeah.github.io/channel3-battery-cht/#/hot) | Select a temperature and inspect the material above it, including its volume, mean and surface geometry |
-| [Fluent](https://yazyeah.github.io/channel3-battery-cht/#/original) | 50 original solver exports, including mesh, pathlines, wall data and sections, with graphics-object and camera names |
-| [Design](https://yazyeah.github.io/channel3-battery-cht/#/design) | Move heat spreaders in a two-dimensional model or compare selected three-dimensional Fluent solutions |
+| [Fluent](https://yazyeah.github.io/channel3-battery-cht/#/original) | 50 original reference exports with graphics-object and camera names. The [gallery index](data/gallery.csv) identifies the solution behind each image |
+| [Design](https://yazyeah.github.io/channel3-battery-cht/#/design) | Move heat spreaders in a two-dimensional model or traverse every cell and sheet in selected three-dimensional Fluent solutions |
 | [Thickness allocation](https://yazyeah.github.io/channel3-battery-cht/#/gauges) | Redistribute a fixed mass across six sheets, inspect the temperature change relative to equal gauges and explore the two thermal objectives |
 
 The orange volumes in the cover illustration mark the channels. Quantitative colours appear in each data view with a scale and units. The interactive viewer uses control-volume and face data. Native contour images can use nodal interpolation.
@@ -109,7 +111,7 @@ A separate design study keeps the channel geometry, generating volume and inlet 
 
 ### Coupled response
 
-The [design view](https://yazyeah.github.io/channel3-battery-cht/#/design) separates two calculations. **Placement model** solves an averaged conduction equation in the browser. Select two gaps to move a sheet. **Fluent comparison** shows completed three-dimensional runs on the same grid level. Choose a shared temperature scale to compare the fields directly. The section is one control-volume layer below the mid-plane in y. The table uses the full solution.
+The [design view](https://yazyeah.github.io/channel3-battery-cht/#/design) separates two calculations. **Placement model** solves an averaged conduction equation in the browser. Select two gaps to move a sheet. **Fluent comparison** shows completed three-dimensional runs on the same grid level. Choose a shared temperature scale to compare the fields directly. The slider moves the same section through both stacks. The archive includes all **537,024 solid temperatures** in the cells and sheets of **9 paired configurations**, covering 232 layers in y. Expand **Temperature change inside each cell** to subtract two solutions at matching local coordinates. The table uses the full volume.
 
 The second placement screen distributes 24 mm of combined thickness among six to eleven equal sheets. A 4 mm maximum sheet thickness and 3 mm end margins define this separate study. [All 1,024 arrangements](data/screen/counts_high.csv) are included.
 
@@ -123,12 +125,15 @@ The second placement screen distributes 24 mm of combined thickness among six to
 | medium | Offset | 6 × 1 | 0.2755 | 325.134 | 1.295 | 123.611 | 110.24 |
 | medium | Alternating | 6 × 1 | 0.2755 | 324.631 | 0.661 | 123.841 | 110.24 |
 | fine | Reference | — | 0.0000 | 380.361 | 1.372 | 88.993 | 110.66 |
+| fine | Alternating | 6 × 1 | 0.2755 | 324.583 | 0.654 | 123.896 | 110.66 |
 
 At 0.2755 kg of added aluminium, alternating gaps lower the coarse-grid peak by 13.74 K relative to the clustered layout and 0.52 K relative to the offset layout. The spread is the range of the twelve cell volume means.
 
-On the medium grid, the lowest peak among the coupled configurations shown for that grid is **324.63 K**, a reduction of **55.74 K** from the corresponding unmodified module. Extra aluminium improves the conduction path to the plate. It adds mass and leaves less space at the ends. These results assume perfect bonding.
+On the fine grid, the lowest peak among the coupled configurations shown for that grid is **324.58 K**, a reduction of **55.78 K** from the corresponding unmodified module. Extra aluminium improves the conduction path to the plate. It adds mass and leaves less space at the ends. These results assume perfect bonding.
 
 [Coupled results and exact sheet positions](data/design/solutions.csv) · [Sheet meshes and widths](data/design/meshes.json) · [Design reproduction](REPRODUCE.md#repeat-the-design-study)
+
+![Temperature inside the cell stack with six 1 mm sheets](figures/spreader3d.png)
 
 ### Distributing a fixed mass
 
@@ -165,7 +170,7 @@ Python 3.11 or newer can verify the release directly from the root of a clean ch
 python verify.py
 ~~~
 
-The standard-library check reconstructs cell averages and hot volumes, integrates the wetted surface and all 617,715 transverse faces, weights outlet temperatures and compares section and sheet balances. It also checks the placement tables and design sections against the web application. [Recompute the cell and sheet temperatures](REPRODUCE.md#recompute-the-cell-field-without-fluent) directly from the released contact data with Python and SciPy. [Full regeneration](REPRODUCE.md) uses Python 3.12 and Ansys Fluent 2025 R2 on Windows. The mesh generator constructs the three passages analytically. It needs no external CAD file. The native case and data pair accompany the course submission separately.
+The standard-library check reconstructs cell averages and hot volumes, integrates the wetted surface and all 617,715 transverse faces, weights outlet temperatures and compares section and sheet balances. It also checks every design volume, the placement and thickness tables, and the one-transfer minimax responses against the web application. [Recompute the cell and sheet temperatures](REPRODUCE.md#recompute-the-cell-field-without-fluent) directly from the released contact data with Python and SciPy. [Full regeneration](REPRODUCE.md) uses Python 3.12 and Ansys Fluent 2025 R2 on Windows. The mesh generator constructs the three passages analytically. It needs no external CAD file. The native case and data pair accompany the course submission separately.
 
 The results describe a steady, constant-property system with ideal contacts and prescribed heat generation. No experimental measurements are used. The thermal predictions apply to the stated assumptions.
 

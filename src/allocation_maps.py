@@ -107,7 +107,8 @@ def cases(reference):
     for name,record in zip(index,readj(ROOT/'viewer/variants.json'),strict=True):
         if reference=='check':
             from variant_fields import extract
-            assert record==dict(label=record['label'],**extract(name+'_b'))
+            assert record==dict(label=record['label'],study=name,layers=record['layers'],offset=record['offset'],
+                                **extract(name+'_b'))
             record=extract(name+'_b')
         names[name]=record
     return names

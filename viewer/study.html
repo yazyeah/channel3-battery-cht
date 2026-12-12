@@ -36,6 +36,10 @@
 <div><h3>Coupled three-dimensional solutions</h3><small id="designPlane"></small></div>
 <div class="controls"><label for="studyGrid">Grid</label><select id="studyGrid"></select><label class="check"><input type="checkbox" id="sameScale" checked>Shared scale</label></div>
 </div>
+<div id="scanSlab">
+<div class="split"><label for="slabIndex">Common section along the cell width</label><output id="slabLevel"></output></div>
+<div class="slider"><button id="slabDown" aria-label="Previous width section">−</button><input type="range" min="0" step="1" id="slabIndex" aria-label="Common width section"><button id="slabUp" aria-label="Next width section">+</button><button id="slabReset">Centre</button></div>
+</div>
 <div class="twoDesign">
 <div class="studyView">
 <select id="variant0" aria-label="Left design"></select>
@@ -50,10 +54,24 @@
 <div id="caseProbe1" class="read"></div><div id="caseKey1" class="legend"></div>
 </div>
 </div>
+<details id="cellDelta">
+<summary>Temperature change inside each cell</summary>
+<div class="twoDesign">
+<div class="studyView">
+<canvas id="cellDiff" aria-label="Temperature change at corresponding positions within each cell"></canvas>
+<div class="read" id="cellDiffProbe"></div><div class="legend" id="cellDiffKey"></div>
+</div>
+<div><h3 id="diffTitle">B minus A</h3>
+<p id="differenceRead" aria-live="polite"></p>
+<p>The comparison matches points at the same height, width and distance from the left face of each cell. Aluminium sheets are omitted. The horizontal coordinate starts again at zero in each cell.</p>
+<p>Blue indicates cooling and red indicates warming. The scale covers the largest absolute difference in the selected layer.</p>
+</div>
+</div>
+</details>
 <div id="designResults"><table aria-label="Comparison of two whole-domain conjugate solutions">
 <thead><tr><th>Quantity</th><th id="colA">A</th><th id="colB">B</th><th>B − A</th></tr></thead>
 <tbody id="resultRows"></tbody>
 </table></div>
-<div class="note"><strong>Section and volume.</strong> Each section uses cell-centred values in a layer next to the mid-plane. The table refers to the entire three-dimensional solution. The last column uses unrounded values. The temperature spread is the range of the twelve volume means. Comparisons use the same grid level, heat generation, flow rate and ambient conditions. All heat spreaders here have ideal thermal contacts.</div>
+<div class="note"><strong>Section and volume.</strong> Each section uses control-volume temperatures in the chosen layer. The default lies immediately below the mid-plane in y. The table refers to the entire three-dimensional solution. The last column uses unrounded values. The temperature spread is the range of the twelve volume means. Comparisons use the same grid level, heat generation, flow rate and ambient conditions. All heat spreaders here have ideal thermal contacts.</div>
 </div>
 </section>

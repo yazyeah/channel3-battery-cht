@@ -73,8 +73,16 @@ def load_atlas():
         if sys.byteorder == "big":
             values.byteswap()
         fields[key] = values
-    require(len(photos) == 50 and set(photos) == {d["key"] for d in metadata["gallery"]}, "Native catalogue")
-    require(len(fields) == 17 + len(metadata["gauges"]), "Reference dataset")
+    index = rows(DATA / "gallery.csv")
+    require(len(photos) == len(index) == len(metadata["gallery"]), "Native catalogue")
+    require(set(photos) == {row["key"] for row in index}, "Original filenames")
+    require(sum(row["series"] == "fine" for row in index) == 50, "Original reference views")
+    for entry, item in zip(index,metadata["gallery"]):
+        require(all(entry[key]==str(value) for key,value in item.items()), "Image label")
+        require(item["sha256"] == metadata["external"]["pic_" + item["key"]]["sha256"], "Image digest")
+        require(item["view"] == "view-" + item["frame"], "View name")
+    require(metadata["comparison"] and "stacks" in fields, "Complete design volumes")
+    require(len(fields) == 18 + len(metadata["gauges"]), "All physical arrays")
     return metadata, fields
 
 
@@ -345,7 +353,7 @@ def channels(metadata, fields, reported):
     return heat, mixed, dp, yplus
 
 
-def designs():
+def designs(cubes):
     source = read(SITE / "index.html")
     layouts = json.loads(read(ROOT / "viewer/layouts.json"))
     sections = json.loads(read(ROOT / "viewer/variants.json"))
@@ -380,6 +388,8 @@ def designs():
                 check(column, choice[column], float(source_rows[key][column]))
             check("Energy to air and plate", choice["Qbase"] + choice["ext"], 137.24928, 1e-6)
     require(len(unique) == len(source_rows) == 1486, "Incomplete set of placements")
+    offset = 0
+    planes = 0
     for s, r in zip(sections, records):
         name = r["study"]
         cells = rows(DATA / "design/cells" / (name + ".csv"))
@@ -387,6 +397,25 @@ def designs():
         require(len(base) % len(s["owner"]) == 0, name + " bottom shape")
         ny = len(base) // len(s["owner"])
         require(ny == {"coarse":20, "medium":28, "fine":34}[s["level"]], name + " bottom y resolution")
+        require(s["study"] == name and s["layers"] == ny and s["offset"] == offset, name + " stacked section index")
+        planes += ny
+        n = len(s["T"])
+        start = offset + (ny//2-1)*n
+        require(cubes[start:start+n].tolist()==s["T"], name + " selected section")
+        block = cubes[offset:offset+ny*n]
+        require(min(block) > 294 and max(block) < 385, name + " scalar range")
+        offset += ny*n
+        nz = len(s["z"])-1
+        dz = [b-a for a,b in zip(s["z"],s["z"][1:])]
+        dx = [b-a for a,b in zip(s["edges"],s["edges"][1:])]
+        for j, cell in enumerate(cells,1):
+            cols = [i for i,owner in enumerate(s["owner"]) if owner==j]
+            weights = [dx[i]*dz[k] for i in cols for k in range(nz)]
+            temp = [block[y*n+i*nz+k] for y in range(ny) for i in cols for k in range(nz)]
+            mean = math.fsum(v*w for v,w in zip(temp,weights*ny))/(ny*math.fsum(weights))
+            check(name + " section mean", mean, float(cell["T_mean"]), 2e-6)
+            check(name + " section maximum", max(temp), float(cell["T_max"]), 2e-7)
+            check(name + " section minimum", min(temp), float(cell["T_min"]), 2e-7)
         check(name + " base heat", math.fsum(float(p["to_plate_W"]) for p in base), s["contact"], 1e-6)
         require([int(p["cell"]) for p in base] == [cell for cell in s["owner"] for _ in range(ny)], name + " stack order")
         if s["gaps"]:
@@ -412,6 +441,8 @@ def designs():
             width = math.fsum(s["edges"][j+1]-s["edges"][j] for j,u in enumerate(s["owner"]) if u==i)
             check(name + " cell width", width, 28.)
             check(name + " individual mean", mean, s["means"][i-1], 1e-6)
+    require(offset==len(cubes), "Trailing design data")
+    print(f"{offset} cell and sheet volumes across {planes} transverse layers.")
     return len(unique),len(sections)
 
 
@@ -550,12 +581,12 @@ def main():
     require(winner["positions"] == "1-3-5-7-9-11", "Reduced-model minimum")
     print(f"{geometry} conjugate cuts through {len(fields['t'])+len(fields['metal'])} metal and liquid volumes.")
     print(f"{faces} transverse faces integrated on 1295 internal planes.")
-    print(f"{n} file hashes, {len(fields)} arrays and 50 native exports verified.")
+    print(f"{n} file hashes, {len(fields)} arrays and {len(metadata['gallery'])} native exports verified.")
     print(f"Generation {power:.5f} W, coolant uptake {heat:.6f} W, mixed outlet {mixed:.6f} K")
     print(f"Delta p {dp:.6f} Pa, mean y+ {yplus:.6f}, peak cell T {ref['t_peak']:.6f} K")
     gauges = width_studies(metadata, fields)
     print(f"{gauges} fixed-mass allocations checked at each of two resolutions.")
-    total, count = designs()
+    total, count = designs(fields["stacks"])
     print(f"Reduced model, {total} arrangements. The 6 mm budget has its minimum at {winner['positions']}.")
     print(f"{count} three-dimensional solutions checked against cell tables and extracted sections.")
 

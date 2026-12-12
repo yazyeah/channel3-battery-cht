@@ -257,3 +257,14 @@ body:has(dialog[open]){overflow:hidden}
  #overview{min-height:auto}#nativeFull{max-height:64vh}
  .head{padding-top:8px}
 }
+#sameField{margin-top:19px;margin-bottom:7px}
+#caseName{font-variant-numeric:tabular-nums;color:var(--warm)}
+#relatedFrames{gap:5px}
+#relatedFrames button{font-size:15px;min-height:32px;padding:3px 10px}
+#openFrame{font-size:15px}
+@media(max-width:620px){
+ #sameField{gap:12px}
+ #relatedFrames button{font-size:14px;min-height:35px;padding:3px 8px}
+ #original .blockfoot .row{gap:6px}
+ #original .blockfoot .row :is(button,a){padding:5px 9px;font-size:15px}
+}

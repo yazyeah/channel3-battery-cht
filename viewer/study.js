@@ -49,7 +49,7 @@ function sectionPlot(id,probe,record,lim){
     ctx.fillStyle='#fafafa'
    }
  }
- const hint=record.delta?'Inspect a cell or sheet to read its temperature change.':record.y===undefined?'Inspect a cell or sheet to read its temperature.':'Point to the section to inspect a control volume.'
+ const hint=record.cellDelta?'Inspect a cell to read the change relative to case A.':record.delta?'Inspect a cell or sheet to read its temperature change.':record.y===undefined?'Inspect a cell or sheet to read its temperature.':'Point to the section to inspect a control volume.'
  $(probe).textContent=hint
  function at(e0,t){return e0.findIndex(v=>v>t)-1}
  canvas.onpointermove=canvas.onpointerdown=ev=>{
@@ -59,7 +59,7 @@ function sectionPlot(id,probe,record,lim){
   const cell=own[i]
   const xx=(e[i]+e[i+1])*.5,zz=(z[k]+z[k+1])*.5
   const loc=cell?'Cell '+cell:'Aluminium'
-  $(probe).textContent=loc+'   ·   '+(record.delta?'ΔT ':'')+fmt(T[i*nz+k],3)+' K   ·   x '+fmt(xx,1)+' mm, z '+fmt(zz,1)+' mm'
+  $(probe).textContent=loc+'   ·   '+(record.delta?'ΔT ':'')+fmt(T[i*nz+k],3)+' K   ·   '+(record.cellDelta?'local x '+fmt(xx-28*(cell-1),1):'x '+fmt(xx,1))+' mm, z '+fmt(zz,1)+' mm'
  }
 }
 function layoutRender(){
@@ -125,12 +125,56 @@ function caseName(r){
  return r.label+'  ·  '+r.gaps.length+' × '+widths[0]+' mm'
 }
 function candidates(){return solvedCases.filter(s=>s.level===$('studyGrid').value)}
+function planeOf(study,layer){
+ if(!D.comparison)return study
+ const size=study.T.length
+ const start=study.offset+layer*size
+ const block=get('stacks').subarray(start,start+size)
+ if(block.length!==size||layer>=study.layers)throw Error('Invalid comparison section.')
+ return {...study,T:block,y:-74+(layer+.5)*148/study.layers}
+}
+function changeMap(a,b){
+ if(!a.z.every((v,k)=>b.z[k]===v)||b.y!==a.y)throw Error('Nonmatching cell layers.')
+ const owner=a.owner.filter(x=>x!==0),nz=a.z.length-1
+ const index=s=>s.owner.map((t,i)=>t===0?null:i).filter(j=>j!==null)
+ const ia=index(a),ib=index(b),nx=owner.length
+ if(ib.length!==nx||!owner.every((c,i)=>c===b.owner[ib[i]]))throw Error('Different cell grids.')
+ const T=new Float64Array(nx*nz)
+ let low=Infinity,high=-Infinity
+ for(let i=0;i<nx;i++){
+  const ax=a.edges[ia[i]+1]-a.edges[ia[i]],bx=b.edges[ib[i]+1]-b.edges[ib[i]]
+  if(Math.abs(ax-bx)>1e-7||Math.abs(ax-336/nx)>1e-7)throw Error('Incompatible cell widths.')
+  for(let k=0;k<nz;k++){
+   const d=b.T[ib[i]*nz+k]-a.T[ia[i]*nz+k]
+   T[i*nz+k]=d;low=Math.min(d,low);high=Math.max(d,high)
+  }
+ }
+ const edges=Array.from({length:nx+1},(_,i)=>336*i/nx)
+ return {edges,owner,z:a.z,T,low,high,delta:true,cellDelta:true}
+}
+function showChange(a,b){
+ const view=changeMap(a,b)
+ const m=Math.max(Math.abs(view.low),Math.abs(view.high))
+ const scale=m>5?1:m>.5?10:100
+ const bound=Math.max(.01,Math.ceil(m*scale)/scale)
+ sectionPlot('cellDiff','cellDiffProbe',view,[-bound,bound])
+ legend('cellDiffKey','normal',[-bound,bound])
+ $('cellDiffKey').querySelector('.unit').textContent='Cell temperature change (K)'
+ $('diffTitle').textContent='B minus A   ·   y = '+fmt(a.y,2)+' mm'
+ $('differenceRead').textContent='The local change spans '+fmt(view.low,3)+' to '+fmt(view.high,3)+' K. The whole-stack peak changes by '+fmt(b.peak-a.peak,3)+' K.'
+}
 function pairRender(){
  const pool=candidates()
- const a=pool[+$('variant0').value],b=pool[+$('variant1').value]
+ const layer=+$('slabIndex').value
+ const a=planeOf(pool[+$('variant0').value],layer),b=planeOf(pool[+$('variant1').value],layer)
+ $('scanSlab').hidden=!D.comparison
+ $('slabLevel').textContent='Layer '+(layer+1)+' / '+a.layers+'   ·   y = '+fmt(a.y,2)+' mm'
+ $('slabDown').disabled=layer===0
+ $('slabUp').disabled=layer===a.layers-1
+ if($('cellDelta').open)showChange(a,b)
  if(a.y!==b.y)throw Error('Inconsistent sampling planes.')
- const lim=r=>[295,Math.ceil(r.peak/5)*5]
- const both=[295,Math.max(lim(a)[1],lim(b)[1])]
+ const lim=r=>[294,Math.ceil(r.peak/5)*5]
+ const both=[294,Math.max(lim(a)[1],lim(b)[1])]
  $('designPlane').textContent='Cell layer at y = '+fmt(a.y,2)+' mm   ·   115 mm high   ·   0.128 m/s at each inlet'
  ;[a,b].forEach((sol,j)=>{
   const limits=$('sameScale').checked?both:lim(sol)
@@ -153,6 +197,9 @@ function pairRender(){
 }
 function chooseGrid(){
  const pool=candidates()
+ const n=pool[0].layers||2
+ $('slabIndex').max=n-1
+ $('slabIndex').value=n/2-1
  const best=pool.reduce((k,c,j)=>c.peak<pool[k].peak?j:k,0)
  for(let id=0;id<2;id++){
    const sel=$('variant'+id)
@@ -182,6 +229,11 @@ function designSetup(){
  }
  $('studyGrid').selectedIndex=0
  $('studyGrid').onchange=chooseGrid
+ $('slabIndex').oninput=pairRender
+ $('slabReset').onclick=()=>{$('slabIndex').value=(+$('slabIndex').max-1)/2;pairRender()}
+ $('slabDown').onclick=()=>{$('slabIndex').stepDown();pairRender()}
+ $('slabUp').onclick=()=>{$('slabIndex').stepUp();pairRender()}
+ $('cellDelta').ontoggle=()=>{if($('cellDelta').open)pairRender()}
  $('variant0').onchange=$('variant1').onchange=$('sameScale').onchange=pairRender
  $('screenMode').onclick=()=>{compareMode=false;showDesign()}
  $('fluentMode').onclick=()=>{compareMode=true;showDesign()}

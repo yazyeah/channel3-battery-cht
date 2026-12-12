@@ -161,6 +161,8 @@ def check(stem):
 def released():
     # The published geometry and thermal contact faces supply all data needed
     # by this independent solid-domain calculation. No case file is read.
+    import gzip
+    cubes=np.frombuffer(gzip.decompress((ROOT/"docs/fields/stacks.pack").read_bytes()),dtype="<f8")
     data=ROOT/"data/design"
     sets=readj(ROOT/"viewer/variants.json")
     reports=list(csv.DictReader((data/"solutions.csv").read_text(encoding="utf-8").splitlines()))
@@ -184,6 +186,10 @@ def released():
         assert abs(T[label!=0].max()-config["peak"])<1e-6
         assert abs(500*(ye[ny//2-1]+ye[ny//2])-config["y"])<1e-7
         delta=abs(T[:,ny//2-1,:].ravel()-config["T"]).max()
+        assert delta<1e-6 and name==config['study'] and ny==config['layers']
+        start=config['offset']
+        snapshot=cubes[start:start+T.size].reshape(ny,nx,-1).transpose(1,0,2)
+        delta=np.max(abs(T-snapshot))
         assert delta<1e-6
         volumes=np.einsum("i,j,k->ijk",np.diff(xe),np.diff(ye),np.diff(ze))
         means=[np.average(T[label==j],weights=volumes[label==j]) for j in range(1,13)]
@@ -193,7 +199,7 @@ def released():
             assert abs(T[label==j].max()-float(cell["T_max"]))<1e-6
             assert abs(T[label==j].min()-float(cell["T_min"]))<1e-6
             assert abs(Q[label==j].sum()-float(cell["Q_bottom"]))<1e-6
-        print(name, T.size, "solid volumes. Peak %.6f K. Section error %.3g K."%(T[label!=0].max(),delta))
+        print(name, T.size, "solid volumes. Peak %.6f K. Full-field error %.3g K."%(T[label!=0].max(),delta))
 
 
 if __name__=="__main__":

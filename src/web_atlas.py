@@ -103,8 +103,11 @@ def site():
     store(p/'cover.png',cover)
     store(p/'.nojekyll',b'')
     expected={x['quantity']:x['sha256'] for x in csv.DictReader(read(VER/'atlas_a.csv').splitlines())}
-    native=json.loads(read(ROOT/'work/native_fine_a/native_images.json'))
-    expected.update({'pic_'+k:rec['sha256'] for k,rec in native.items()})
+    gallery=VER/'gallery_index_a.csv'
+    assert sha_file(gallery)==sha_file(VER/'gallery_index_b.csv')
+    native=list(csv.DictReader(read(gallery).splitlines()))
+    assert len(native)>=50
+    expected.update({'pic_'+item['key']:item['sha256'] for item in native})
     info=None;ext={}
     for name,data in unpack(a):
         if name=='dataset':

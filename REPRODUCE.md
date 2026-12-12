@@ -39,7 +39,7 @@ node viewer/check_base.cjs
 .\.venv\Scripts\python.exe src/base_study.py --released --verify
 ~~~
 
-Each of the completed three-dimensional spreader designs can also be evaluated without Ansys. The next command reconstructs the temperatures of the cells and sheets using the given contact temperatures. It compares the section, each cell's minimum, mean, maximum and contact heat, and each face's basal heat rate with the distributed tables.
+Each of the completed three-dimensional spreader designs can also be evaluated without Ansys. The next command reconstructs the temperatures of the cells and sheets using the given contact temperatures. It compares every control volume in every section, each cell's minimum, mean, maximum and contact heat, and each face's basal heat rate with the distributed tables.
 
 ~~~powershell
 .\.venv\Scripts\python.exe src/layer_check.py --released
@@ -95,6 +95,7 @@ After the full reference plan, the following commands build section plots and na
 .\.venv\Scripts\python.exe src/maps.py sst_fine_a
 .\.venv\Scripts\python.exe src/balance_plot.py sst_fine_a
 .\.venv\Scripts\python.exe src/parametric.py --stl
+.\.venv\Scripts\python.exe src/solid_views.py
 .\.venv\Scripts\python.exe src/volumes.py sst_fine_a report/figures 1.2
 .\.venv\Scripts\python.exe src/internal_flow.py sst_coarse sst_medium sst_fine
 .\.venv\Scripts\python.exe src/reversal_views.py
@@ -189,10 +190,10 @@ foreach ($case in $cases) {
 .\.venv\Scripts\python.exe src/exchange_maps.py
 ~~~
 
-The files under **viewer** store the placement rankings and sections shipped with this release. The section exporter replaces the section file with the results in the local working tree. To combine these with locally generated reference fields after the atlas export, run the next command.
+The files under **viewer** store the placement rankings and sections shipped with this release. The section exporter replaces the section file and writes both independent three-dimensional arrays under **work/atlas**. Repack the atlas data after changing the set of designs. This includes all temperatures across the width of each stack.
 
 ~~~powershell
-.\.venv\Scripts\python.exe src/web_atlas.py
+.\.venv\Scripts\python.exe src/atlas_data.py
 ~~~
 
 The following example constructs the modified CAD independently in STEP format. The numeric inputs are millimetres. Supply a single width for all selected gaps, or a list containing one width per gap.

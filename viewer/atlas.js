@@ -510,7 +510,27 @@ async function showOriginal(){
  $('nativeRange').textContent=(item.limits?item.limits+'   ·   ':'')+item.pixels+' pixels'
  $('frameNum').textContent=(frame+1)+' / '+n
  $('object').textContent=item.name
- $('orientationName').textContent='Saved view   ·   '+item.view
+ $('orientationName').textContent='View   ·   '+item.view
+ $('openFrame').href='#/original/'+item.key
+ $('caseName').textContent=item.configuration+'   ·   '+(item.study==='sst_fine'?'Reference geometry and conditions':'Additional study')
+ const similar=[]
+ const labels={fine:'Reference',detail:'Detail',lam:'Laminar',layout_bank:'Clustered',layout_near:'Offset',layout_even:'Alternating',even:'1 mm fine',thick:'4 mm fine'}
+ for(let i=0;i<gallery.length;i++){
+  const target=gallery[i]
+  if((target.frame!==item.frame)&&(target.frame!=='body-broad'||item.frame!=='assembly')&&(target.frame!=='cell-broad'||item.frame!=='cell-vertical')&&(target.frame!=='assembly'||item.frame!=='body-broad')&&(target.frame!=='cell-vertical'||item.frame!=='cell-broad'))continue
+  const b=document.createElement('button')
+  b.textContent=(labels[target.series]||target.group)+(['body-broad','cell-broad'].includes(target.frame)?' · wide':'')
+  b.title=target.configuration
+  b.setAttribute('aria-pressed',i===frame)
+  b.onclick=()=>{frame=i;showOriginal()}
+  similar.push(b)
+ }
+ $('relatedFrames').replaceChildren(...similar)
+ $('relatedFrames').hidden=similar.length<2
+ $('caseHint').textContent=item.saved?'Open the matching case and data, display the named graphics object and restore its saved camera.':'This view was exported in a separate graphics session. The supplementary material retains the original frame.'
+ if(location.hash.startsWith('#/original/')&&location.hash!=='#/original/'+item.key){
+   try{history.replaceState(null,'','#/original/'+item.key)}catch{}
+ }
  if($('lightbox').open)displayPhoto()
 }
 function galleryEvents(){
@@ -566,7 +586,7 @@ async function go(id){
  const required={
   overview:[],flow:['plan','planIDs','disc','speed','t','p'],
   surface:['outer','wall','exterior','wt','q','shear','yp','solid'],cells:['solid'],
-  original:['pic_'+D.gallery[frame].key],design:[],contact:['solid'],reverse:['disc','normal'],plate:['prisms','metal','t'],gauges:(D.gauges||[]).map(batch=>batch.field)
+  original:['pic_'+D.gallery[frame].key],design:D.comparison?['stacks']:[],contact:['solid'],reverse:['disc','normal'],plate:['prisms','metal','t'],gauges:(D.gauges||[]).map(batch=>batch.field)
  }[id]
  try{
   if(!local&&required.some(k=>!arrays[k]&&!files[k])){
@@ -603,7 +623,11 @@ function visit(id){
 }
 function route(){
  const id=location.hash.slice(2)
- if(id==='cutaway'||id==='hot'){
+ if(id.startsWith('original/')){
+   const found=D.gallery.findIndex(it=>it.key===id.slice('original/'.length))
+   frame=Math.max(0,found)
+   go('original')
+ }else if(id==='cutaway'||id==='hot'){
    $('surfaceField').value=id==='hot'?'threshold':'cutaway'
    cam={yaw:-.39,pitch:.51,zoom:1}
    go('surface')

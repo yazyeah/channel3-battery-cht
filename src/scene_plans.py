@@ -60,7 +60,8 @@ def plans():
         # Regenerated from named constituent studies. Never start a solver from here.
         series=[x for tag in ['thickness','count_trial','medium4'] for x in readj(W/(tag+'.json'))]
         series+=refine+lam+sheet
-        series+=readj(W/'loads.json')+study+readj(W/'thick_endpoint.json')+thick
+        # Export the thick-sheet views in a later session with limits selected from the actual field.
+        series+=readj(W/'loads.json')+study+readj(W/'thick_endpoint.json')
         assert len(set(it['job'] for it in series))==len(series)
         write('series2',series)
 if __name__=='__main__':plans()

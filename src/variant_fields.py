@@ -45,7 +45,7 @@ def close(x,y,tol=1e-7):
     assert abs(x-y)<tol,(x,y)
 
 
-def extract(job):
+def extract(job,cube=False):
     wd=ROOT/'work'/job
     r=RESULTS/job
     stats=read(r/'summary.json')
@@ -109,25 +109,67 @@ def extract(job):
     j=ny//2-1
     assert ny%2==0 and np.isclose(y[j+1],0.)
     field=all_t[:,j,:].T.ravel()
-    return dict(level=job.split('_')[1],gaps=gaps,widths=list(widths.values()),mass=mass,
+    result=dict(level=job.split('_')[1],gaps=gaps,widths=list(widths.values()),mass=mass,
             edges=coord,owner=owners,z=z.tolist(),y=mid(y)[j],T=field.tolist(),
             peak=stats['t_peak'],spread=stats['mean_spread'],mean=stats['t_mean'],q=stats['qfluid'],
             foot=stats.get('qfin',0.),plate=stats['t_pla_max'],drop=stats['pdrop'],
             contact=stats['qcontact'],mix=stats['Tmix'],n=stats['n'],means=means)
+    if cube:
+        layers=np.ascontiguousarray(all_t.transpose(1,2,0),dtype='<f8')
+        assert np.array_equal(layers[j].ravel(),field)
+        assert np.min(layers)>294. and np.max(layers)<385.
+        return result,layers
+    return result
+
+
+def embed_cubes(rep,add):
+    """Add all y sections to the field payload. The release also supports a solver-free rebuild."""
+    import gzip,hashlib
+    entries=read(ROOT/'viewer/variants.json')
+    folder=ROOT/'work/atlas'
+    src=folder/f'stacks_{rep}.bin'
+    if src.is_file():
+        raw=src.read_bytes()
+        expected=read(folder/'stacks.json')
+        assert expected['cases']==len(entries)
+        assert hashlib.sha256((ROOT/'viewer/variants.json').read_bytes()).hexdigest()==expected['index']
+        assert hashlib.sha256(raw).hexdigest()==expected['sha256']
+    elif (ROOT/'docs/fields/stacks.pack').is_file():
+        raw=gzip.decompress((ROOT/'docs/fields/stacks.pack').read_bytes())
+    else:
+        return False
+    y=np.frombuffer(raw,dtype='<f8')
+    start=0
+    for e in entries:
+        assert e['offset']==start
+        n=len(e['T'])
+        mid=e['layers']//2-1
+        assert np.array_equal(y[start+mid*n:start+(mid+1)*n],e['T'])
+        start+=e['layers']*n
+    assert len(y)==start
+    add('stacks',y)
+    return True
 
 
 def main():
+    import hashlib
     out=[]
+    folder=ROOT/'work/atlas'
+    folder.mkdir(parents=True,exist_ok=True)
+    payload=[bytearray(),bytearray()]
     cases=[]
     for stem,name in CASES:
-        folder=RESULTS/'paired'/stem
-        if not (folder/'summary.json').is_file():continue
-        info=read(folder/'summary.json')
+        paired=RESULTS/'paired'/stem
+        if not (paired/'summary.json').is_file():continue
+        info=read(paired/'summary.json')
         assert not info['failed_checks'] and info['tests']==info['exact_groups']
-        a,b=(extract(stem+'_'+tag) for tag in 'ab')
+        (a,left),(b,right)=(extract(stem+'_'+tag,True) for tag in 'ab')
         assert a==b,stem
         assert min(a['T'])>295. and max(a['T'])<385.,stem
-        cases.append(dict(label=name,**a))
+        assert np.array_equal(left,right)
+        cases.append(dict(label=name,study=stem,layers=left.shape[0],offset=len(payload[0])//8,**a))
+        payload[0].extend(left.tobytes())
+        payload[1].extend(right.tobytes())
         out.append(dict(stem=stem,label=name,level=a['level'],mass_kg=a['mass'],n=a['n'],y_mm=a['y'],
                         section_size=len(a['T']),section_max_K=max(a['T']),cell_peak_K=a['peak'],
                         cell_spread_K=a['spread'],qfluid_W=a['q'],dp_Pa=a['drop']))
@@ -136,6 +178,16 @@ def main():
         w=csv.DictWriter(f,fieldnames=out[0].keys())
         w.writeheader();w.writerows(out)
     (ROOT/'viewer'/'variants.json').write_text(json.dumps(cases,allow_nan=False,separators=(',',':'))+'\n',encoding='utf8')
+
+
+    assert payload[0] and payload[0]==payload[1]
+    for rep,contents in zip('ab',payload):
+        (folder/f'stacks_{rep}.bin').write_bytes(contents)
+    info=dict(cases=len(cases),volumes=len(payload[0])//8,planes=sum(row['layers'] for row in cases),
+              index=hashlib.sha256((ROOT/'viewer/variants.json').read_bytes()).hexdigest(),
+              sha256=hashlib.sha256(payload[0]).hexdigest())
+    (folder/'stacks.json').write_text(json.dumps(info,indent=2),encoding='utf8')
+    print(info)
 
 
 if __name__=='__main__':main()

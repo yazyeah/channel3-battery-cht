@@ -13,6 +13,11 @@ EDGE='#293E50'
 AL='#ABB9C1'
 
 def cad_surface(section=False):
+    if not (ROOT/'inputs/3.STEP').is_file():
+        name=WORK/('open_plate.stl' if section else 'plate.stl')
+        if not name.is_file():
+            raise FileNotFoundError('Create both display surfaces with parametric.py --stl first')
+        return display_surface(name,section)
     gmsh.initialize()
     gmsh.option.setNumber('General.Terminal',0)
     occ=gmsh.model.occ
@@ -34,9 +39,13 @@ def cad_surface(section=False):
     gmsh.option.setNumber("Mesh.Binary",1)
     gmsh.write(str(name))
     gmsh.finalize()
+    return display_surface(name,section)
+
+def display_surface(name,section):
     surf=pv.read(name)
     surf.points[:,:2]*=-1
     surf.points[:,0]+=29.
+    assert np.allclose(surf.bounds,[0,366,-79,79,-15,-7.5 if section else 0.],rtol=0,atol=.001)
     surf=surf.clean(tolerance=.00005,absolute=True)
     return surf.compute_normals(split_vertices=True,feature_angle=28.,auto_orient_normals=True)
 
@@ -84,7 +93,7 @@ def cells(p,dz=0.,fins=(),spread=False):
             block(p,pv.Box(bounds=(x,x+1.,-74.,74.,0.,115.)), '#C87530',edges=False)
             x+=1
 def main():
-    audit_step()
+    if (ROOT/'inputs/3.STEP').is_file():audit_step()
     whole=cad_surface()
     openplate=cad_surface(True)
     ducts={k:passage(k) for k in BRANCHES}

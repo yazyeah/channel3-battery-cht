@@ -8,7 +8,7 @@ from audit import ROOT,readj,sha,table,write
 from plates import Data,cm,BRANCHES
 from cff import Pair
 from closure import mid_plane
-from frame_names import catalogue
+from gallery import sources
 from plate_data import geometry
 
 CHECK=ROOT/'results/verification'
@@ -48,8 +48,7 @@ def pack(rep):
     d=Data('sst_fine_'+rep)
     native=ROOT/'work'/('native_fine_'+rep)
     assert not readj(native/'native_verification.json')['section_issues']
-    meta=readj(native/'native_images.json')
-    catalogue_data=catalogue(meta)
+    catalogue_data,photos=sources(rep)
     nt=d.stats['fluid_n']
     fields={};checks=[]
     def add(key,x,tol=0.,dtype='<f8'):
@@ -140,17 +139,18 @@ def pack(rep):
                 ('wall',cm.lajolla_r),('yp',cm.lapaz),('pressure',cm.devon_r),('flux',cm.batlow)]}
     from gauge_data import publish
     gauges=publish(add)
+    from variant_fields import embed_cubes
+    comparison=embed_cubes(rep,add)
     info=dict(cells=d.stats['n'],liquid=nt,per=d.nf,profiles=profiles,bend=sids,axes=axes,
               hottest=[int(i) for i in np.unravel_index(cell_T.argmax(),cell_T.shape)],
-              plate=plate,gauges=gauges,planes=planes,signColours=cm.vik(a,bytes=True)[:,:3].tolist(),
+              plate=plate,comparison=comparison,gauges=gauges,planes=planes,signColours=cm.vik(a,bytes=True)[:,:3].tolist(),
               palettes=palettes,gallery=catalogue_data,metrics={k:d.stats[k] for k in
               ('t_peak','t_mean','Tmix','pdrop','vmax','mean_spread','qfluid','qgen','yplus','ymax')})
     table(CHECK/f'atlas_{rep}.csv',checks)
-    table(CHECK/f'native_index_{rep}.csv',catalogue_data)
     for detail in catalogue_data:
         name=detail['key']
-        file=native/(name+'.png')
-        assert sha(file)==meta[name]['sha256']
+        file=photos[name]
+        assert sha(file)==detail['sha256']
         fields['pic_'+name]=base64.b64encode(file.read_bytes()).decode('ascii')
     out=FOLDER/f'archive_{rep}.txt'
     with out.open('w',encoding='utf8',newline='\n') as f:

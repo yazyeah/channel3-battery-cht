@@ -29,7 +29,10 @@ def centres(p,key,route):
         c=(p1*a[:,None]+p2*b[:,None])/(a+b)[:,None]
     return c,A
 
-def evaluate(run):
+def evaluate(run,route='a'):
+    # Apply both integration routes to both complete fields. Route a uses the
+    # saved mass flux. Route b uses the local normal velocity and face area.
+    assert route in ('a','b')
     base=ROOT/'work'/run
     cfg=readj(base/'config.json')
     folder=ROOT/'results'/run
@@ -40,19 +43,19 @@ def evaluate(run):
         for i,k in enumerate(BRANCHES):
             name=data['outlets'][i]
             ref=np.array([BRANCHES[k][0],-7.5])
-            x,A=centres(p,name,run[-1])
+            x,A=centres(p,name,route)
             r=x*1000.-ref
             mass=-p.face_values(name)['m']
             u=np.stack([p.face(t,name) for t in 'UVW'],axis=1)
             normal=np.sign(p.surface(name)[0][:,1])*u[:,1]
             assert np.all(normal>0.) and np.max(abs(normal*rho*A-mass))<1.e-12
-            if run.endswith('_b'):mass=normal*rho*A
+            if route=='b':mass=normal*rho*A
             ub=mass.sum()/(A.sum()*rho)
             U=float(values[i]['Uin'])
             assert abs(ub-U)<1.e-8
             centre=np.average(r,axis=0,weights=mass)
             c2=(u**2).sum(axis=1)
-            if run.endswith('_a'):alpha=np.average(c2,weights=mass)/U**2
+            if route=='a':alpha=np.average(c2,weights=mass)/U**2
             else:alpha=(A*normal*c2).sum()/(A.sum()*U**3)
             assert np.max(abs(np.average(r,weights=A,axis=0)))<1.e-8
             kin=.5*rho*U**2*(alpha-1.)
@@ -61,12 +64,15 @@ def evaluate(run):
             assert abs(dp-kin-total)<2.e-6
             rows.append(dict(branch=k.upper(),dx_mm=centre[0],dz_mm=centre[1],alpha=alpha,
                          delta_k_Pa=kin,p0_drop_Pa=total,loss_coefficient=2*total/(rho*U**2)))
-    table(folder/'outflow_moments.csv',rows)
+    table(folder/('outflow_moments.csv' if route=='a' else 'outflow_triangle.csv'),rows)
     return rows
 def paired(stem):
-    a,b=[evaluate(stem+'_'+letter) for letter in 'ab']
+    a,b=[evaluate(stem+'_'+letter,'a') for letter in 'ab']
+    x,y=[evaluate(stem+'_'+letter,'b') for letter in 'ab']
+    assert a==b and x==y
+    print(stem,'Both quadratures repeat exactly on independent fields')
     differences=[]
-    for va,vb in zip(a,b):
+    for va,vb in zip(a,y):
         for k in va:
             if k=='branch':continue
             differences.append(dict(branch=va['branch'],metric=k,first=va[k],second=vb[k],difference=abs(va[k]-vb[k])))
@@ -74,5 +80,8 @@ def paired(stem):
     error=max(row['difference'] for row in differences)
     print(stem,error,a)
     assert error<1e-7
+    for i,j in zip(a,x):
+        for metric,d in [('dx_mm',3),('alpha',3),('delta_k_Pa',2),('p0_drop_Pa',2),('loss_coefficient',2)]:
+            assert round(i[metric],d)==round(j[metric],d)
 if __name__=='__main__':
     for stem in sys.argv[1:] or ['sst_fine']:paired(stem)
