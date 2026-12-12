@@ -1,0 +1,64 @@
+"""Release visuals in consecutive, bounded Fluent sessions, one process at a time."""
+from experiments import write
+from audit import ROOT,readj
+from pathlib import Path
+import json,sys
+W=ROOT/'work'
+ROOT_NAMES=('assembly coolant-speed wall-t temperature-mid cell-vertical plate-through cell-hot pressure '
+            'wall-q wall-shear wall-y bend-mesh throat-mesh pipe-close stack-mesh combined-mesh speed-path heat-path '
+            'speed-return speed-near pressure-return pressure-surface speed-upper temperature-upper temperature-lower '
+            'temperature-return temperature-near plate-cover plate-lower plate-t inside-plate plate-inlet plate-return '
+            'plate-bore bottom-t bottom-q exit-t exit-speed cell-x29 cell-x185 cell-x337 cell-y39 cell-ym39 cell-y68 '
+            'layer-5 layer-57p5 layer-92 cell-surface cuts-stack cuts-plate')
+FINS=('assembly cell-vertical body-broad cell-broad sheets fin-track plate-through plate-cover wall-q wall-t '
+      'temperature-mid cell-surface cell-peak cell-direct feet cuts-stack')
+def render(stem,tag,mesh,names,params=None,overrides=None,save=False,size=2352):
+    defaults=readj(W/'autolegend.json')
+    batch=[]
+    for rep in 'ab':
+        run=stem+'_'+rep
+        source=W/run
+        job='native_'+tag+'_'+rep
+        path=W/job
+        cfg=dict(params or {})
+        cfg.update(defaults)
+        cfg.update(overrides or {})
+        case=source/'Channel3.cas.h5'
+        cfg.update(source=run,plots=['paper'],names=names.split(),driver='opengl2',save_views=save,
+                   pixel_width=size,read_data=str(source/'Channel3.dat.h5'),case_file=str(case))
+        batch.append(dict(job=job,mesh=mesh,worker='native',extra=cfg,read=str(case),graphics=True))
+        if save:
+            extra=dict(params or {})
+            extra.update(source=run,plots=['reload'],names=[],driver='opengl2',save_views=False,
+                       read_data=str(path/'Channel3.dat.h5'),case_file=str(path/'Channel3.cas.h5'))
+            batch.append(dict(job='reload_'+tag+'_'+rep,mesh=mesh,worker='native',extra=extra,graphics=True,read=extra['case_file']))
+    return batch
+def plans():
+    ref=render('sst_fine','fine','fine',ROOT_NAMES,save=True)
+    write('reference_images',ref)
+    refine=render('sst_fine','detail','fine','detail-low detail-mid cell-flank plate-y0')
+    lam=render('laminar_fine','lam','fine','speed-return speed-near temperature-return temperature-near exit-speed exit-t',
+               dict(model='laminar'))
+    paper=dict(Tplate=[294.,300.],Tfluid=[293.15,300.],heat_flux=[-500.,23000.])
+    fins=dict(positions=[1,3,5,7,9,11],insert_width_mm=1.)
+    sheet=render('fin_fine_even','even','fine_even',FINS,fins,
+                 dict(**paper,Tcell=[290.,330.],Tsurface=[321.,326.],Tpkviz=[321.,326.],foot_flux=[0.,160000.]),True)
+    study=[]
+    for name,places in [('bank',[1,2,3,4,5,6]),('near',[1,3,6,7,8,11]),('even',fins['positions'])]:
+        study+=render('fin_coarse_'+name,'layout_'+name,'coarse_'+name,'assembly cell-vertical sheets',
+                dict(positions=places,insert_width_mm=1.),dict(**paper,Tcell=[290.,345.]))
+    thick=render('fin_fine_thick4','thick','fine_thick4',FINS,
+             dict(positions=fins['positions'],insert_width_mm=4.),
+             dict(**paper,Tcell=[290.,310.],Tsurface=[302.,310.],Tpkviz=[302.,310.],foot_flux=[0.,60000.]),True)
+    write('fine_details',refine+lam)
+    write('layout_images',study)
+    write('sheet_images',sheet)
+    write('heavy_images',thick)
+    if '--combine' in sys.argv:
+        # Regenerated from named constituent studies. Never start a solver from here.
+        series=[x for tag in ['thickness','count_trial','medium4'] for x in readj(W/(tag+'.json'))]
+        series+=refine+lam+sheet
+        series+=readj(W/'loads.json')+study+readj(W/'thick_endpoint.json')+thick
+        assert len(set(it['job'] for it in series))==len(series)
+        write('series2',series)
+if __name__=='__main__':plans()

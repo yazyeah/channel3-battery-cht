@@ -1,0 +1,32 @@
+[
+  {
+    "job": "sst_coarse_a",
+    "worker": "solve",
+    "mesh": "coarse"
+  },
+  {
+    "job": "sst_medium_a",
+    "worker": "solve",
+    "mesh": "medium"
+  },
+  {
+    "job": "sst_fine_a",
+    "worker": "solve",
+    "mesh": "fine"
+  },
+  {
+    "job": "sst_coarse_b",
+    "worker": "solve",
+    "mesh": "coarse"
+  },
+  {
+    "job": "sst_medium_b",
+    "worker": "solve",
+    "mesh": "medium"
+  },
+  {
+    "job": "sst_fine_b",
+    "worker": "solve",
+    "mesh": "fine"
+  }
+]

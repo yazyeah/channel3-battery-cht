@@ -1,0 +1,21 @@
+{
+  "with_clean": true,
+  "steps": 25000,
+  "line_width": 2.5,
+  "palettes": {
+    "thermal": [
+      "diverging-cool-to-warm"
+    ],
+    "pressure": [
+      "sequential-plasma"
+    ]
+  },
+  "legend": {
+    "size": 40,
+    "show_all": false,
+    "user_skip": 8,
+    "font_automatic": true,
+    "length": 0.55,
+    "width": 5.4
+  }
+}

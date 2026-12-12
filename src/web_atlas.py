@@ -1,0 +1,109 @@
+"""Assemble shareable offline and static editions from two independently packaged results."""
+from pathlib import Path
+import base64, hashlib, gzip, json, re, sys, csv
+ROOT=Path(__file__).resolve().parents[1]
+V=ROOT/'viewer'
+OUT=ROOT/'review'
+VER=ROOT/'results/verification'
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+def sha_file(p):
+    with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+def read(p):
+    return p.read_text(encoding='utf8')
+def store(out,data):
+    out.parent.mkdir(exist_ok=True,parents=True)
+    if isinstance(data,str):data=data.encode('utf8')
+    if not out.is_file() or sha_file(out)!=sha(data):
+        out.write_bytes(data)
+    assert sha_file(out)==sha(data)
+def write(p,d):
+    store(p,json.dumps(d,ensure_ascii=False,indent=2))
+def unpack(file):
+    pattern=r'<script type="application/octet-stream" id="arr_([\w\-]+)">([^<]+)</script>'
+    with file.open(encoding='utf8') as inp:
+        info=json.loads(next(inp).split('>',1)[1].split('</script>')[0])
+        names=set()
+        yield 'dataset',info
+        for line in inp:
+            m=re.fullmatch(pattern,line.strip())
+            assert m and m[1] not in names,line[:82]
+            names.add(m[1])
+            yield m[1],base64.b64decode(m[2],validate=True)
+
+def verify():
+    a,b=[ROOT/'work/atlas'/('archive_'+c+'.txt') for c in 'ab']
+    assert sha_file(a)==sha_file(b)
+    return a
+def materials():
+    raw=read(V/'atlas.html')
+    css=read(V/'atlas.css')
+    js=read(V/'atlas.js')
+    for word in ['Segoe UI','Arial','Georgia','sans-serif','monospace']:
+        assert word not in css and word not in js
+    assert 'Times New Roman' in css and 'Times New Roman' in js
+    if (V/'study.html').is_file():
+        raw=raw.replace('<!--STUDY-->',read(V/'study.html')).replace('<!--STUDYLINK-->',
+              '<button data-page="design" aria-pressed="false">Design</button>')
+        css+='\n'+read(V/'study.css')
+        js=js.replace("try{start()}",read(V/'study.js')+"\ntry{start()}")
+    assert raw.count('<!--ARCHIVE-->')==raw.count('<!--SCRIPT-->')==raw.count('<!--STYLE-->')==raw.count('<!--COVER-->')==1
+    template=raw.replace('<!--STYLE-->','<style>\n'+css+'\n</style>').replace('<!--SCRIPT-->','<script>\n'+js+'\n</script>')
+    illustration=V/'cover.png'
+    if not illustration.is_file():illustration=ROOT/'docs/cover.png'
+    return template,illustration.read_bytes()
+def offline():
+    a=verify()
+    template,cover=materials()
+    out=OUT/'Atlas.html'
+    html=template.replace('<!--COVER-->','data:image/png;base64,'+base64.b64encode(cover).decode())
+    first,last=html.split('<!--ARCHIVE-->')
+    out.parent.mkdir(exist_ok=True,parents=True)
+    with out.open('wb') as handle:
+        handle.write(first.encode('utf8'))
+        with a.open('rb') as arc:
+            while block:=arc.read(1048576):handle.write(block)
+        handle.write(last.encode('utf8'))
+    write(VER/'atlas.json',dict(package_sha256=sha_file(a),package_b_sha256=sha_file(a.with_name('archive_b.txt')),
+          html_bytes=out.stat().st_size,html_sha256=sha_file(out),cover=sha(cover)))
+    print('Offline atlas',round(out.stat().st_size/1e6,2),'MB',sha_file(out),flush=True)
+
+def site():
+    a=verify()
+    p=OUT/'site'
+    template,cover=materials()
+    store(p/'cover.png',cover)
+    store(p/'.nojekyll',b'')
+    expected={x['quantity']:x['sha256'] for x in csv.DictReader(read(VER/'atlas_a.csv').splitlines())}
+    native=json.loads(read(ROOT/'work/native_fine_a/native_images.json'))
+    expected.update({'pic_'+k:rec['sha256'] for k,rec in native.items()})
+    info=None;ext={}
+    for name,data in unpack(a):
+        if name=='dataset':
+            info=data
+            continue
+        h=sha(data)
+        assert h==expected[name],name
+        if name.startswith('pic_'):
+            payload=data;url='fluent/'+name[4:]+'.png'
+        else:
+            payload=gzip.compress(data,compresslevel=6,mtime=0)
+            assert gzip.decompress(payload)==data
+            url='fields/'+name+'.pack'
+        store(p/url,payload)
+        ext[name]=dict(hash_file=sha(payload),sha256=h,bytes=len(data),gzip=not name.startswith('pic_'),url=url)
+    assert set(ext)==set(expected)
+    info['external']=ext
+    doc=template.replace("img-src data: blob:;", "img-src 'self' data: blob:; connect-src 'self' blob:;")
+    doc=doc.replace('<!--COVER-->','cover.png')
+    doc=doc.replace('<!--ARCHIVE-->','<script type="application/json" id="dataset">'+json.dumps(info,ensure_ascii=False,separators=(',',':'))+'</script>')
+    store(p/'index.html',doc)
+    listing={s.relative_to(p).as_posix():dict(bytes=s.stat().st_size,sha256=sha_file(s)) for s in p.rglob('*') if s.is_file()}
+    assert set(listing)=={x['url'] for x in ext.values()}|{'index.html','cover.png','.nojekyll'}
+    write(VER/'site.json',listing)
+    print('Static edition',len(listing),round(sum(r['bytes'] for r in listing.values())/1e6,3),'MB',flush=True)
+
+if __name__=='__main__':
+    for opt in sys.argv[1:] or ['offline','site']:
+        {'offline':offline,'site':site}[opt]()

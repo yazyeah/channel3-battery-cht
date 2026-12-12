@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#000000">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Channel 03 • Thermal field atlas</title>
+<meta name="description" content="An interactive conjugate heat-transfer study of a liquid-cooled battery module. Explore 1,298 channel sections and the 3D solution from Ansys Fluent.">
+<!--STYLE-->
+</head>
+<body>
+<header>
+<a class="brand" href="#/overview" aria-label="Channel 03 overview">
+<svg aria-hidden="true" viewBox="0 0 72 55" fill="none" stroke="currentColor" stroke-width="2.9">
+<path d="M5 2V16Q5 21 10 21H46Q51 21 51 26V29Q51 34 46 34H10Q5 34 5 39V53"/>
+<path d="M14 2V8Q14 13 19 13H55Q60 13 60 18V37Q60 42 55 42H19Q14 42 14 47V53"/>
+<path d="M23 2Q23 5 28 5H63Q69 5 69 11V44Q69 50 63 50H28Q23 50 23 53"/>
+</svg><span>Channel <i>03</i></span>
+</a>
+<nav aria-label="Atlas views">
+<button data-page="flow" aria-pressed="false">Coolant</button>
+<button data-page="surface" aria-pressed="false">Surfaces</button>
+<button data-page="cells" aria-pressed="false">Cells</button>
+<button data-page="original" aria-pressed="false">Fluent</button>
+<!--STUDYLINK-->
+</nav>
+<a class="external" href="https://github.com/yazyeah/channel3-battery-cht" target="_blank" rel="noopener noreferrer">GitHub<svg aria-hidden="true" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.4" fill="none"><path d="M2 14L14 2M3 2H14V13"/></svg></a>
+</header>
+<hr class="site-rule">
+<main>
+<div id="problem" role="alert" hidden></div>
+<div id="busy" role="status" hidden>Loading the selected field…</div>
+<noscript>Enable JavaScript to explore the solution fields. Individual images and tables are also available in the repository.</noscript>
+<section id="overview">
+<div class="hero">
+<div class="hero-copy">
+<p class="intro eyebrow">Conjugate heat transfer</p>
+<h1>Thermal<br> <i>field atlas</i></h1>
+<p class="subtitle">Twelve LiFePO<sub>4</sub> cells, three return channels and a single aluminium cold plate.</p>
+<button class="ctalink" id="explore">Explore the flow <svg aria-hidden="true" viewBox="0 0 28 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M0 8H26M19 1L26 8L19 15"/></svg></button>
+</div>
+<figure class="hero-image"><img id="cover" src="<!--COVER-->" alt="Exploded view of twelve prismatic cells above the three coolant volumes and a cutaway of the cold plate">
+<figcaption>Exploded geometry &nbsp; / &nbsp; Coolant volumes highlighted</figcaption></figure>
+</div>
+<div class="metrics" id="metrics"></div>
+</section>
+<section id="flow" hidden>
+<div class="head">
+<div><span class="kicker"><em>01</em> &nbsp; / &nbsp; Coolant sections</span><h2>Inside the return channels</h2><small>Select a passage on the map or move the slider to inspect a cross-section.</small></div>
+<div class="controls">
+<span class="segs" id="branch" role="group" aria-label="Passage"><button data-k="0">A</button><button data-k="1">B</button><button data-k="2">C</button></span>
+<select id="fluidField" aria-label="Coolant field"><option value="speed">Speed</option><option value="t">Temperature</option><option value="p">Gauge pressure</option></select>
+</div></div>
+<div class="dual">
+<div class="panel">
+<div class="split"><h3>Bore mid-plane</h3><small>z = −7.5 mm &nbsp;·&nbsp; Inlets above, outlets below</small></div>
+<canvas id="plan" width="1464" height="632" tabindex="0" aria-label="Plan of the coolant. Left and right arrows move the section."></canvas>
+<div class="split"><small>Arc length from inlet</small><output id="where"></output></div>
+<div class="slider"><button id="prev" aria-label="Previous layer">−</button><input aria-label="Section along passage" type="range" id="position" min="0" step="1"><button id="next" aria-label="Next layer">+</button></div>
+<div id="stations"><small>Passage B &nbsp;·&nbsp; Cuts in the report</small></div>
+</div>
+<div class="panel">
+<div class="split"><h3 id="flowTitle">Cross-section</h3><small>Diameter 10 mm</small></div>
+<canvas id="disc" width="640" height="640" aria-label="Coolant section with horizontal local normal and positive z upward"></canvas>
+<div id="flowAside"><span class="read" id="flowRead">Point to a mesh element to read its value</span></div>
+<p class="help" id="flowInfo"></p>
+</div></div>
+<div class="blockfoot"><div id="flowLegend" class="legend"></div><div class="values" id="flowStats"></div></div>
+<div class="note"><strong>Reading the section.</strong> The cross marks the current section. Horizontal position in the disc increases with the local transverse coordinate <i>n</i>, positive to the left looking downstream. The vertical axis points upwards. Each disc uses one swept layer of control volumes. The small arrow in plan follows the flow.</div>
+</section>
+<section id="surface" hidden>
+<div class="head"><div><span class="kicker"><em>02</em> &nbsp; / &nbsp; Surface fields</span><h2>Three-dimensional surfaces</h2><small>Drag to rotate, select a face to inspect it and use + or − to zoom.</small></div>
+<div class="controls">
+<select id="surfaceField" aria-label="Surface field"><option value="wt">Wetted wall temperature</option><option value="q">Heat flux into liquid</option><option value="shear">Wall shear stress</option><option value="yp">Wall y⁺</option><option value="exterior">Full exterior temperature</option></select>
+<div class="segs" id="camera"><button data-view="top">Plan</button><button data-view="front">Front</button><button data-view="iso">Reset</button><button data-view="out" aria-label="Zoom out">−</button><button data-view="in" aria-label="Zoom in">+</button></div>
+</div></div>
+<div class="panel"><div class="split"><h3 id="viewLabel"></h3><small id="faces"></small></div>
+<canvas id="volume" width="1752" height="876" tabindex="0" aria-label="Interactive 3D model. Use arrow keys to rotate and plus or minus to zoom."></canvas>
+<div class="split"><span class="read" id="faceAt"></span><small>Axes in millimetres &nbsp;·&nbsp; Orthographic projection</small></div>
+</div>
+<div class="blockfoot"><div id="surfaceLegend" class="legend"></div><div id="surfaceStats" class="values"></div></div>
+<div class="note"><strong>Face quantities.</strong> Each polygon retains its native face value. No lighting is applied to the colours. A positive wall heat flux enters the coolant. The exterior includes the plate and exposed cell faces. The six port openings are excluded.</div>
+</section>
+<section id="cells" hidden>
+<div class="head"><div><span class="kicker"><em>03</em> &nbsp; / &nbsp; Solid sections</span><h2>Temperature inside the cells</h2><small>Select a plane and move the slider to step between control-volume centres.</small></div><div class="controls">
+<select id="orientation" aria-label="Cell section normal"><option value="2">Horizontal · z</option><option value="1">Longitudinal · y</option><option value="0">Transverse · x</option></select>
+<button id="hotspot">Hottest layer</button>
+<label class="check"><input id="localScale" type="checkbox">Local scale</label>
+</div></div>
+<div class="panel">
+<div class="split"><h3 id="layerTitle"></h3><small id="layerExtent"></small></div>
+<div id="solidBox"><canvas width="1440" height="640" id="solid" aria-label="Finite-volume cell temperature section"></canvas></div>
+<div class="split"><span class="read" id="solidAt"></span><small id="layerHint"></small></div>
+<div class="slider" id="solidMove"><button id="lprev" aria-label="Previous plane">−</button><input type="range" id="layer" aria-label="Cell section plane" min="0" step="1"><button id="lnext" aria-label="Next plane">+</button><output id="layerNum"></output></div>
+</div>
+<div class="blockfoot"><div class="legend" id="layerLegend"></div><div class="values" id="layerStats"></div></div>
+<div class="note"><strong>Temperature inside the cells.</strong> The standard scale is fixed between cuts. Local scale expands only the current slice to show smaller variations. Thin dividers identify cell boundaries. Values belong to control volumes. They can differ from interpolated nodal contours on a nearby Fluent plane.</div>
+</section>
+<section id="original" hidden>
+<div class="head"><div><span class="kicker"><em>04</em> &nbsp; / &nbsp; Native images</span><h2>Fluent image archive</h2><small>Select an image to enlarge it. Use the arrow keys to move between full-resolution exports.</small></div>
+<div class="controls"><select aria-label="Image group" id="group"></select><select aria-label="Image" id="frame"></select></div></div>
+<div class="panel" id="nativeDiv">
+<div class="split"><h3 id="nativeTitle"></h3><small id="nativeRange"></small></div>
+<button id="expand" aria-label="Enlarge the Fluent image"><img id="nativeFull" alt="Selected Ansys Fluent export"></button>
+</div>
+<div class="blockfoot"><div class="row"><button id="imgPrev">Previous</button><output id="frameNum"></output><button id="imgNext">Next</button><a id="raw" class="link" download>Save PNG</a></div>
+<div id="objectBox"><span class="mark" id="object"></span><br><small id="orientationName"></small></div></div>
+<div class="note"><strong>In Fluent.</strong> Open the matching case and data. Display the named graphics object and restore its saved camera. Detail views can show a cropped portion of a larger section. Wall fields use face values, while filled liquid and solid sections use interpolated nodal values.</div>
+</section>
+<!--STUDY-->
+</main>
+<footer class="site-foot"><span>Channel 03 &nbsp; / &nbsp; Ansys Fluent 2025 R2</span><span id="method">Steady flow &nbsp; · &nbsp; Double precision</span><a href="#/overview">Overview ↑</a></footer>
+<dialog id="lightbox" aria-label="Full-resolution Fluent export"><div class="toolbar"><span id="photoTitle"></span><div>
+<button id="photoPrev" aria-label="Previous photo">←</button><button id="photoNext" aria-label="Next photo">→</button><button id="fit">Actual size</button><button id="dismiss">Close</button></div></div>
+<div id="photoScroll"><img id="zoomed" alt=""></div>
+</dialog>
+<!--ARCHIVE-->
+<!--SCRIPT-->
+</body>
+</html>

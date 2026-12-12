@@ -1,0 +1,18 @@
+[
+  {
+    "job": "laminar_fine_a",
+    "mesh": "fine",
+    "worker": "solve",
+    "extra": {
+      "model": "laminar"
+    }
+  },
+  {
+    "job": "laminar_fine_b",
+    "mesh": "fine",
+    "worker": "solve",
+    "extra": {
+      "model": "laminar"
+    }
+  }
+]

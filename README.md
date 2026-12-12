@@ -1,0 +1,86 @@
+# Conjugate heat transfer in a twelve-cell LiFePO₄ module
+
+**[Open the interactive field atlas](https://yazyeah.github.io/channel3-battery-cht/)** · [Model and numerical methods](METHODS.md) · [Reproduction guide](REPRODUCE.md) · [Data dictionary](data/README.md)
+
+<p align="center">
+<a href="https://yazyeah.github.io/channel3-battery-cht/"><img src="docs/cover.png" width="480" alt="Exploded view of the cells, three return channels and the sectioned aluminium plate"></a>
+</p>
+
+A 366 × 158 × 15 mm aluminium cold plate serves twelve prismatic cells. Three separate 10 mm return channels carry a 50% ethylene glycol solution. The principal result is a large **through-height temperature gradient**. The aluminium remains below 297 K while the cell material reaches 380.36 K, about 92 mm above the plate. The peaks in the two central cells differ by less than 0.001 K.
+
+## Explore the reference case
+
+The atlas opens without an account or an Ansys installation. [Build a single offline HTML file](REPRODUCE.md#read-the-released-data) from this checkout if needed. Select a point on the plan or move the distance slider to follow the flow through a bend. The six numbered cuts on passage B correspond to the paper. On a phone, tap an element to inspect its value.
+
+| View | Content |
+|:--|:--|
+| [Coolant](https://yazyeah.github.io/channel3-battery-cht/#/flow) | 1,298 swept sections, 477 volumes per section, with speed, static gauge pressure and temperature |
+| [Surfaces](https://yazyeah.github.io/channel3-battery-cht/#/surface) | Rotatable wetted surfaces and module exterior, with individual face probes for temperature, shear stress, heat flux and wall y⁺ |
+| [Cells](https://yazyeah.github.io/channel3-battery-cht/#/cells) | 107,712 solid temperatures on 44 horizontal, 34 longitudinal and 72 transverse planes |
+| [Fluent](https://yazyeah.github.io/channel3-battery-cht/#/original) | 50 original solver exports, including mesh, pathlines, wall data and sections, with graphics-object and camera names |
+
+The orange volumes in the cover illustration mark the channels. Quantitative colours appear in each data view with a scale and units. The interactive viewer uses control-volume and face data. Native contour images can use nodal interpolation.
+
+## Main result
+
+The prescribed speed is 0.128 m/s at each inlet. The reference model uses 293.15 K inlet liquid, 300 K ambient air, a film coefficient of 5 W m⁻² K⁻¹ and a volumetric source of 24,000 W m⁻³. The external air temperature and turbulence viscosity ratio of 10 are modelling assumptions. The three inlets are on the positive-y edge.
+
+| Quantity | Fine-grid result | Interpretation |
+|:--|--:|:--|
+| Heat generated | 137.249 W | 12 cells at 11.43744 W each |
+| Coolant heat uptake | 88.993 W | Integral over the wetted faces |
+| Net heat to air | 48.257 W | Includes heat absorbed by the cool plate |
+| Mixed outlet | 293.9877 K | Mass-flow weighted over the three ports |
+| Peak speed | 0.25253 m/s | Passage B, just downstream of the final bend |
+| Mean static pressure drop | 110.66 Pa | Area-weighted pressure at each port |
+| Static hydraulic power | 3.337 mW | Excludes the external manifold and pump losses |
+| Aluminium maximum | 296.18 K | Control-volume maximum |
+| Cell maximum | 380.36 K | In the central pair of cells |
+| Spread of cell means | 1.372 K | Largest minus smallest volume mean |
+| Stack temperature range | 84.229 K | Hottest minus coldest cell control volume |
+
+The mean contact temperature is 295.65 K. Nearly all of the rise from the inlet to the internal maximum therefore occurs above the plate. The cells conduct heat at 14.9 W m⁻¹ K⁻¹ in plane and 0.9 W m⁻¹ K⁻¹ towards the plate.
+
+![Interior layers and exteriors from the reference solution](figures/stack3d.png)
+
+### The return bends
+
+| Passage | Length (mm) | Peak speed (m/s) | Static drop (Pa) | Outlet (K) | Wall heat (W) |
+|:--|--:|--:|--:|--:|--:|
+| A | 700.832 | 0.2504 | 109.18 | 293.9896 | 29.732 |
+| B | 706.832 | 0.2525 | 112.29 | 293.9883 | 29.684 |
+| C | 706.832 | 0.2510 | 110.51 | 293.9852 | 29.577 |
+
+The three mixed outlet temperatures span just 0.0044 K. The local distributions differ substantially. Passage C has only one bore diameter of straight length downstream of its last turn.
+
+![Positions of the six sections on the middle return](figures/locator.png)
+![Speed and cross-stream motion in six sections through the two remote elbows of passage B](figures/bend_speed.png)
+
+### Resolution and model dependence
+
+The three full conjugate grids contain 189,459, 496,789 and 994,428 control volumes. The final refinement changes the maximum cell temperature by 0.0127 K and the static pressure drop by 0.377%. The fine-grid area-weighted mean wall y⁺ is 0.173 and its maximum is 0.445. The three peak-speed values do not yield a positive fitted order of convergence. The [grid table](data/sensitivity/sst_grid.csv) reports results for integral and local quantities separately.
+
+At a bore Reynolds number of 660.65 the turbulence treatment merits scrutiny. Replacing SST with laminar flow on the fine grid changes the cell maximum by 0.0019 K. Local differences in speed and coolant temperature reach 46.06 mm/s and 0.693 K, respectively, over the full liquid volume.
+
+![Signed differences in liquid speed and temperature, SST minus laminar at bore mid-height](figures/closure.png)
+
+## Intercell heat spreaders
+
+A separate design study keeps the channel geometry, generating volume and inlet conditions fixed. A width-averaged conduction model compares all 462 ways of placing six identical 1 mm aluminium sheets in eleven internal gaps. A fixed base at 296 K makes the initial ranking inexpensive to compute. Sheets after cells 1, 3, 5, 7, 9 and 11 give the lowest peak in this design space. The [screening table](data/screen/level2.csv) lists every candidate. The reduced model and the three-dimensional conjugate model have different thermal boundary conditions.
+
+![The 462 layouts and three temperature sections computed with the reduced model](figures/screen_layouts.png)
+
+
+## Reproduction
+
+Python 3.11 or newer can verify the release directly from the root of a clean checkout.
+
+~~~text
+python verify.py
+~~~
+
+This command uses the standard library to verify file hashes, reconstruct the cell averages, integrate heat over the wetted surface, weight the outlet temperatures and check the pressure drop. [Full regeneration](REPRODUCE.md) uses Python 3.12 and Ansys Fluent 2025 R2 on Windows. The mesh generator constructs the three passages analytically. It needs no external CAD file. The native case and data pair accompany the course submission separately.
+
+The results describe a steady, constant-property system with ideal contacts and prescribed heat generation. No experimental measurements are used. The thermal predictions apply to the stated assumptions.
+
+[Methods and literature](METHODS.md) · [Software and acknowledgements](ACKNOWLEDGEMENTS.md)

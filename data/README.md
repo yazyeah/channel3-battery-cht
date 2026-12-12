@@ -1,0 +1,44 @@
+# Data dictionary
+
+The [reference](reference) folder contains tabular data from the fine-grid, steady SST solution. The native graphics reference the same field. The numbers stored in the tables carry more digits than the discretisation justifies for engineering interpretation.
+
+| File | Content |
+|:--|:--|
+| [summary.json](reference/summary.json) | Counts and aggregate results for the stack, plate, liquid, exterior and contacts |
+| [branches.csv](reference/branches.csv) | Port integrals, pressure drops and wall statistics for A, B and C |
+| [stations.csv](reference/stations.csv) | 1,298 local cross-sections in order from each inlet, including the centreline distance and velocity moments |
+| [bend.csv](reference/bend.csv) | Six marked cuts in B along the pair of remote turns |
+| [outlets.csv](reference/outlets.csv) | Outward normal velocity and temperature on discharge faces |
+| [outflow_moments.csv](reference/outflow_moments.csv) | Kinetic energy, loss coefficients and offsets of the mass-flow centroid |
+| [cell_summary.csv](reference/cell_summary.csv) | Temperature and downward heat transfer for each physical cell |
+| [exterior.csv](reference/exterior.csv) | Boundary temperatures and coordinates of maximum-temperature faces |
+| [wall_stats.json](reference/wall_stats.json) | Wetted-wall statistics by passage |
+| [residuals.csv](reference/residuals.csv) | Scaled iterative residuals |
+| [views.csv](reference/views.csv) | Native image key, quantity, range, object, camera and pixel dimensions |
+| [sst_grid.csv](sensitivity/sst_grid.csv) | Unequally spaced grid comparisons and absolute and relative grid indices |
+| [closure.csv](sensitivity/closure.csv) | Signed local SST minus laminar differences in the liquid |
+| [level2.csv](screen/level2.csv) | The 462 six-sheet layouts. A number denotes the gap after that physical cell |
+| [counts_high.csv](screen/counts_high.csv) | A separate 24 mm total thickness screen covering six to eleven sheets |
+
+## Conventions
+
+- Coordinates, radii and arc lengths are recorded in mm. Other units are K, m/s, Pa, kg/s, W, W/m² and mW for hydraulic power unless a header indicates a different unit.
+- Temperature means in volumes are volume weighted. Mixed temperatures at ports are weighted with mass flux. Static pressure drops are area means at the inlet minus those at the outlet.
+- Heat uptake by the liquid is positive. Heat from solid surfaces to the surroundings is positive. The ambient term for the colder plate is negative.
+- Cell indices ascend from the port end. The local normal in a liquid section points to the left looking downstream. The vertical axis follows the stack height.
+- The entrance heat-flux and wall-shear maxima depend on resolution. Empty extrapolation cells indicate that the three measurements did not identify a positive order.
+
+## Interactive arrays
+
+[The atlas](../docs/index.html) carries metadata for the field files and the original PNGs. Values under **docs/fields** are gzip-compressed, little-endian float64 values, except **planIDs** which contains unsigned 32-bit indices. All four temperatures in the field arrays are represented relative to 293.15 K. The display restores the offset. The variable **q** is in kW/m².
+
+| Key | Interpretation |
+|:--|:--|
+| plan, planIDs | Horizontal mid-plane quadrilaterals in x, y and indices of the corresponding liquid volumes |
+| disc | Four local corner pairs for each of the 477 section elements |
+| speed, p, t | Speed magnitude, static gauge pressure and coolant temperature in the swept volumes |
+| wall, wt, yp, shear, q | Wetted-face corners and corresponding wall quantities |
+| outer, exterior | Triangles with the final vertex repeated, or quadrilaterals, and exterior temperatures |
+| solid | Cell volume temperatures ordered with x fastest, then y, then z |
+
+Plane positions, mesh edges and station indices are included in the atlas metadata. Loading a field verifies its length and, in a secure browser context, its SHA-256 digest.

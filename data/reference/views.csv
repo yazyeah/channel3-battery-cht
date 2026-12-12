@@ -1,0 +1,51 @@
+key,title,group,field,limits,name,view,pixels
+assembly,Temperature of the complete module,Assembly and mesh,temperature,290 to 390 K,field-assembly,view-assembly,2352 × 1465
+stack-mesh,Exterior surface mesh and outlet openings,Assembly and mesh,mesh,,wire-stack-mesh,view-stack-mesh,2352 × 1465
+pipe-close,Wetted surfaces around the return bends,Assembly and mesh,mesh,,wire-pipe-close,view-pipe-close,2352 × 1479
+bend-mesh,Mesh at the bore centre plane,Assembly and mesh,mesh,,wire-bend-mesh,view-bend-mesh,2352 × 1527
+throat-mesh,Outlet mesh at y = −78.8 mm,Assembly and mesh,mesh,,wire-throat-mesh,view-throat-mesh,2352 × 825
+combined-mesh,Plate and lower cells at x = 181 mm,Assembly and mesh,mesh,,wire-combined-mesh,view-combined-mesh,2352 × 905
+speed-path,Inlet-rake pathlines coloured by speed,Flow,velocity-magnitude,0 to 0.26 m/s,trace-speed-path,view-speed-path,2352 × 1212
+coolant-speed,Speed at z = −7.5 mm,Flow,velocity-magnitude,0 to 0.26 m/s,field-coolant-speed,view-coolant-speed,2352 × 1209
+speed-upper,Speed at z = −4.5 mm,Flow,velocity-magnitude,0 to 0.26 m/s,field-speed-upper,view-speed-upper,2352 × 1209
+speed-near,Speed at the final bends and exits,Flow,velocity-magnitude,0 to 0.26 m/s,field-speed-near,view-speed-near,2352 × 1928
+speed-return,Speed around the remote returns,Flow,velocity-magnitude,0 to 0.26 m/s,field-speed-return,view-speed-return,2352 × 2045
+exit-speed,Speed on the three outlets,Flow,velocity-magnitude,0 to 0.26 m/s,field-exit-speed,view-exit-speed,2352 × 811
+pressure,Gauge pressure at z = −7.5 mm,Flow,pressure,-12 to 116 Pa,field-pressure,view-pressure,2352 × 1212
+pressure-return,Gauge pressure around the remote returns,Flow,pressure,-12 to 116 Pa,field-pressure-return,view-pressure-return,2352 × 2045
+pressure-surface,Wall gauge pressure,Flow,pressure,-12 to 116 Pa,field-pressure-surface,view-pressure-surface,2352 × 1212
+wall-y,Dimensionless wall distance,Flow,y-plus,0 to 0.5 dimensionless,field-wall-y,view-wall-y,2352 × 1212
+wall-shear,Wall shear stress,Flow,wall-shear,0 to 2.1 Pa,field-wall-shear,view-wall-shear,2352 × 1212
+heat-path,Inlet-rake pathlines coloured by temperature,Coolant,temperature,293.15 to 296.3 K,trace-heat-path,view-heat-path,2352 × 1212
+temperature-mid,Liquid at z = −7.5 mm,Coolant,temperature,293.15 to 296.3 K,field-temperature-mid,view-temperature-mid,2352 × 1209
+temperature-upper,Liquid at z = −4.5 mm,Coolant,temperature,293.15 to 296.3 K,field-temperature-upper,view-temperature-upper,2352 × 1209
+temperature-lower,Liquid at z = −10.5 mm,Coolant,temperature,293.15 to 296.3 K,field-temperature-lower,view-temperature-lower,2352 × 1209
+temperature-near,Liquid around the final turns,Coolant,temperature,293.15 to 296.3 K,field-temperature-near,view-temperature-near,2352 × 1928
+temperature-return,Liquid around the remote returns,Coolant,temperature,293.15 to 296.3 K,field-temperature-return,view-temperature-return,2352 × 2045
+exit-t,Temperature on the three outlets,Coolant,temperature,293.15 to 296.3 K,field-exit-t,view-exit-t,2352 × 811
+wall-t,Temperature at the wetted walls,Coolant,wall-temperature,294.2 to 296.3 K,field-wall-t,view-wall-t,2352 × 1212
+wall-q,Heat flux into the liquid,Coolant,heat-flux,-500 to 13000 W/m²,field-wall-q,view-wall-q,2352 × 1212
+plate-through,Metal and liquid at z = −7.5 mm,Plate,temperature,293.15 to 296.3 K,field-plate-through,view-plate-through,2352 × 1209
+inside-plate,Aluminium at z = −7.5 mm,Plate,temperature,294.2 to 296.3 K,field-inside-plate,view-inside-plate,2352 × 1209
+plate-t,Aluminium at z = −1 mm,Plate,temperature,294.2 to 296.3 K,field-plate-t,view-plate-t,2352 × 1209
+plate-cover,Upper plate surface and cell contacts,Plate,wall-temperature,294.2 to 296.3 K,field-plate-cover,view-plate-cover,2352 × 1212
+plate-lower,Underside at z = −15 mm,Plate,wall-temperature,294.2 to 296.3 K,field-plate-lower,view-plate-lower,2352 × 1209
+plate-inlet,Metal and liquid at x = 183 mm,Plate,temperature,293.15 to 296.3 K,field-plate-inlet,view-plate-inlet,2352 × 511
+plate-return,Metal and liquid at x = 298 mm,Plate,temperature,293.15 to 296.3 K,field-plate-return,view-plate-return,2352 × 511
+plate-bore,Return legs at x = 183 mm,Plate,temperature,293.15 to 296.3 K,field-plate-bore,view-plate-bore,2352 × 980
+cuts-plate,"Plate at x = 40, 110, 180, 250 and 320 mm",Plate,temperature,293.15 to 296.3 K,field-cuts-plate,view-cuts-plate,2352 × 1023
+cuts-stack,"Stack at x = 29, 99, 185, 267 and 337 mm",Cells,temperature,290 to 390 K,field-cuts-stack,view-cuts-stack,2352 × 1417
+cell-vertical,Mid-width vertical section at y = 0,Cells,temperature,290 to 390 K,field-cell-vertical,view-cell-vertical,2352 × 1027
+cell-y39,Vertical section at y = 39 mm,Cells,temperature,290 to 390 K,field-cell-y39,view-cell-y39,2352 × 1027
+cell-ym39,Vertical section at y = −39 mm,Cells,temperature,290 to 390 K,field-cell-ym39,view-cell-ym39,2352 × 1027
+cell-y68,Vertical section at y = 68 mm,Cells,temperature,290 to 390 K,field-cell-y68,view-cell-y68,2352 × 1027
+cell-x29,Transverse section at x = 29 mm,Cells,temperature,290 to 390 K,field-cell-x29,view-cell-x29,2352 × 1755
+cell-x185,Transverse section at x = 185 mm,Cells,temperature,290 to 390 K,field-cell-x185,view-cell-x185,2352 × 1755
+cell-x337,Transverse section at x = 337 mm,Cells,temperature,290 to 390 K,field-cell-x337,view-cell-x337,2352 × 1755
+bottom-t,Temperature at the cell bases,Cells,wall-temperature,294.2 to 296.3 K,field-bottom-t,view-bottom-t,2352 × 1209
+bottom-q,Heat flux into the cells at the base,Cells,heat-flux,-1900 to -1650 W/m²,field-bottom-q,view-bottom-q,2352 × 1209
+layer-5,Horizontal cut at z = 5 mm,Cells,temperature,290 to 390 K,field-layer-5,view-layer-5,2352 × 1209
+layer-57p5,Horizontal cut at z = 57.5 mm,Cells,temperature,290 to 390 K,field-layer-57p5,view-layer-57p5,2352 × 1209
+layer-92,Horizontal cut at z = 92 mm,Cells,temperature,290 to 390 K,field-layer-92,view-layer-92,2352 × 1209
+cell-hot,"Internal temperature at z = 92 mm, local scale",Cells,temperature,376 to 381 K,field-cell-hot,view-cell-hot,2352 × 1209
+cell-surface,Top surface at z = 115 mm,Cells,wall-temperature,372 to 376 K,field-cell-surface,view-cell-surface,2352 × 1209

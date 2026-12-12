@@ -1,0 +1,173 @@
+"""Re-integrate the distributed reference fields with the Python standard library."""
+from __future__ import annotations
+
+import csv
+import gzip
+import hashlib
+import json
+import math
+import re
+import sys
+from array import array
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+SITE = ROOT / "docs"
+DATA = ROOT / "data"
+
+
+def require(condition, description):
+    if not condition:
+        raise ValueError(description)
+
+
+def read(filename):
+    return filename.read_text(encoding="utf-8")
+
+
+def rows(filename):
+    return list(csv.DictReader(read(filename).splitlines()))
+
+
+def check(quantity, measured, reference, atol=1e-8):
+    require(math.isfinite(measured), quantity + " is non-finite")
+    require(
+        math.isclose(measured, reference, rel_tol=1e-11, abs_tol=atol),
+        f"{quantity} returned {measured:.14g}, expected {reference:.14g}",
+    )
+
+
+def manifest():
+    entries = read(ROOT / "checksums.sha256").splitlines()
+    for entry in entries:
+        key, filename = entry.split("  ", 1)
+        target = (ROOT / filename).resolve()
+        require(target.is_relative_to(ROOT), filename)
+        require(target.is_file(), "Missing " + filename)
+        with target.open("rb") as source:
+            require(hashlib.file_digest(source, "sha256").hexdigest() == key, filename)
+    return len(entries)
+
+
+def load_atlas():
+    html = read(SITE / "index.html")
+    match = re.search(r'<script type="application/json" id="dataset">(.+?)</script>', html)
+    require(match, "Atlas metadata")
+    metadata = json.loads(match[1])
+    fields = {}
+    photos = []
+    for key, item in metadata["external"].items():
+        filename = (SITE / item["url"]).resolve()
+        require(filename.is_relative_to(SITE), key)
+        raw = filename.read_bytes()
+        require(hashlib.sha256(raw).hexdigest() == item["hash_file"], key)
+        data = gzip.decompress(raw) if item["gzip"] else raw
+        require(hashlib.sha256(data).hexdigest() == item["sha256"], key)
+        require(len(data) == item["bytes"], key)
+        if key.startswith("pic_"):
+            require(data[:8] == b"\x89PNG\r\n\x1a\n", key)
+            photos.append(key[4:])
+            continue
+        values = array("I" if key == "planIDs" else "d")
+        values.frombytes(data)
+        if sys.byteorder == "big":
+            values.byteswap()
+        fields[key] = values
+    require(len(photos) == 50 and set(photos) == {d["key"] for d in metadata["gallery"]}, "Native catalogue")
+    require(len(fields) == 14, "Reference dataset")
+    return metadata, fields
+
+
+def cell_volumes(metadata, fields, reported):
+    axes = metadata["axes"]
+    x, y, z = [[b - a for a, b in zip(axis, axis[1:])] for axis in axes]
+    require((len(x), len(y), len(z)) == (72, 34, 44), "Cell grid dimensions")
+    solid = fields["solid"]
+    require(len(solid) == len(x) * len(y) * len(z), "Temperature count")
+    check("Internal peak", max(solid) + 293.15, reported["t_peak"])
+    check("Internal minimum", min(solid) + 293.15, reported["t_min"])
+    cells = rows(DATA / "reference/cell_summary.csv")
+    require(len(cells) == 12, "Number of cells")
+    means = []
+    power = 0.0
+    for i, record in enumerate(cells):
+        values = []
+        volumes = []
+        for iz, dz in enumerate(z):
+            for iy, dy in enumerate(y):
+                for ix in range(6 * i, 6 * i + 6):
+                    index = (iz * len(y) + iy) * len(x) + ix
+                    values.append(solid[index] + 293.15)
+                    volumes.append(x[ix] * dy * dz * 1e-9)
+        volume = math.fsum(volumes)
+        power += 24000 * volume
+        mean = math.fsum(t * v for t, v in zip(values, volumes)) / volume
+        means.append(mean)
+        check("Cell volume", volume, 0.028 * 0.148 * 0.115, 1e-12)
+        check("Cell mean", mean, float(record["T_mean"]), 2e-6)
+        check("Cell minimum", min(values), float(record["T_min"]), 2e-7)
+        check("Cell maximum", max(values), float(record["T_max"]), 2e-7)
+    check("Generated heat", power, reported["qgen"])
+    check("Difference of means", max(means) - min(means), reported["mean_spread"], 2e-6)
+    check("Cell average", math.fsum(means) / 12, reported["t_mean"], 2e-6)
+    return power
+
+
+def wall_area(points, j):
+    # The vector area of a quadrilateral is half the cross product of its diagonals.
+    start = 12 * j
+    p, q, r = (points[start + 6 + k] - points[start + k] for k in range(3))
+    u, v, w = (points[start + 9 + k] - points[start + 3 + k] for k in range(3))
+    return 0.5e-6 * math.hypot(q * w - r * v, r * u - p * w, p * v - q * u)
+
+
+def channels(metadata, fields, reported):
+    fluid_count = reported["fluid_n"]
+    require(sum(len(a["stations"]) for a in metadata["profiles"]) == 1298, "Section count")
+    require(fluid_count == metadata["per"] * 1298, "Liquid volume count")
+    for k in ["p", "speed", "t"]:
+        require(len(fields[k]) == fluid_count, k)
+    check("Peak speed", max(fields["speed"]), reported["vmax"])
+    check("Peak coolant temperature", max(fields["t"]) + 293.15, reported["t_fl_max"])
+    require(len(fields["wall"]) == 12 * len(fields["q"]), "Wall connectivity")
+    areas = [wall_area(fields["wall"], i) for i in range(len(fields["q"]))]
+    yplus = math.fsum(a * t for a, t in zip(areas, fields["yp"])) / math.fsum(areas)
+    check("Area-mean y+", yplus, reported["yplus"])
+    check("Largest y+", max(fields["yp"]), reported["ymax"])
+    heat = math.fsum(a * q * 1000 for a, q in zip(areas, fields["q"]))
+    check("Integrated wall heat", heat, reported["qfluid"], 2e-7)
+    ports = rows(DATA / "reference/branches.csv")
+    require(len(ports) == 3, "Three passages")
+    mass = math.fsum(float(row["mdot"]) for row in ports)
+    mixed = math.fsum(float(row["Tout"]) * float(row["mdot"]) for row in ports) / mass
+    dp = math.fsum(float(row["pdrop"]) for row in ports) / len(ports)
+    check("Mass rate", mass, 0.128 * 3 * math.pi * 0.005 ** 2 * 1073.55, 1e-10)
+    check("Mixed outlet", mixed, reported["Tmix"])
+    check("Static pressure drop", dp, reported["pdrop"])
+    check("Sensible heat", (mixed - 293.15) * mass * 3281, reported["qcp"], 1e-6)
+    check("Static hydraulic power", dp * mass / 1073.55 * 1000, reported["power_mW"])
+    check("Integrated pipe heat", math.fsum(float(p["Qwall"]) for p in ports), heat, 2e-7)
+    check("Total heat budget", reported["qgen"], heat + reported["qext"], 2e-7)
+    return heat, mixed, dp, yplus
+
+
+def main():
+    n = manifest()
+    metadata, fields = load_atlas()
+    ref = json.loads(read(DATA / "reference/summary.json"))
+    for k, value in metadata["metrics"].items():
+        check("Atlas " + k, value, ref[k])
+    power = cell_volumes(metadata, fields, ref)
+    heat, mixed, dp, yplus = channels(metadata, fields, ref)
+    placements = rows(DATA / "screen/level2.csv")
+    require(len(set(r["positions"] for r in placements)) == math.comb(11, 6), "Layout count")
+    winner = min(placements, key=lambda r: float(r["peak"]))
+    require(winner["positions"] == "1-3-5-7-9-11", "Reduced-model minimum")
+    print(f"{n} file hashes, 14 arrays and 50 native exports verified.")
+    print(f"Generation {power:.5f} W, coolant uptake {heat:.6f} W, mixed outlet {mixed:.6f} K")
+    print(f"Delta p {dp:.6f} Pa, mean y+ {yplus:.6f}, peak cell T {ref['t_peak']:.6f} K")
+    print(f"Reduced model, 462 layouts, minimum at {winner['positions']}.")
+
+
+if __name__ == "__main__":
+    main()

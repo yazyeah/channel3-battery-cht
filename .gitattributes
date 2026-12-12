@@ -1,0 +1,6 @@
+* -text
+*.py diff=python
+*.md diff=markdown
+*.png binary
+*.pack binary
+*.html -diff

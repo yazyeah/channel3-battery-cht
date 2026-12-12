@@ -1,0 +1,17 @@
+/.venv/
+/work/
+/report/
+/results/
+/review/
+/inputs/
+__pycache__/
+*.py[cod]
+*.jou
+*.trn
+*.msh
+*.cas*
+*.dat.h5
+*.vw
+*.stl
+*.STEP
+/Channel3_Atlas.html
