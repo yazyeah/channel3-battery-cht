@@ -4,7 +4,7 @@ This study uses Ansys Fluent 2025 R2 for finite-volume simulation and native gra
 
 The colour scales use [Scientific colour maps](https://www.fabiocrameri.ch/colourmaps/) by Fabio Crameri, provided through [cmcrameri](https://github.com/callumrollo/cmcrameri). The viewer selects portions of these colour scales for contrast on dark backgrounds and displays the corresponding numerical intervals.
 
-OpenAI Codex assisted with model construction, solver automation, numerical analysis, visualisation, documentation and manuscript drafting. The three-dimensional fields are extracted from Fluent. The interactive placement model separately solves the reduced conduction equation in the browser. The exploded illustration identifies parts and carries no numerical scale.
+OpenAI Codex assisted with model construction, solver automation, numerical analysis, visualisation, documentation and manuscript drafting. Fluent supplies the three-dimensional conjugate solutions. The web application solves two additional conduction problems in the browser, one for the original cells with prescribed contact temperatures and one for a width-averaged model of sheet placement. The exploded illustration identifies parts and carries no numerical scale.
 
 ## Workflow references
 

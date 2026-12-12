@@ -142,6 +142,36 @@ def regions(metadata, fields):
     return len(reported)
 
 
+def base_problem(ref):
+    released = rows(DATA / "reference/base.csv")
+    raw = read(ROOT / "viewer/base.json").strip()
+    b = json.loads(raw)
+    expect = json.loads(read(DATA / "sensitivity/base_solver.json"))
+    require(raw in read(SITE / "index.html"), "Browser boundary model")
+    for name, tag in [("base_solver.js","js"),("base.json","data")]:
+        require(hashlib.sha256((ROOT / "viewer" / name).read_bytes()).hexdigest() == expect[tag], name)
+    require(len(released) == 2448 == len(b["temperature"]), "Base count")
+    for i, row in enumerate(released):
+        ix, iy = divmod(i, 34)
+        check("Contact x", float(row["x_mm"]), 15 + (ix+.5)*336/72)
+        check("Contact y", float(row["y_mm"]), -74 + (iy+.5)*148/34)
+        check("Contact temperature", b["temperature"][ix+72*iy], float(row["base_K"]))
+    check("Average base", math.fsum(b["temperature"])/2448, ref["base_T_avg"])
+    check("Heat through base", math.fsum(float(row["to_plate_W"]) for row in released), ref["qcontact"])
+    cases = {r["case"]:r for r in expect["cases"]}
+    require(len(cases) == 33, "Browser contact tests")
+    check("Original maximum", cases["untouched"]["peak_K"], ref["t_peak"])
+    w = rows(DATA / "sensitivity/footprints.csv")
+    require(len(w)==12, "Cell count in sensitivity study")
+    check("Normalised sensitivity", math.fsum(float(r["share_pct"]) for r in w), 100)
+    check("Temperature change at peak", math.fsum(float(r["weighted_difference_K"]) for r in w),
+          cases["even100"]["reduction_K"])
+    check("Uniform response", math.fsum(float(r["gain_K_K"]) for r in w),
+          (cases["uniform300"]["peak_K"]-cases["uniform293.15"]["peak_K"])/6.85, 5e-5)
+    check("Total interior comparisons", expect["compared"], 33 * 107712)
+    require(expect["max_error_K"]<1.e-8, "Contact conduction comparison")
+
+
 def plate_and_base(ref):
     cuts = rows(DATA / "reference/plate_sections.csv")
     for level in ("coarse", "medium", "fine"):
@@ -265,6 +295,12 @@ def designs():
     for s, r in zip(sections, records):
         name = r["study"]
         cells = rows(DATA / "design/cells" / (name + ".csv"))
+        base = rows(DATA / "design/boundary" / (name+".csv"))
+        require(len(base) % len(s["owner"]) == 0, name + " bottom shape")
+        ny = len(base) // len(s["owner"])
+        require(ny == {"coarse":20, "medium":28, "fine":34}[s["level"]], name + " bottom y resolution")
+        check(name + " base heat", math.fsum(float(p["to_plate_W"]) for p in base), s["contact"], 1e-6)
+        require([int(p["cell"]) for p in base] == [cell for cell in s["owner"] for _ in range(ny)], name + " stack order")
         if s["gaps"]:
             sheet_fluxes(name, s)
         require(len(cells) == 12 and s["level"] == r["grid"], name)
@@ -300,6 +336,7 @@ def main():
     power = cell_volumes(metadata, fields, ref)
     heat, mixed, dp, yplus = channels(metadata, fields, ref)
     levels = regions(metadata, fields)
+    base_problem(ref)
     cuts, limits = plate_and_base(ref)
     print(f"{levels} volume selections, {cuts} plate sections and {limits} isothermal bases checked.")
     placements = rows(DATA / "screen/level2.csv")

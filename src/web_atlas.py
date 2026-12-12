@@ -51,6 +51,17 @@ def materials():
         campaign=campaign.replace('/*LAYOUTS*/',read(V/'layouts.json').strip())
         campaign=campaign.replace('/*CASES*/',read(V/'variants.json').strip())
         js=js.replace("try{start()}",read(V/'conduction.js')+"\n"+campaign+"\ntry{start()}")
+    if (V/'contact.html').exists():
+        raw=raw.replace('<!--BASE-->',read(V/'contact.html'))
+        css+='\n'+read(V/'contact.css')
+        data=read(V/'base.json').strip()
+        code=read(V/'contact.js').replace('/*THERMALDATA*/',data)
+        js=js.replace('try{start()}',read(V/'base_solver.js')+'\n'+code+'\ntry{start()}')
+        cert=VER/'base_solver.json'
+        if not cert.exists():cert=ROOT/'data/sensitivity/base_solver.json'
+        tested=json.loads(read(cert))
+        assert tested['data']==sha_file(V/'base.json') and tested['js']==sha_file(V/'base_solver.js')
+        assert tested['max_error_K']<1.e-8
     assert raw.count('<!--ARCHIVE-->')==raw.count('<!--SCRIPT-->')==raw.count('<!--STYLE-->')==raw.count('<!--COVER-->')==1
     template=raw.replace('<!--STYLE-->','<style>\n'+css+'\n</style>').replace('<!--SCRIPT-->','<script>\n'+js+'\n</script>')
     illustration=V/'cover.png'

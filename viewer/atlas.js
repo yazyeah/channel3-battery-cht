@@ -8,6 +8,7 @@ const tasks=Object.create(null)
 const local=!D.external
 const pages=['overview','flow','surface','cells','original']
 if($('design'))pages.push('design')
+if($('contact'))pages.push('contact')
 // Each scale maps the full numerical interval onto a legible part of a perceptual colour map.
 for(const [key,source] of Object.entries(D.palettes)){
  const pal=['wall','flow','pressure'].includes(key)?[...source].reverse():source
@@ -551,13 +552,13 @@ async function go(id){
  $('problem').hidden=true
  $('busy').hidden=true
  for(const page of list('main section'))page.hidden=true
- for(const b of list('nav button'))b.setAttribute('aria-pressed',b.dataset.page===id)
+ for(const b of list('nav button'))b.setAttribute('aria-pressed',b.dataset.page===(id==='contact'?'cells':id))
  if($('lightbox').open)$('lightbox').close()
  window.scrollTo(0,0)
  const required={
   overview:[],flow:['plan','planIDs','disc','speed','t','p'],
   surface:['outer','wall','exterior','wt','q','shear','yp','solid'],cells:['solid'],
-  original:['pic_'+D.gallery[frame].key],design:[]
+  original:['pic_'+D.gallery[frame].key],design:[],contact:['solid']
  }[id]
  try{
   if(!local&&required.some(k=>!arrays[k]&&!files[k])){
@@ -568,6 +569,7 @@ async function go(id){
   $('busy').hidden=true
   const renders={flow:showBore,surface:showVolume,cells:showCells,original:showOriginal}
   if(renders[id])await renders[id]()
+  if(id==='contact')setupContact()
   if(id==='design'&&typeof showDesign==='function')showDesign()
   if(token!==navigation)return
   $(id).hidden=false
@@ -575,6 +577,7 @@ async function go(id){
   document.title='Channel 03 • '+(id==='overview'?'Thermal field atlas':$(id).querySelector('h2').textContent)
   if(id==='overview')$('method').textContent='Steady flow   /   '+D.cells.toLocaleString('en-US')+' control volumes'
   if(!['overview','original','design'].includes(id))$('method').innerHTML='Reference solution &nbsp; / &nbsp; 0.128 <span class="si">m/s</span> per inlet'
+  if(id==='contact')$('method').textContent='Prescribed base   /   Cell conduction only'
   document.body.dataset.page=id
   document.body.dataset.ready='yes'
  }catch(error){if(token===navigation)reportError(error)}

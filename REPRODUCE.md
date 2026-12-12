@@ -22,6 +22,24 @@ python standalone.py
 
 Open **Channel3_Atlas.html** in a current browser. The static website's index alone cannot read sibling arrays through a file URL. The standalone edition embeds those data.
 
+## Recompute the cell field without Fluent
+
+For a direct calculation with the published contact boundary, install the Python dependencies below and run the following commands. They use the original face temperatures and the cell grid. The first command also compares the reconstructed temperatures to all 107,712 released control volumes. The other two use Node.js and Python to test 33 sets of contact conditions.
+
+~~~powershell
+.\.venv\Scripts\python.exe src/spreading.py --released
+node viewer/check_base.cjs
+.\.venv\Scripts\python.exe src/base_study.py --released --verify
+~~~
+
+Each of the completed three-dimensional spreader designs can also be evaluated without Ansys. The next command reconstructs the temperatures of the cells and sheets using the given contact temperatures. It compares the section, each cell's minimum, mean, maximum and contact heat, and each face's basal heat rate with the distributed tables.
+
+~~~powershell
+.\.venv\Scripts\python.exe src/layer_check.py --released
+~~~
+
+These runs use the prescribed contact temperature. A different inlet condition, plate or coolant requires a new conjugate solution.
+
 ## Generate a fresh mesh
 
 The recorded environment used Windows 11, 64-bit CPython 3.12.10 and Ansys Fluent 2025 R2 in double precision. Use a local checkout in a short directory without quotation marks. The numerical grid is constructed analytically. The installation of Ansys is needed for solver runs and native rendering only.
@@ -115,6 +133,17 @@ node viewer/check_interior.cjs
 
 The ideal-base comparison uses both cosine modes and an independently discretised finite-volume operator. The clipping procedure integrates a constant flux on the portion of each polygon lying upstream of the x cut. The region selector uses the centre temperature and the exact volume of every retained grid element.
 
+The following commands replace the released contact data with temperatures extracted from the new local solutions and update the web application. Regenerate the viewer only after the complete reference workflow.
+
+~~~powershell
+.\.venv\Scripts\python.exe src/spreading.py
+.\.venv\Scripts\python.exe src/spreading_maps.py
+.\.venv\Scripts\python.exe src/base_study.py
+node viewer/check_base.cjs
+.\.venv\Scripts\python.exe src/base_study.py --verify
+.\.venv\Scripts\python.exe src/web_atlas.py
+~~~
+
 ## Repeat the design study
 
 The optional sheet study uses the original liquid passages. Films of solid aluminium occupy selected gaps. A gap number denotes the cell immediately preceding it in increasing x. As the stack lengthens, the two end margins decrease equally.
@@ -138,6 +167,8 @@ After the complete three-grid reference plan, use this sequence to generate each
 .\.venv\Scripts\python.exe src/variant_fields.py
 $cases = Import-Csv data/design/solutions.csv
 foreach ($case in $cases) {
+    .\.venv\Scripts\python.exe src/layer_check.py $case.study
+    if ($LASTEXITCODE -ne 0) { throw "Solid conduction failed" }
     if ($case.gaps) {
         .\.venv\Scripts\python.exe src/footprint.py $case.study
         if ($LASTEXITCODE -ne 0) { throw "Sheet balance failed" }

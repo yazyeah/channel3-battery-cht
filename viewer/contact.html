@@ -1,0 +1,39 @@
+<section id="contact" hidden>
+<div class="head">
+<div><span class="kicker"><em>03</em> &nbsp; / &nbsp; Cell conduction</span><h2>Influence of the cold plate</h2>
+<small>Vary the prescribed base temperature and solve the three-dimensional cell stack.</small></div>
+<div class="controls">
+<select id="baseMode" aria-label="Base temperature experiment">
+<option value="even">Smooth the base pattern</option>
+<option value="foot">Cool one cell footprint</option>
+<option value="uniform">Uniform base temperature</option>
+</select>
+<a href="#/cells" class="link">Back to cells</a>
+</div></div>
+<div id="baseLayout">
+<div class="panel">
+<div class="split"><h3 id="basePlane">Cell section</h3>
+<div class="segs"><button id="decrease">Cooling</button><button id="absolute">Temperature</button></div></div>
+<div id="baseMap"><canvas id="baseCanvas" width="1512" height="666" aria-label="Horizontal section of the calculated cell field"></canvas></div>
+<p id="baseAt" class="read"></p>
+<div class="slider" id="heightAdjust">
+<label for="baseLayer">Height</label><input type="range" min="0" max="44" step="1" value="33" id="baseLayer">
+<output id="baseLevel"></output>
+</div>
+<div class="split"><div id="baseLegend" class="legend"></div><small>Rightwards +x &nbsp; · &nbsp; Upwards +y</small></div>
+</div>
+<div id="baseSide">
+<h3>Base condition</h3>
+<p id="baseInstruction"></p>
+<div class="split"><label for="baseAmount" id="baseLabel">Smoothing</label><output id="baseOutput"></output></div>
+<input type="range" id="baseAmount" min="0" max="100" value="100" step="1">
+<div id="baseSelect" hidden><small>Footprint below cell</small><div id="baseButtons"></div></div>
+<div id="miniTop" class="split"><small>Base temperature</small><small id="baseSpan"></small></div>
+<canvas id="baseMini" width="864" height="380" aria-label="Temperature pattern at the cell bases"></canvas>
+<div class="split" id="baseMiniKey"><small>293.15 K</small><div aria-hidden="true"></div><small>300 K</small></div>
+<div class="row"><button id="baseTop">Peak layer</button><button id="baseBottom">Base</button><button id="baseReset">Reset</button></div>
+</div>
+</div>
+<div id="baseStats" class="values" aria-live="polite"></div>
+<p class="note"><strong>Model scope.</strong> The original contact temperatures come from Fluent. Here they act as a boundary condition for 107,712 cell control volumes. Cell heating, anisotropic conductivity and air cooling stay fixed. The plate and coolant do not readjust. Cooling is the original temperature minus the new value. Positive values indicate cooling, negative values indicate warming. The colour scale follows the selected layer. Small changes show the response of this model at a fixed resolution.</p>
+</section>

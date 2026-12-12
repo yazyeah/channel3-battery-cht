@@ -13,6 +13,9 @@ The [reference](reference) folder contains tabular data from the fine-grid, stea
 | [cell_summary.csv](reference/cell_summary.csv) | Temperature and downward heat transfer for each physical cell |
 | [exterior.csv](reference/exterior.csv) | Boundary temperatures and coordinates of maximum-temperature faces |
 | [wall_stats.json](reference/wall_stats.json) | Wetted-wall statistics by passage |
+| [base.csv](reference/base.csv) | Contact-face centres, temperature in K and power conducted into the plate in W. Each face has the same area |
+| [base_layers.csv](sensitivity/base_layers.csv) | Effect of base non-uniformity at fixed mean. Original minus uniform-base temperatures on each horizontal layer |
+| [footprints.csv](sensitivity/footprints.csv) | Temperature sensitivity at the reference peak to each of the twelve footprint temperatures |
 | [regions.csv](reference/regions.csv) | Number, total volume, percentage and volume-weighted mean of cell control volumes above each temperature |
 | [cell_regions.csv](reference/cell_regions.csv) | Volume above each indicated temperature as a percentage of the individual cell |
 | [plate_sections.csv](reference/plate_sections.csv) | Port-side cumulative heat balance and axial conduction through x-normal plate sections |
@@ -33,6 +36,8 @@ The [reference](reference) folder contains tabular data from the fine-grid, stea
 - Cell indices ascend from the port end. The local normal in a liquid section points to the left looking downstream. The vertical axis follows the stack height.
 - The entrance heat-flux and wall-shear maxima depend on resolution. Empty extrapolation cells indicate that the three measurements did not identify a positive order.
 
+The [contact boundary](design/boundary) for each tabulated configuration lists all faces at the foot of the stack. Column **cell** is zero for a sheet and 1–12 for a cell. Heat is positive into the plate. The division into grid columns and cells follows the [displayed sections](../viewer/variants.json). The thermal field can be recovered for the entire stack by solving the two-material conduction equation on this grid.
+
 The [sheet tables](design/sheets) resolve each gap separately. **left_in_W** and **right_in_W** are signed net powers into a sheet. **received_W** and **returned_W** integrate just the positive and negative magnitudes across both faces. **to_top_W** and **to_sides_W** are positive out to air, and **to_plate_W** is positive down through the foot. The last heat balance uses the sum of all five signed terms, with received and returned power provided as a decomposition.
 
 ## Interactive arrays
@@ -49,6 +54,8 @@ The [sheet tables](design/sheets) resolve each gap separately. **left_in_W** and
 | solid | Cell volume temperatures ordered with x fastest, then y, then z |
 
 Plane positions, mesh edges and station indices are included in the atlas metadata. Loading a field verifies its length and, in a secure browser context, its SHA-256 digest.
+
+The [base problem](../viewer/base.json) contains the horizontal eigenvalues and eigenvectors of the finite-volume diffusion operators, the z edges in metres and the original contact temperatures in x-fastest order. [Numerical reference cases](sensitivity/base_solver.json) record temperature extrema and mean base conditions. The web view recalculates the three-dimensional solid temperature at each adjustment.
 
 ## Spreader study
 

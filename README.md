@@ -17,6 +17,7 @@ The atlas opens without an account or an Ansys installation. [Build a single off
 | [Coolant](https://yazyeah.github.io/channel3-battery-cht/#/flow) | 1,298 swept sections, 477 volumes per section, with speed, static gauge pressure and temperature |
 | [Surfaces](https://yazyeah.github.io/channel3-battery-cht/#/surface) | Rotatable wetted surfaces and module exterior, with individual face probes for temperature, shear stress, heat flux and wall y⁺ |
 | [Cells](https://yazyeah.github.io/channel3-battery-cht/#/cells) | 107,712 solid temperatures on 44 horizontal, 34 longitudinal and 72 transverse planes |
+| [Base study](https://yazyeah.github.io/channel3-battery-cht/#/contact) | Recalculate the temperature field after smoothing the contact temperature, setting a uniform base or cooling one footprint |
 | [Cutaway](https://yazyeah.github.io/channel3-battery-cht/#/cutaway) | Open the central six cells at any of 44 levels to expose the vertical temperature gradient |
 | [Hot volume](https://yazyeah.github.io/channel3-battery-cht/#/hot) | Select a temperature and inspect the material above it, including its volume, mean and surface geometry |
 | [Fluent](https://yazyeah.github.io/channel3-battery-cht/#/original) | 50 original solver exports, including mesh, pathlines, wall data and sections, with graphics-object and camera names |
@@ -85,6 +86,10 @@ A hypothetical uniform base at the liquid inlet temperature gives **379.23 K** a
 
 ![Temperature and its response to a uniform change in base temperature](figures/ideal.png)
 
+The [interactive base study](https://yazyeah.github.io/channel3-battery-cht/#/contact) solves the cell conduction problem in the browser. It retains the 2,448 temperatures at the cell–plate interface as the starting condition. Smoothing that pattern to the same mean changes the peak by **0.0018 K** on this grid. The variation due to the pattern contracts from 1.737 K at the base to 0.0034 K in the hottest layer. These small differences describe a perturbation on one mesh.
+
+[![Influence of local base temperatures on several horizontal layers](figures/spreading.png)](https://yazyeah.github.io/channel3-battery-cht/#/contact)
+
 ## Intercell heat spreaders
 
 A separate design study keeps the channel geometry, generating volume and inlet conditions fixed. A width-averaged conduction model compares all 462 ways of placing six identical 1 mm aluminium sheets in eleven internal gaps. A fixed base at 296 K makes the initial ranking inexpensive to compute. Sheets after cells 1, 3, 5, 7, 9 and 11 give the lowest peak in this design space. The [screening table](data/screen/level2.csv) lists every candidate. The reduced model and the three-dimensional conjugate model have different thermal boundary conditions.
@@ -104,6 +109,7 @@ The second placement screen distributes 24 mm of combined thickness among six to
 | coarse | Offset | 6 × 1 | 0.2755 | 325.239 | 1.286 | 123.501 | 109.25 |
 | coarse | Alternating | 6 × 1 | 0.2755 | 324.723 | 0.679 | 123.734 | 109.25 |
 | medium | Reference | — | 0.0000 | 380.374 | 1.375 | 88.966 | 110.24 |
+| medium | Offset | 6 × 1 | 0.2755 | 325.134 | 1.295 | 123.611 | 110.24 |
 | medium | Alternating | 6 × 1 | 0.2755 | 324.631 | 0.661 | 123.841 | 110.24 |
 | fine | Reference | — | 0.0000 | 380.361 | 1.372 | 88.993 | 110.66 |
 
@@ -128,7 +134,7 @@ Python 3.11 or newer can verify the release directly from the root of a clean ch
 python verify.py
 ~~~
 
-The standard-library check reconstructs cell averages and hot volumes, integrates the wetted surface, weights outlet temperatures and compares section and sheet balances. It also checks the placement tables and design sections against the web application. [Full regeneration](REPRODUCE.md) uses Python 3.12 and Ansys Fluent 2025 R2 on Windows. The mesh generator constructs the three passages analytically. It needs no external CAD file. The native case and data pair accompany the course submission separately.
+The standard-library check reconstructs cell averages and hot volumes, integrates the wetted surface, weights outlet temperatures and compares section and sheet balances. It also checks the placement tables and design sections against the web application. [Recompute the cell and sheet temperatures](REPRODUCE.md#recompute-the-cell-field-without-fluent) directly from the released contact data with Python and SciPy. [Full regeneration](REPRODUCE.md) uses Python 3.12 and Ansys Fluent 2025 R2 on Windows. The mesh generator constructs the three passages analytically. It needs no external CAD file. The native case and data pair accompany the course submission separately.
 
 The results describe a steady, constant-property system with ideal contacts and prescribed heat generation. No experimental measurements are used. The thermal predictions apply to the stated assumptions.
 
