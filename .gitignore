@@ -1,4 +1,6 @@
 /.venv/
+/.render/
+/viewer/alternate.png
 /work/
 /report/
 /results/

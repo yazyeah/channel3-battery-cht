@@ -8,7 +8,7 @@
 
 A 366 × 158 × 15 mm aluminium cold plate serves twelve prismatic cells. Three separate 10 mm return channels carry a 50% ethylene glycol solution. The principal result is a large **through-height temperature gradient**. The aluminium remains below 297 K while the cell material reaches 380.36 K, about 92 mm above the plate. The peaks in the two central cells differ by less than 0.001 K.
 
-## Explore the reference case
+## Explore the atlas
 
 The atlas opens without an account or an Ansys installation. [Build a single offline HTML file](REPRODUCE.md#read-the-released-data) from this checkout if needed. Select a point on the plan or move the distance slider to follow the flow through a bend. The six numbered cuts on passage B correspond to the paper. On a phone, tap an element to inspect its value.
 
@@ -18,6 +18,7 @@ The atlas opens without an account or an Ansys installation. [Build a single off
 | [Surfaces](https://yazyeah.github.io/channel3-battery-cht/#/surface) | Rotatable wetted surfaces and module exterior, with individual face probes for temperature, shear stress, heat flux and wall y⁺ |
 | [Cells](https://yazyeah.github.io/channel3-battery-cht/#/cells) | 107,712 solid temperatures on 44 horizontal, 34 longitudinal and 72 transverse planes |
 | [Fluent](https://yazyeah.github.io/channel3-battery-cht/#/original) | 50 original solver exports, including mesh, pathlines, wall data and sections, with graphics-object and camera names |
+| [Design](https://yazyeah.github.io/channel3-battery-cht/#/design) | Move heat spreaders in a two-dimensional model or compare selected three-dimensional Fluent solutions |
 
 The orange volumes in the cover illustration mark the channels. Quantitative colours appear in each data view with a scale and units. The interactive viewer uses control-volume and face data. Native contour images can use nodal interpolation.
 
@@ -69,6 +70,27 @@ At a bore Reynolds number of 660.65 the turbulence treatment merits scrutiny. Re
 A separate design study keeps the channel geometry, generating volume and inlet conditions fixed. A width-averaged conduction model compares all 462 ways of placing six identical 1 mm aluminium sheets in eleven internal gaps. A fixed base at 296 K makes the initial ranking inexpensive to compute. Sheets after cells 1, 3, 5, 7, 9 and 11 give the lowest peak in this design space. The [screening table](data/screen/level2.csv) lists every candidate. The reduced model and the three-dimensional conjugate model have different thermal boundary conditions.
 
 ![The 462 layouts and three temperature sections computed with the reduced model](figures/screen_layouts.png)
+
+### Coupled response
+
+The [design view](https://yazyeah.github.io/channel3-battery-cht/#/design) separates two calculations. **Placement model** solves an averaged conduction equation in the browser. Select two gaps to move a sheet. **Fluent comparison** shows completed three-dimensional runs on the same grid level. Choose a shared temperature scale to compare the fields directly. The section is one control-volume layer below the mid-plane in y. The table uses the full solution.
+
+The second placement screen distributes 24 mm of combined thickness among six to eleven equal sheets. A 4 mm maximum sheet thickness and 3 mm end margins define this separate study. [All 1,024 arrangements](data/screen/counts_high.csv) are included.
+
+| Grid | Layout | Sheets × mm | Added kg | Peak K | Spread K | Heat to liquid W | Static drop Pa |
+|:--|:--|--:|--:|--:|--:|--:|--:|
+| coarse | Reference | — | 0.0000 | 380.396 | 1.381 | 88.907 | 109.25 |
+| coarse | Clustered | 6 × 1 | 0.2755 | 338.460 | 14.998 | 120.644 | 109.25 |
+| coarse | Offset | 6 × 1 | 0.2755 | 325.239 | 1.286 | 123.501 | 109.25 |
+| coarse | Alternating | 6 × 1 | 0.2755 | 324.723 | 0.679 | 123.734 | 109.25 |
+| medium | Reference | — | 0.0000 | 380.374 | 1.375 | 88.966 | 110.24 |
+| fine | Reference | — | 0.0000 | 380.361 | 1.372 | 88.993 | 110.66 |
+
+At 0.2755 kg of added aluminium, alternating gaps lower the coarse-grid peak by 13.74 K relative to the clustered layout and 0.52 K relative to the offset layout. The spread is the range of the twelve cell volume means.
+
+On the coarse grid, the lowest peak among the coupled configurations shown for that grid is **324.72 K**, a reduction of **55.67 K** from the corresponding unmodified module. Extra aluminium improves the conduction path to the plate. It adds mass and leaves less space at the ends. These results assume perfect bonding.
+
+[Coupled results and exact sheet positions](data/design/solutions.csv) · [Sheet meshes and widths](data/design/meshes.json) · [Design reproduction](REPRODUCE.md#repeat-the-design-study)
 
 
 ## Reproduction

@@ -1,0 +1,56 @@
+<section id="design" hidden>
+<div class="head">
+<div><span class="kicker"><em>05</em> &nbsp; / &nbsp; Design study</span>
+<h2>Intercell heat spreaders</h2>
+<small>Compare sheet positions and thicknesses at the original heat load.</small></div>
+<div id="designMode" class="segs" role="group" aria-label="Design model">
+<button id="screenMode" aria-pressed="true">Placement model</button><button id="fluentMode" aria-pressed="false">Fluent comparison</button>
+</div>
+</div>
+<div id="placement">
+<div class="studyChoose">
+<div><h3>Width-averaged conduction</h3><small>Fixed base at 296 K &nbsp;·&nbsp; 137.249 W generated</small></div>
+<div class="controls"><label for="family">Aluminium</label><select id="family"></select><button id="lowest">Lowest peak</button></div>
+</div>
+<div class="layoutGrid">
+<div class="studyView">
+<div class="split"><h3 id="layoutTitle"></h3><small id="spanTitle"></small></div>
+<canvas id="layoutPlot" aria-label="Temperature in a width-averaged model of cells and aluminium sheets"></canvas>
+<div class="read" id="layoutPoint"></div>
+<div id="layoutKey" class="legend"></div>
+</div>
+<aside class="studyAside">
+<h3>Move a sheet</h3><p id="gapHelp" aria-live="polite"></p>
+<div id="gapButtons" role="group" aria-label="Eleven intercell gaps"></div>
+<div class="split"><small>Ordered by peak temperature</small><output id="choiceNum"></output></div>
+<div class="slider"><button id="colPrev" aria-label="Previous configuration">−</button><input type="range" aria-label="Case in order of peak temperature" min="0" step="1" id="choiceSlide"><button id="colNext" aria-label="Next configuration">+</button></div>
+<p class="legnote" id="mass"></p>
+</aside>
+</div>
+<div class="blockfoot"><div class="values" id="layoutMetrics"></div></div>
+<div class="note"><strong>Model scope.</strong> The numbers above the section identify the cells. Each gap follows the cell with the same number. White buttons indicate occupied gaps. Amber marks below the section locate the sheets. This two-dimensional model includes heat loss from the top, ends and sides. It solves conduction in the solids with a prescribed base temperature. Use <i>Fluent comparison</i> for the three-dimensional response of the plate and coolant.</div>
+</div>
+<div id="comparison" hidden>
+<div class="studyChoose">
+<div><h3>Coupled three-dimensional solutions</h3><small id="designPlane"></small></div>
+<div class="controls"><label for="studyGrid">Grid</label><select id="studyGrid"></select><label class="check"><input type="checkbox" id="sameScale" checked>Shared scale</label></div>
+</div>
+<div class="twoDesign">
+<div class="studyView">
+<select id="variant0" aria-label="Left design"></select>
+<canvas id="case0" aria-label="Fluent temperature section in the first solid design"></canvas>
+<div id="caseProbe0" class="read"></div><div id="caseKey0" class="legend"></div>
+</div>
+<div class="studyView">
+<select id="variant1" aria-label="Right design"></select>
+<canvas id="case1" aria-label="Fluent temperature section in the second solid design"></canvas>
+<div id="caseProbe1" class="read"></div><div id="caseKey1" class="legend"></div>
+</div>
+</div>
+<div id="designResults"><table aria-label="Comparison of two whole-domain conjugate solutions">
+<thead><tr><th>Quantity</th><th id="colA">A</th><th id="colB">B</th><th>B − A</th></tr></thead>
+<tbody id="resultRows"></tbody>
+</table></div>
+<div class="note"><strong>Section and volume.</strong> Each section uses cell-centred values in a layer next to the mid-plane. The table refers to the entire three-dimensional solution. The last column uses unrounded values. The temperature spread is the range of the twelve volume means. Comparisons use the same grid level, heat generation, flow rate and ambient conditions. All heat spreaders here have ideal thermal contacts.</div>
+</div>
+</section>

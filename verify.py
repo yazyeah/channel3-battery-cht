@@ -151,6 +151,68 @@ def channels(metadata, fields, reported):
     return heat, mixed, dp, yplus
 
 
+def designs():
+    source = read(SITE / "index.html")
+    layouts = json.loads(read(ROOT / "viewer/layouts.json"))
+    sections = json.loads(read(ROOT / "viewer/variants.json"))
+    for name in ("layouts","variants"):
+        require(read(ROOT / ("viewer/" + name + ".json")).strip() in source, "Atlas " + name)
+    records = rows(DATA / "design/solutions.csv")
+    require(len(records) == len(sections), "Design section count")
+    source_rows = {}
+    for total, filename in [(6,"level2.csv"), (24,"counts_high.csv")]:
+        for row in rows(DATA / "screen" / filename):
+            key = total, tuple(map(int,row["positions"].split("-")))
+            require(key not in source_rows, "Repeated placement")
+            source_rows[key] = row
+    unique = set()
+    for case in layouts:
+        n = case["count"]
+        check("Combined sheet thickness", case["mm"] * n, case["budget"])
+        require(len(case["choices"]) == math.comb(11,n), "Placement count")
+        prev = (0., 0., '')
+        for choice in case["choices"]:
+            key = case["budget"], tuple(choice["gaps"])
+            require(key not in unique and key in source_rows, "Unrecognised case")
+            unique.add(key)
+            require(len(set(key[1])) == n and min(key[1]) >= 1 and max(key[1]) <= 11, "Gap numbers")
+            rank = (round(choice["peak"], 7), round(choice["spread"], 7), source_rows[key]["positions"])
+            require(rank >= prev, "Placement ranking")
+            prev = rank
+            reflected = source_rows[(key[0], tuple(12-x for x in reversed(key[1])))]
+            for column in ["peak","mean","spread","Qbase","ext"]:
+                check("Reflection symmetry " + column, choice[column], float(reflected[column]), 1e-7)
+            for column in ["peak","mean","spread","Qbase","ext"]:
+                check(column, choice[column], float(source_rows[key][column]))
+            check("Energy to air and plate", choice["Qbase"] + choice["ext"], 137.24928, 1e-6)
+    require(len(unique) == len(source_rows) == 1486, "Incomplete set of placements")
+    for s, r in zip(sections, records):
+        name = r["study"]
+        cells = rows(DATA / "design/cells" / (name + ".csv"))
+        require(len(cells) == 12 and s["level"] == r["grid"], name)
+        means = [float(c["T_mean"]) for c in cells]
+        check(name + " spread", max(means)-min(means), s["spread"])
+        check(name + " internal peak", max(float(c["T_max"]) for c in cells), s["peak"])
+        check(name + " volume mean", math.fsum(means)/12, s["mean"], 2e-6)
+        check(name + " direct heat", math.fsum(float(c["Q_bottom"]) for c in cells), float(r["direct_W"]), 1e-6)
+        check(name + " source", s["q"] + float(r["net_air_W"]), 137.24928, 1e-6)
+        check(name + " plate contact", float(r["direct_W"]) + s["foot"], s["contact"], 1e-6)
+        check(name + " added mass", math.fsum(s["widths"])*0.001*0.148*0.115*2698., s["mass"])
+        for k,t in [("peak","peak_K"),("q","coolant_W"),("drop","dp_Pa"),("mix","mixed_K"),("spread","spread_K"),
+                    ("mean","mean_K"),("plate","plate_max_K"),("foot","feet_W"),("mass","additional_mass_kg")]:
+            check(name + " " + k, s[k], float(r[t]))
+        require(len(s["owner"])*(len(s["z"])-1) == len(s["T"]), name + " section topology")
+        require(len(s["owner"])+1 == len(s["edges"]), name + " horizontal topology")
+        check(name + " section peak", max(s["T"]), float(r["section_peak_K"]))
+        check(name + " section height", s["z"][-1]-s["z"][0], 115)
+        check(name + " section length", s["edges"][-1]-s["edges"][0], 336+math.fsum(s["widths"]))
+        for i, mean in enumerate(means,1):
+            width = math.fsum(s["edges"][j+1]-s["edges"][j] for j,u in enumerate(s["owner"]) if u==i)
+            check(name + " cell width", width, 28.)
+            check(name + " individual mean", mean, s["means"][i-1], 1e-6)
+    return len(unique),len(sections)
+
+
 def main():
     n = manifest()
     metadata, fields = load_atlas()
@@ -166,7 +228,9 @@ def main():
     print(f"{n} file hashes, 14 arrays and 50 native exports verified.")
     print(f"Generation {power:.5f} W, coolant uptake {heat:.6f} W, mixed outlet {mixed:.6f} K")
     print(f"Delta p {dp:.6f} Pa, mean y+ {yplus:.6f}, peak cell T {ref['t_peak']:.6f} K")
-    print(f"Reduced model, 462 layouts, minimum at {winner['positions']}.")
+    total, count = designs()
+    print(f"Reduced model, {total} arrangements. The 6 mm budget has its minimum at {winner['positions']}.")
+    print(f"{count} three-dimensional solutions checked against cell tables and extracted sections.")
 
 
 if __name__ == "__main__":

@@ -69,11 +69,20 @@ After the full reference plan, the following commands build section plots and na
 .\.venv\Scripts\python.exe src/plates.py all sst_fine_a
 .\.venv\Scripts\python.exe src/maps.py sst_fine_a
 .\.venv\Scripts\python.exe src/balance_plot.py sst_fine_a
+.\.venv\Scripts\python.exe src/parametric.py --stl
 .\.venv\Scripts\python.exe src/volumes.py sst_fine_a report/figures 1.2
 .\.venv\Scripts\python.exe src/atlas_data.py
 ~~~
 
-The atlas exporter compares the two solutions' payloads and writes **review/Atlas.html** and **review/site**. If an inter-machine or graphics-driver difference prevents a byte match, inspect the comparison tables and use the released static assets for viewing. The checked-in cover provides context only. Its optional rendering source uses Blender 4.5.3 with Python 3.11 and a sectioned CAD surface from the supplied geometry. Recreating the cover is independent of the computational workflow.
+The atlas exporter compares the two solutions' payloads and writes **review/Atlas.html** and **review/site**. If an inter-machine or graphics-driver difference prevents a byte match, inspect the comparison tables and use the released static assets for viewing. The parametric CAD builder creates two independent solid constructions of the plate and liquid domains. It compares STEP solids by Boolean intersection, writes the neutral models under **work/rebuilt**, and exports the two context surfaces used in the three-dimensional plots under **work/cad**. Rendering a new cover is optional and separate from the physical post-processing. After the CAD step, use Blender 4.5.3 with Python 3.11 for the illustration.
+
+~~~powershell
+py -3.11 -m venv .render
+.\.render\Scripts\python.exe -m pip install bpy==4.5.3 numpy==1.26.4
+.\.render\Scripts\python.exe viewer/cover.py --name alternate
+~~~
+
+The checked-in cover provides geometry context only. A different tessellation or render device can change its pixels without changing any field.
 
 ## Laminar comparison and placement screen
 
@@ -89,4 +98,38 @@ The laminar model uses the same mesh as the reference. Use the full reference wo
 ~~~
 
 The final three commands solve width-averaged conduction problems. They need no Fluent licence. A separate comparison of prescribed gap positions in three dimensions uses the same initial and boundary conditions as the reference. The scalar objective in the screen is maximum cell temperature for a fixed amount of aluminium.
+
+## Repeat the design study
+
+The optional sheet study uses the original liquid passages. Films of solid aluminium occupy selected gaps. A gap number denotes the cell immediately preceding it in increasing x. As the stack lengthens, the two end margins decrease equally.
+
+The browser solves the width-averaged problem locally. To rebuild all 1,486 records after the three conduction commands above, run the first two commands below. The last two, which require Node.js, are optional and compare the browser temperatures with the two Python methods.
+
+~~~powershell
+.\.venv\Scripts\python.exe src/thickness.py
+.\.venv\Scripts\python.exe src/study_data.py
+node viewer/validate.cjs
+.\.venv\Scripts\python.exe src/study_data.py --verify
+~~~
+
+After the complete three-grid reference plan, use this sequence to generate each additional mesh, run the coupled designs, and rebuild the selected y sections. The supplied [case list](plans/design.json) contains only the designs in the published comparison. The mesh names, checksums and thicknesses are given in the [mesh records](data/design/meshes.json). A fresh mesh needs no imported geometry.
+
+~~~powershell
+.\.venv\Scripts\python.exe prepare.py --design
+.\.venv\Scripts\python.exe src/sequence.py plans/design.json
+.\.venv\Scripts\python.exe src/process_results.py --plan plans/design.json
+.\.venv\Scripts\python.exe src/variant_fields.py
+~~~
+
+The files under **viewer** store the placement rankings and sections shipped with this release. The last command replaces the section file with the results in the local working tree. To combine these with locally generated reference fields after the atlas export, run the next command.
+
+~~~powershell
+.\.venv\Scripts\python.exe src/web_atlas.py
+~~~
+
+The following example constructs the modified CAD independently in STEP format. The numeric inputs are millimetres. Supply a single width for all selected gaps, or a list containing one width per gap.
+
+~~~powershell
+.\.venv\Scripts\python.exe src/parametric.py --tag alternating1 --gaps 1 3 5 7 9 11 --mm 1
+~~~
 

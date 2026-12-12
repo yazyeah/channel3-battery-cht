@@ -42,3 +42,11 @@ The [reference](reference) folder contains tabular data from the fine-grid, stea
 | solid | Cell volume temperatures ordered with x fastest, then y, then z |
 
 Plane positions, mesh edges and station indices are included in the atlas metadata. Loading a field verifies its length and, in a secure browser context, its SHA-256 digest.
+
+## Spreader study
+
+[Coupled results](design/solutions.csv) use whole-volume peaks, volume-weighted cell means and a mass-flow-weighted outlet. For each row, **gaps** lists the cells followed by aluminium sheets. **widths_mm** follows the same order. Net air heat is positive out of the module. Heat reaching the plate through the sheets and directly through the cells is positive into the plate. The difference between their sum and the coolant heat is the signed external heat loss from the plate. **section_y_mm** is the sampled layer centre.
+
+[The interactive sections](../viewer/variants.json) use absolute kelvin and millimetres. The horizontal and vertical edges are **edges** and **z**. The temperature array **T** varies fastest in z. Each horizontal column has **owner** equal to its cell number or zero for aluminium. Cell-by-cell whole-volume records accompany each solution under **design/cells**.
+
+[The placement data](../viewer/layouts.json) comprise seven families. Each uses the same combined thickness and number of sheets throughout that family. Peak and spread are ranked at seven decimal places, then by the identifier for tied positions. Reflected placements have the same physical response in the symmetric two-dimensional model. The temperature arrays are solved in the browser from these positions and material properties. Heat to the 296 K base and heat to 300 K air are in watts. The selected three-dimensional solutions have their own base temperatures, determined by the coupled problem.

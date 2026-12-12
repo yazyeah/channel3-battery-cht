@@ -14,19 +14,36 @@ from mesh import main as mesh
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("levels", nargs="+", choices=["coarse", "medium", "fine"])
+    parser.add_argument("levels", nargs="*", metavar="GRID", help="coarse, medium, fine")
+    parser.add_argument("--design", action="store_true", help="generate the extra meshes for plans/design.json")
     args = parser.parse_args()
+    if not args.levels and not args.design:
+        parser.error("Choose one or more levels or --design.")
+    if any(v not in ("coarse","medium","fine") for v in args.levels):
+        parser.error("Unknown grid. The available grids are coarse, medium and fine.")
     for folder in ["work", "work/mesh", "work/tmp", "results", "results/verification", "review", "report/figures", "report/native"]:
         (ROOT / folder).mkdir(exist_ok=True, parents=True)
     cfg = ROOT / "work/autolegend.json"
     if not cfg.exists():
         shutil.copyfile(ROOT / "plans/autolegend.json", cfg)
     official = json.loads((ROOT / "data/meshes.json").read_text())
-    for name in args.levels:
+    chosen = list(args.levels)
+    if args.design:
+        book = json.loads((ROOT / "data/design/meshes.json").read_text())
+        chosen.extend(book.keys())
+        official.update(book)
+    for name in chosen:
         base = ROOT / "work/mesh" / name
         out = base.with_suffix(".msh")
         if not out.exists():
-            mesh(name)
+            if name in ("coarse", "medium", "fine"):
+                mesh(name)
+            else:
+                record = official[name]
+                level = record["level"]
+                if not name.startswith(level + "_"):
+                    raise ValueError("Inconsistent level " + name)
+                mesh(level, positions=record["positions"], thick=record["insert_width_mm"], tag=name[len(level):])
         for suffix in [".msh", ".npz", ".json"]:
             if not base.with_suffix(suffix).is_file():
                 raise FileNotFoundError("Incomplete mesh " + name + ". Start with a clean working directory.")

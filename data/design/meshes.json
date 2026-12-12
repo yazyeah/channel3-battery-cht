@@ -1,0 +1,44 @@
+{
+  "coarse_bank": {
+    "level": "coarse",
+    "sha256": "5b467c4d55f404a2f172246892e19b6a439d09be285373ed1d5c0c6c5db81e7f",
+    "volumes": 195483,
+    "positions": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "insert_width_mm": 1.0
+  },
+  "coarse_near": {
+    "level": "coarse",
+    "sha256": "d77df9df93163f74a232befacf9d8b0df44d6f294f5aa5836dd97a1af3acb460",
+    "volumes": 195483,
+    "positions": [
+      1,
+      3,
+      6,
+      7,
+      8,
+      11
+    ],
+    "insert_width_mm": 1.0
+  },
+  "coarse_even": {
+    "level": "coarse",
+    "sha256": "c2fd9fdfe89ccd494a316a7598ff4d3bd98177b91132fc31b924adf3b9e07494",
+    "volumes": 195483,
+    "positions": [
+      1,
+      3,
+      5,
+      7,
+      9,
+      11
+    ],
+    "insert_width_mm": 1.0
+  }
+}

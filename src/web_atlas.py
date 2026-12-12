@@ -47,7 +47,10 @@ def materials():
         raw=raw.replace('<!--STUDY-->',read(V/'study.html')).replace('<!--STUDYLINK-->',
               '<button data-page="design" aria-pressed="false">Design</button>')
         css+='\n'+read(V/'study.css')
-        js=js.replace("try{start()}",read(V/'study.js')+"\ntry{start()}")
+        campaign=read(V/'study.js')
+        campaign=campaign.replace('/*LAYOUTS*/',read(V/'layouts.json').strip())
+        campaign=campaign.replace('/*CASES*/',read(V/'variants.json').strip())
+        js=js.replace("try{start()}",read(V/'conduction.js')+"\n"+campaign+"\ntry{start()}")
     assert raw.count('<!--ARCHIVE-->')==raw.count('<!--SCRIPT-->')==raw.count('<!--STYLE-->')==raw.count('<!--COVER-->')==1
     template=raw.replace('<!--STYLE-->','<style>\n'+css+'\n</style>').replace('<!--SCRIPT-->','<script>\n'+js+'\n</script>')
     illustration=V/'cover.png'

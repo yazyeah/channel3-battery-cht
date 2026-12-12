@@ -1,0 +1,196 @@
+// High-resolution finite-volume rankings and volume-centred samples from paired Fluent solves.
+const layoutFamilies=/*LAYOUTS*/
+const solvedCases=/*CASES*/
+let studyStarted=false,choice=0,picked=0,compareMode=false
+const family=()=>layoutFamilies[+$('family').value]
+const config=()=>family().choices[choice]
+function sectionKey(id,lim){
+ legend(id,'solid',lim)
+ $(id).querySelector('.unit').textContent='Solid temperature (K)'
+}
+function sectionPlot(id,probe,record,lim){
+ const canvas=$(id),ctx=canvas.getContext('2d')
+ const e=record.edges,own=record.owner,T=record.T
+ const nz=record.z.length-1,z=record.z,offset=e[0],w=e[e.length-1]-offset
+ const scale=6,top=0,line=top+115*scale
+ canvas.width=Math.round(w*scale);canvas.height=line+32
+ const pal=D.palettes.heat
+ const px=j=>Math.round((e[j]-offset)*scale)
+ const py=k=>Math.round(top+(115-z[k])*scale)
+ for(let j=0;j<own.length;j++){
+  for(let k=0;k<nz;k++){
+   const value=T[j*nz+k]
+   if(value<lim[0]||value>lim[1])throw Error('Temperature outside the selected colour scale.')
+   ctx.fillStyle='rgb('+pal[Math.round(255*(value-lim[0])/(lim[1]-lim[0]))].join(',')+')'
+   ctx.fillRect(px(j),py(k+1),px(j+1)-px(j),py(k)-py(k+1))
+  }
+  if(!own[j]){
+   ctx.fillStyle='#ffb678'
+   ctx.fillRect(px(j)-1,line+7,px(j+1)-px(j)+2,20)
+  }
+ }
+ let row=canvas.previousElementSibling
+ if(!row?.classList.contains('cellNumbers')){
+  row=document.createElement('div')
+  row.className='cellNumbers'
+  row.setAttribute('aria-hidden','true')
+  canvas.before(row)
+ }
+ row.replaceChildren()
+ for(let cell=1;cell<=12;cell++){
+   const first=own.indexOf(cell),after=own.lastIndexOf(cell)+1
+   const tag=document.createElement('span')
+   tag.textContent=cell
+   tag.style.left=(50*(e[first]+e[after]-2*offset)/w)+'%'
+   row.appendChild(tag)
+   if(first>0&&own[first-1]!==0){
+    ctx.fillStyle='rgba(255,255,255,.48)'
+    ctx.fillRect(px(first),top,1.7,line-top)
+    ctx.fillStyle='#fafafa'
+   }
+ }
+ const hint=record.y===undefined?'Inspect a cell or sheet to read its temperature.':'Point to the section to inspect a control volume.'
+ $(probe).textContent=hint
+ function at(e0,t){return e0.findIndex(v=>v>t)-1}
+ canvas.onpointermove=canvas.onpointerdown=ev=>{
+  const [xp,yp]=xy(canvas,ev)
+  const i=at(e,xp/scale+offset),k=at(z,115-(yp-top)/scale)
+  if(i<0||k<0){$(probe).textContent=hint;return}
+  const cell=own[i]
+  const xx=(e[i]+e[i+1])*.5,zz=(z[k]+z[k+1])*.5
+  const loc=cell?'Cell '+cell:'Aluminium'
+  $(probe).textContent=loc+'   ·   '+fmt(T[i*nz+k],3)+' K   ·   x '+fmt(xx,1)+' mm, z '+fmt(zz,1)+' mm'
+ }
+}
+function layoutRender(){
+ const b=family(),items=b.choices,c=config()
+ const result=solveLayout(c.gaps,b.mm)
+ for(const k of ['mean','peak','spread','Qbase','ext']){
+  if(!(Math.abs(result[k]-c[k])<1e-7))throw Error('The calculated design differs from the stored data.')
+ }
+ const extent=336+b.budget
+ const local={owner:result.owner,T:result.T,edges:result.edges.map(x=>x+(366-extent)/2),z:Array.from({length:49},(_,i)=>115*i/48)}
+ const limits=[295,b.budget===6?340:330]
+ sectionPlot('layoutPlot','layoutPoint',local,limits)
+ sectionKey('layoutKey',limits)
+ $('layoutTitle').textContent='Gaps '+c.gaps.join(', ')
+ $('spanTitle').textContent=extent+' × 115 mm'
+ $('choiceSlide').max=items.length-1
+ $('choiceSlide').value=choice
+ $('choiceSlide').disabled=items.length<2
+ $('choiceNum').textContent=(choice+1)+' / '+items.length
+ $('lowest').disabled=choice===0
+ $('colPrev').disabled=choice===0
+ $('colNext').disabled=choice===items.length-1
+ $('mass').textContent=fmt(result.mass,4)+' kg added   /   '+b.count+' sheets   /   '+fmt(b.mm,3).replace(/\.?0+$/,'')+' mm each'
+ values('layoutMetrics',[
+  ['Cell peak',fmt(result.peak,3)+' K'],['Above minimum peak',fmt(result.peak-items[0].peak,3)+' K'],
+  ['Mean cell temperature',fmt(result.mean,2)+' K'],['Spread of means',fmt(result.spread,3)+' K'],
+  ['Heat to base',fmt(result.Qbase,2)+' W'],['Heat to air',fmt(result.ext,2)+' W']
+ ])
+ gapState()
+}
+function gapState(){
+ const gaps=config().gaps,n=gaps.length
+ for(const button of list('#gapButtons button')){
+  const i=+button.value,occupied=gaps.includes(i)
+  button.setAttribute('aria-pressed',occupied)
+  button.setAttribute('aria-label','Gap after cell '+i+(occupied?', occupied':', empty'))
+  button.classList.toggle('picked',picked===i)
+  button.disabled=n===11
+ }
+ let caption='Select an occupied gap and an empty gap to move a sheet.'
+ if(picked)caption=gaps.includes(picked)?'Move the sheet in gap '+picked+' to an empty gap.':'Choose a sheet to move to gap '+picked+'.'
+ if(n===11)caption='All eleven gaps are occupied. Choose fewer sheets to compare positions.'
+ $('gapHelp').textContent=caption
+}
+function changeChoice(index){
+ picked=0
+ choice=clamp(index,0,family().choices.length-1)
+ layoutRender()
+}
+function swapGap(i){
+ const a=config().gaps
+ if(picked===i){picked=0;gapState();return}
+ if(!picked||a.includes(picked)===a.includes(i)){picked=i;gapState();return}
+ const rank=family().choices.findIndex(c=>c.gaps.includes(i)!==a.includes(i)&&c.gaps.includes(picked)!==a.includes(picked)&&
+   c.gaps.every(j=>j===i||j===picked||a.includes(j)))
+ if(rank<0)throw Error('Layout missing from the finite set.')
+ changeChoice(rank)
+}
+function caseName(r){
+ const widths=r.widths
+ if(!widths.length)return 'Reference'
+ if(!widths.every(t=>t===widths[0]))return r.label
+ return r.label+'  ·  '+r.gaps.length+' × '+widths[0]+' mm'
+}
+function candidates(){return solvedCases.filter(s=>s.level===$('studyGrid').value)}
+function pairRender(){
+ const pool=candidates()
+ const a=pool[+$('variant0').value],b=pool[+$('variant1').value]
+ if(a.y!==b.y)throw Error('Inconsistent sampling planes.')
+ const lim=r=>[295,Math.ceil(r.peak/5)*5]
+ const both=[295,Math.max(lim(a)[1],lim(b)[1])]
+ $('designPlane').textContent='Cell layer at y = '+fmt(a.y,2)+' mm   ·   115 mm high   ·   0.128 m/s at each inlet'
+ ;[a,b].forEach((sol,j)=>{
+  const limits=$('sameScale').checked?both:lim(sol)
+  sectionPlot('case'+j,'caseProbe'+j,sol,limits)
+  sectionKey('caseKey'+j,limits)
+ })
+ $('colA').textContent='A'
+ $('colB').textContent='B'
+ const items=[['Added aluminium','kg','mass',4],['Peak cell temperature','K','peak',3],['Mean cell temperature','K','mean',3],
+  ['Spread of cell means','K','spread',3],['Plate maximum','K','plate',3],['Heat via sheet feet','W','foot',3],
+  ['Coolant heat uptake','W','q',3],['Mixed outlet','K','mix',4],['Static drop','Pa','drop',2]]
+ $('resultRows').innerHTML=items.map(([text,unit,key,d])=>{
+  const delta=b[key]-a[key]
+  return '<tr><td>'+text+' <small>('+unit+')</small></td><td>'+fmt(a[key],d)+'</td><td>'+fmt(b[key],d)+'</td><td>'+
+   (Number(delta.toFixed(d))>0?'+':'')+fmt(delta,d)+'</td></tr>'
+ }).join('')
+}
+function chooseGrid(){
+ const pool=candidates()
+ const best=pool.reduce((k,c,j)=>c.peak<pool[k].peak?j:k,0)
+ for(let id=0;id<2;id++){
+   const sel=$('variant'+id)
+   sel.replaceChildren(...pool.map((c,i)=>option(i,(id?'B':'A')+'  /  '+caseName(c))))
+   sel.selectedIndex=id?best:0
+ }
+ pairRender()
+}
+function designSetup(){
+ for(const [idx,a] of layoutFamilies.entries()){
+  const t=fmt(a.mm,3).replace(/\.?0+$/,'')
+  $('family').appendChild(option(idx,a.budget+' mm total  ·  '+a.count+' × '+t+' mm'))
+ }
+ $('family').selectedIndex=0
+ $('family').onchange=()=>changeChoice(0)
+ $('choiceSlide').oninput=e=>changeChoice(+e.target.value)
+ $('colPrev').onclick=()=>changeChoice(choice-1)
+ $('colNext').onclick=()=>changeChoice(choice+1)
+ $('lowest').onclick=()=>changeChoice(0)
+ for(let k=1;k<=11;k++){
+  const b=document.createElement('button')
+  b.value=k;b.textContent=k;b.onclick=()=>swapGap(k)
+  $('gapButtons').appendChild(b)
+ }
+ for(const name of ['fine','medium','coarse']){
+   if(solvedCases.filter(s=>s.level===name).length>1)$('studyGrid').appendChild(option(name,name[0].toUpperCase()+name.slice(1)))
+ }
+ $('studyGrid').selectedIndex=0
+ $('studyGrid').onchange=chooseGrid
+ $('variant0').onchange=$('variant1').onchange=$('sameScale').onchange=pairRender
+ $('screenMode').onclick=()=>{compareMode=false;showDesign()}
+ $('fluentMode').onclick=()=>{compareMode=true;showDesign()}
+ studyStarted=true
+ chooseGrid()
+}
+function showDesign(){
+ if(!studyStarted)designSetup()
+ $('screenMode').setAttribute('aria-pressed',!compareMode)
+ $('fluentMode').setAttribute('aria-pressed',compareMode)
+ $('placement').hidden=compareMode
+ $('comparison').hidden=!compareMode
+ if(compareMode)pairRender()
+ else layoutRender()
+}
