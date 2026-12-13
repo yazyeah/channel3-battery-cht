@@ -20,9 +20,10 @@ The [online atlas](https://yazyeah.github.io/channel3-battery-cht/) requests onl
 python standalone.py
 ~~~
 
-Three Node.js checks reconstruct the liquid and metal mesh at 43 planes, integrate finite measurement areas over 11,776 exposed faces and test the reduced-order thickness model.
+Four Node.js checks measure the display solids, reconstruct the liquid and metal mesh at 43 planes, integrate finite measurement areas over 11,776 exposed faces and test the reduced-order thickness model.
 
 ```shell
+node viewer/check_assembly.cjs
 node viewer/check_plate.cjs
 node viewer/check_sampling.cjs
 node viewer/check_gauges.cjs
@@ -113,6 +114,13 @@ py -3.11 -m venv .render
 .\.render\Scripts\python.exe -m pip install bpy==4.5.3 numpy==1.26.4
 .\.render\Scripts\python.exe viewer/cover.py --name alternate
 ~~~
+
+The rotatable assembly is a separate orthographic drawing. Its surfaces come from the same analytic centreline as the swept meshes. The sectional face triangles and the portal edges are stored together. After installing the Python dependencies, check the included display geometry and the volumes of the JavaScript solids with the two commands below.
+
+```sh
+python src/assembly_web.py --check
+node viewer/check_assembly.cjs
+```
 
 The checked-in cover provides geometry context only. A different tessellation or render device can change its pixels without changing any field.
 

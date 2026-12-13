@@ -32,6 +32,8 @@ The atlas opens without an account or an Ansys installation. [Build a single off
 
 In **Surfaces**, choose wetted wall temperature or heat flux and then a stack design. A difference map subtracts the original value on the same face. The [wall comparison](data/design/wet.json) reports surface averages and changes through the full cell volume. Warm bands on the bores develop beneath the sheet feet.
 
+[Rotate the assembly](https://yazyeah.github.io/channel3-battery-cht/#/assembly) to see how the three bores fit inside the plate. The exploded view removes the upper 7.5 mm of metal and separates the components in height. The fitted view restores the original dimensions. Changing the sheet layout updates the mass and plate clearance.
+
 The orange volumes in the cover illustration mark the channels. Quantitative colours appear in each data view with a scale and units. The interactive viewer uses control-volume and face data. Native contour images can use nodal interpolation.
 
 ## Main result

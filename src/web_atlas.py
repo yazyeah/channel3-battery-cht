@@ -48,6 +48,11 @@ def materials():
         css+='\n'+read(V/(key+'.css'))
         prefix=read(V/'patch_model.js')+'\n' if key=='sampling' else ''
         js=js.replace('try{start()}',prefix+read(V/(key+'.js'))+'\ntry{start()}')
+    raw=raw.replace('<!--ASSEMBLY-->',read(V/'assembly.html'))
+    css+='\n'+read(V/'assembly.css')
+    source='const assemblyGeometry='+read(V/'geometry.json').strip()+';\n'
+    source+='\n'.join(read(V/f) for f in ['assembly_mesh.js','assembly_draw.js','assembly.js'])
+    js=js.replace('try{start()}',source+'\ntry{start()}')
     if (V/'plate.html').is_file():
         raw=raw.replace('<!--PLATE-->',read(V/'plate.html'))
         css+='\n'+read(V/'plate.css')

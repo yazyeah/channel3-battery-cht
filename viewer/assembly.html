@@ -1,0 +1,33 @@
+<section id="assembly" hidden>
+ <div class="head">
+  <div><span class="kicker"><em>00</em> &nbsp; / &nbsp; Model geometry</span>
+   <h2>Inside the module</h2>
+   <small>Rotate the twelve cells and the three liquid passages. Colours identify parts.</small></div>
+  <div class="controls"><a class="link" href="#/guide">Reading guide</a><a class="link" href="#/flow">Coolant fields ↗</a></div>
+ </div>
+ <div class="asmMain">
+  <div class="asmViewer">
+   <div class="asmBar" role="group" aria-label="Assembly display">
+    <button data-asm="open" aria-pressed="true">Exploded</button><button data-asm="full" aria-pressed="false">Fitted</button>
+    <button data-asm="plate" aria-pressed="false">Plate</button><button data-asm="cells" aria-pressed="false">Stack</button>
+   </div>
+   <canvas id="asmView" tabindex="0" width="2020" height="1148" aria-label="Orthographic assembly. Drag or use arrow keys to rotate. Home resets the camera."></canvas>
+   <div class="asmNav"><div class="asmBar" role="group" aria-label="Camera presets"><button id="asmIso">Oblique</button><button id="asmTop">Plan</button><button id="asmSide">Outlet side</button></div>
+    <small>Drag or use arrow keys to rotate</small></div>
+   <label class="asmMotion" id="asmMotion" for="asmLift"><span>Separation</span><input id="asmLift" type="range" min="0" max="85" value="74" step="1"><output for="asmLift" id="asmHeight">74 mm</output></label>
+   <p id="asmCut"></p>
+  </div>
+  <div class="asmStats">
+   <label for="asmBuild">Stack configuration</label>
+   <select id="asmBuild"></select>
+   <div id="asmDimensions"></div>
+   <div id="asmPassages">
+    <h3>Liquid passages</h3>
+    <table><thead><tr><th>Run</th><th>Port <i>x</i></th><th>Length</th></tr></thead><tbody id="asmPaths"></tbody></table>
+    <p>All dimensions in mm. Inlets lie at <i>y</i> = 79 and outlets at <i>y</i> = −79. The three bores are 10 mm in diameter.</p>
+   </div>
+   <a class="asmData" href="#/design">Compare thermal designs ↗</a>
+  </div>
+ </div>
+ <div class="note"><strong>Drawing conventions.</strong> The plate measures 366 × 158 × 15 mm. Each cell measures 28 × 148 × 115 mm along <i>x</i>, <i>y</i> and <i>z</i>. A gap number identifies the cell immediately before the sheet, counting from the end nearest the ports. The original design has no sheets. The dimensions describe the fitted assembly. The display uses a tessellation of the analytic geometry.</div>
+</section>

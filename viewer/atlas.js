@@ -6,7 +6,7 @@ const arrays={}
 const files=Object.create(null)
 const tasks=Object.create(null)
 const local=!D.external
-const pages=['overview','guide','flow','surface','cells','sampling','original']
+const pages=['overview','guide','assembly','flow','surface','cells','sampling','original']
 if($('design'))pages.push('design')
 if($('contact'))pages.push('contact')
 if($('reverse'))pages.push('reverse')
@@ -641,7 +641,7 @@ async function go(id){
  if($('lightbox').open)$('lightbox').close()
  window.scrollTo(0,0)
  const required={
-  overview:[],guide:[],sampling:['outer','exterior'],flow:['plan','planIDs','disc','speed','t','p'],
+  overview:[],guide:[],assembly:[],sampling:['outer','exterior'],flow:['plan','planIDs','disc','speed','t','p'],
   surface:['outer','wall','exterior','wt','q','shear','yp','solid',...(D.changes||[]).flatMap(r=>[r.temperature,r.flux])],cells:['solid'],
   original:['pic_'+D.gallery[frame].key],design:D.comparison?['stacks']:[],contact:['solid'],conditions:['operating'],reverse:['disc','normal'],plate:['prisms','metal','t'],gauges:(D.gauges||[]).map(batch=>batch.field)
  }[id]
@@ -655,6 +655,7 @@ async function go(id){
   const renders={flow:showBore,surface:showVolume,cells:showCells,original:showOriginal}
   if(renders[id])await renders[id]()
   if(id==='guide')guidePage()
+  if(id==='assembly')assemblyApp.show()
   if(id==='sampling')sampleApp.show()
   if(id==='contact')setupContact()
   if(id==='conditions')showOperating()
@@ -669,6 +670,7 @@ async function go(id){
   if(id==='overview')$('method').textContent='Steady flow   /   '+D.cells.toLocaleString('en-US')+' control volumes'
   if(!['overview','original','design','surface'].includes(id))$('method').innerHTML='Reference solution &nbsp; / &nbsp; 0.128 <span class="si">m/s</span> per inlet'
   if(id==='sampling')$('method').textContent='Area means   /   Original cell surfaces'
+  if(id==='assembly')$('method').textContent='Model geometry   /   Dimensions in mm'
   if(id==='guide')$('method').textContent='Guide to the accompanying results'
   if(id==='gauges')$('method').textContent='Prescribed plate trace   /   Fixed mass'
   if(id==='plate')$('method').textContent='Metal and coolant   /   886,716 control volumes'
