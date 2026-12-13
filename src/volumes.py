@@ -131,7 +131,7 @@ def spreader_style(cfg):
     thick=cfg.get('insert_width_mm',1.)
     if isinstance(thick,list):
         name=cfg['mesh'].split('_',1)[1]
-        assert name in {'tailored1','tailored4','balanced1','balanced4'}
+        assert name in {'tailored1','tailored4','balanced1','balanced4','joint1','joint4'}
         assert len(thick)==6 and abs(sum(thick)-6.*int(name[-1]))<1e-9
         if name.endswith('1'):
             bounds,ticks=(295.,330.),[295,300,305,310,315,320,325,330]

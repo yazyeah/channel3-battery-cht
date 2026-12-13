@@ -82,7 +82,7 @@ def load_atlas():
         require(item["sha256"] == metadata["external"]["pic_" + item["key"]]["sha256"], "Image digest")
         require(item["view"] == "view-" + item["frame"], "View name")
     require(metadata["comparison"] and "stacks" in fields, "Complete design volumes")
-    require(len(fields) == 18 + len(metadata["gauges"]) + int(bool(metadata.get("operating"))) + 2*len(metadata.get("changes",[])), "All physical arrays")
+    require(len(fields) == 18 + len(metadata["gauges"]) + int(bool(metadata.get("operating"))) + int(bool(metadata.get("outlets"))) + 2*len(metadata.get("changes",[])), "All physical arrays")
     return metadata, fields
 
 
@@ -612,6 +612,43 @@ def load_shifts(metadata, fields):
     print(len(shifts), "designs compared on",len(area),"identical faces and",len(delta),"cell volumes each.")
 
 
+def check_profiles(metadata, fields):
+    data = metadata.get('outlets')
+    if not data:
+        return
+    v = fields['exitFields']
+    weights = data['area']
+    n = len(weights)
+    total = math.fsum(weights)
+    require(n == data['counts'][0] == len(data['polygons']) and len(v) == 2*3*3*n*2, "Outlet shape")
+    require(data['models'] == ['SST','Laminar'] and data['ports'] == list('ABC'), "Outlet keys")
+    check("Outlet coverage", 100*total/(25*math.pi), data['coverage'])
+    for poly, a in zip(data['polygons'], weights):
+        require(a > 0, "Positive polygon area")
+        check("Area of outline", math.fsum(x*b-y*a for (x,y),(a,b) in zip(poly, poly[1:]+poly[:1]))/2, a)
+    patches = rows(DATA/'sensitivity/outlet_patches.csv')
+    require(len(patches) == n*6, "Patch data count")
+    for k,row in enumerate(patches):
+        i,r = divmod(k,6)
+        require(i+1 == int(row['patch']) and row['model'] == data['models'][r//3].lower() and
+                row['port'] == data['ports'][r%3], "Patch identifiers")
+        check("Patch area", weights[i], float(row['area_mm2']))
+        for j,grid in enumerate(('coarse','medium','fine')):
+            p = 2*((r*3+j)*n+i)
+            check("Patch speed", v[p], float(row[grid+'_u_mm_s']))
+            check("Patch temperature", v[p+1], float(row[grid+'_T_K']))
+    reference = rows(DATA/'sensitivity/profile_rms.csv')
+    require(len(reference) == 6, "RMS rows")
+    for r, ref in enumerate(reference):
+        require(ref['model'] == data['models'][r//3].lower() and ref['port'] == 'ABC'[r%3], "Profile order")
+        for g, tag in enumerate(('cm','mf')):
+            for k, col, scale in [(0,'u_'+tag+'_mm_s',1), (1,'T_'+tag+'_mK',1000)]:
+                start = ((r*3+g)*n)*2+k
+                delta = [(v[i+2*n]-v[i])*scale for i in range(start,start+2*n,2)]
+                error = math.sqrt(math.fsum(x*x*w for x,w in zip(delta,weights))/total)
+                check("Profile "+col, error, float(ref[col]), 2.e-8)
+
+
 def operating(metadata, fields):
     book=metadata.get("operating")
     if not book:
@@ -725,6 +762,7 @@ def main():
     ref = json.loads(read(DATA / "reference/summary.json"))
     for k, value in metadata["metrics"].items():
         check("Atlas " + k, value, ref[k])
+    check_profiles(metadata, fields)
     operating(metadata, fields)
     load_shifts(metadata, fields)
     power = cell_volumes(metadata, fields, ref)

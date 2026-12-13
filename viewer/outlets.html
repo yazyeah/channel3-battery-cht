@@ -1,0 +1,32 @@
+<section id="outlets" hidden>
+ <div class="head">
+  <div><span class="kicker"><em>01</em> &nbsp; / &nbsp; Outlet sections</span><h2>Across the discharge face</h2>
+   <small id="exitIntro"></small></div>
+  <div class="controls">
+   <a class="link" href="#/flow">← Coolant</a>
+   <span class="segs" id="exitPorts" role="group" aria-label="Outlet"><button>A</button><button>B</button><button>C</button></span>
+   <select id="exitVariable" aria-label="Outlet field"><option value="0">Normal velocity</option><option value="1">Temperature</option></select>
+  </div>
+ </div>
+ <div class="exit-toolbar">
+  <h3 id="exitTitle"></h3>
+  <div class="controls">
+   <select id="exitKind" aria-label="Mesh or model comparison"></select>
+   <button id="exitPeak">Largest change</button>
+  </div>
+ </div>
+ <div class="exit-slices">
+  <figure><figcaption id="exitLabel0"></figcaption><svg id="exitFace0" viewBox="-5.24 -5.24 10.48 10.48" tabindex="0" role="img"></svg><output id="exitV0"></output></figure>
+  <figure><figcaption id="exitLabel1"></figcaption><svg id="exitFace1" viewBox="-5.24 -5.24 10.48 10.48" tabindex="0" role="img"></svg><output id="exitV1"></output></figure>
+  <figure><figcaption id="exitLabel2">Second − first</figcaption><svg id="exitFace2" viewBox="-5.24 -5.24 10.48 10.48" tabindex="0" role="img"></svg><output id="exitV2"></output></figure>
+  <div id="exitShared" class="legend"></div>
+  <div id="exitChange" class="legend"></div>
+ </div>
+ <div class="exit-probe"><div><label>Patch <input id="exitIndex" type="number" inputmode="numeric" min="1" step="1"></label><output id="exitProbe"></output></div><span>Point to a patch, tap it or use the arrow keys on a map.</span></div>
+ <div class="exit-caption">
+  <div><h3>How to read these sections</h3><p id="exitNote"></p><p id="exitMethod"></p></div>
+  <div><h3>Area-weighted differences</h3>
+   <table><thead><tr><th>Outlet</th><th>RMS (mm/s)</th><th>RMS (mK)</th></tr></thead><tbody id="exitRows"></tbody></table>
+  </div>
+ </div>
+</section>

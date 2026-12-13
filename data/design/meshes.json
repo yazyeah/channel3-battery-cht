@@ -154,5 +154,19 @@
       11
     ],
     "insert_width_mm": 1.0
+  },
+  "fine_thick4": {
+    "level": "fine",
+    "sha256": "c4391793cef35c0fd9b8c9f0e08f8cbaeed88851e444804363929f91b423f786",
+    "volumes": 1012740,
+    "positions": [
+      1,
+      3,
+      5,
+      7,
+      9,
+      11
+    ],
+    "insert_width_mm": 4.0
   }
 }

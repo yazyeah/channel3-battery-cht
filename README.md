@@ -8,6 +8,8 @@
 
 A 366 × 158 × 15 mm aluminium cold plate serves twelve prismatic cells. Three separate 10 mm return channels carry a 50% ethylene glycol solution. The principal result is a large **through-height temperature gradient**. The aluminium remains below 297 K while the cell material reaches 380.36 K, about 92 mm above the plate. The peaks in the two central cells differ by less than 0.001 K.
 
+**Design comparison.** Among the configurations with aluminium sheets on the fine mesh, the lowest peak is **306.914 K** (6 sheets of 4 mm, 1.1021 kg added). This layout also gives the smallest range of mean cell temperatures, **0.593 K**. All [coupled designs](#coupled-response) retain the original coolant circuit and assume perfect thermal contact.
+
 [Assembly](figures/assembled.png) · [Sectioned plate](figures/exposed.png) · [Coolant passages](figures/ducts.png) · [Aluminium spreaders](figures/fins.png)
 
 ## Explore the atlas
@@ -25,7 +27,8 @@ The atlas opens without an account or an Ansys installation. [Build a single off
 | [Base study](https://yazyeah.github.io/channel3-battery-cht/#/contact) | Recalculate the temperature field after smoothing the contact temperature, setting a uniform base or cooling one footprint |
 | [Cutaway](https://yazyeah.github.io/channel3-battery-cht/#/cutaway) | Open the central six cells at any of 44 levels to expose the vertical temperature gradient |
 | [Hot volume](https://yazyeah.github.io/channel3-battery-cht/#/hot) | Select a temperature and inspect the material above it, including its volume, mean and surface geometry |
-| [Fluent](https://yazyeah.github.io/channel3-battery-cht/#/original) | 85 original exports with graphics-object and camera names. The reference case stores 50 of these views. The [gallery index](data/gallery.csv) identifies the solution behind each image |
+| [Fluent](https://yazyeah.github.io/channel3-battery-cht/#/original) | 101 original exports with graphics-object and camera names. The reference case stores 50 of these views. The [gallery index](data/gallery.csv) identifies the solution behind each image |
+| [Outlet profiles](https://yazyeah.github.io/channel3-battery-cht/#/outlets) | Compare normal velocity and temperature over matching [outlet patches](data/sensitivity/outlet_patches.csv) on three meshes with two flow models |
 | [Conditions](https://yazyeah.github.io/channel3-battery-cht/#/conditions) | Compare local section and contact values when the coolant supply and boundary conditions change |
 | [Design](https://yazyeah.github.io/channel3-battery-cht/#/design) | Move heat spreaders in a two-dimensional model or traverse every cell and sheet in selected three-dimensional Fluent solutions |
 | [Thickness allocation](https://yazyeah.github.io/channel3-battery-cht/#/gauges) | Redistribute a fixed mass across six sheets, inspect the temperature change relative to equal gauges and explore the two thermal objectives |
@@ -83,6 +86,8 @@ The three mixed outlet temperatures span just 0.0044 K. The local distributions 
 
 ### Resolution and model dependence
 
+The [steady-state monitors](data/sensitivity/stability.csv) give the ranges of peak temperature, speed and pressure drop over three samples spanning the final 50 iterations of each solution.
+
 The three full conjugate grids contain 189,459, 496,789 and 994,428 control volumes. The final refinement changes the maximum cell temperature by 0.0127 K and the static pressure drop by 0.377%. The fine-grid area-weighted mean wall y⁺ is 0.173 and its maximum is 0.445. The three peak-speed values do not yield a positive fitted order of convergence. The [grid table](data/sensitivity/sst_grid.csv) reports results for integral and local quantities separately.
 
 The fastest region moves from the last bend of C to the last bend of B and finally into the outlet leg of B. The [two local maxima](data/sensitivity/turns.csv) compete as the mesh changes.
@@ -94,6 +99,10 @@ At mid-length, the [transverse cut](https://yazyeah.github.io/channel3-battery-c
 At a bore Reynolds number of 660.65 the turbulence treatment merits scrutiny. Replacing SST with laminar flow on the fine grid changes the cell maximum by 0.0019 K. Local differences in speed and coolant temperature reach 46.06 mm/s and 0.693 K, respectively, over the full liquid volume.
 
 ![Signed differences in liquid speed and temperature, SST minus laminar at bore mid-height](figures/closure.png)
+
+The [discharge maps](https://yazyeah.github.io/channel3-battery-cht/#/outlets) compare 165 common patches covering 99.60% of the bore. In the SST calculation, outlet C has the largest area-weighted RMS changes on the final refinement. The [paired profiles](data/sensitivity/profile_rms.csv) give 3.522 mm/s in normal velocity and 44.41 mK in temperature.
+
+![Change in discharge velocity and temperature across the two refinement steps](figures/outlet_refinement.png)
 
 ### How much can the plate alone achieve?
 
@@ -119,9 +128,17 @@ A separate design study keeps the channel geometry, generating volume and inlet 
 
 ### Coupled response
 
-The [design view](https://yazyeah.github.io/channel3-battery-cht/#/design) separates two calculations. **Placement model** solves an averaged conduction equation in the browser. Select two gaps to move a sheet. **Fluent comparison** shows completed three-dimensional runs on the same grid level. Choose a shared temperature scale to compare the fields directly. The slider moves the same section through both stacks. The archive includes all **722,688 solid temperatures** in the cells and sheets of **14 paired configurations**, covering 340 layers in y. Expand **Temperature change inside each cell** to subtract two solutions at matching local coordinates. The table uses the full volume.
+The [design view](https://yazyeah.github.io/channel3-battery-cht/#/design) separates two calculations. **Placement model** solves an averaged conduction equation in the browser. Select two gaps to move a sheet. **Fluent comparison** shows completed three-dimensional runs on the same grid level. Choose a shared temperature scale to compare the fields directly. The slider moves the same section through both stacks. The archive includes all **848,352 solid temperatures** in the cells and sheets of **15 paired configurations**, covering 374 layers in y. Expand **Temperature change inside each cell** to subtract two solutions at matching local coordinates. Reported extrema and averages use the entire volume.
 
 The second placement screen distributes 24 mm of combined thickness among six to eleven equal sheets. A 4 mm maximum sheet thickness and 3 mm end margins define this separate study. [All 1,024 arrangements](data/screen/counts_high.csv) are included.
+
+| Grid | Layout | Sheets × mm | Added kg | Peak K | Spread K | Heat to liquid W | Static drop Pa |
+|:--|:--|--:|--:|--:|--:|--:|--:|
+| fine | Reference | — | 0.0000 | 380.361 | 1.372 | 88.993 | 110.66 |
+| fine | Alternating | 6 × 1 | 0.2755 | 324.583 | 0.654 | 123.896 | 110.66 |
+| fine | Alternating | 6 × 4 | 1.1021 | 306.914 | 0.593 | 134.723 | 110.66 |
+
+<details><summary>Coarse and medium-grid results for all tested placements and thicknesses</summary>
 
 | Grid | Layout | Sheets × mm | Added kg | Peak K | Spread K | Heat to liquid W | Static drop Pa |
 |:--|:--|--:|--:|--:|--:|--:|--:|
@@ -137,16 +154,18 @@ The second placement screen distributes 24 mm of combined thickness among six to
 | medium | Offset | 6 × 1 | 0.2755 | 325.134 | 1.295 | 123.611 | 110.24 |
 | medium | Alternating | 6 × 1 | 0.2755 | 324.631 | 0.661 | 123.841 | 110.24 |
 | medium | Alternating | 6 × 4 | 1.1021 | 306.957 | 0.600 | 134.672 | 110.24 |
-| fine | Reference | — | 0.0000 | 380.361 | 1.372 | 88.993 | 110.66 |
-| fine | Alternating | 6 × 1 | 0.2755 | 324.583 | 0.654 | 123.896 | 110.66 |
+
+</details>
 
 At 0.2755 kg of added aluminium, alternating gaps lower the coarse-grid peak by 13.74 K relative to the clustered layout and 0.52 K relative to the offset layout. The spread is the range of the twelve cell volume means.
 
-On the fine grid, the lowest peak among the coupled configurations shown for that grid is **324.58 K**, a reduction of **55.78 K** from the corresponding unmodified module. Extra aluminium improves the conduction path to the plate. It adds mass and leaves less space at the ends. These results assume perfect bonding.
+On the fine grid, the lowest peak among the coupled configurations is **306.91 K**, a reduction of **73.45 K** from the unmodified module. The corresponding layout uses 6 sheets of 4 mm. The smallest cell-mean range is **0.593 K** with 6 sheets of 4 mm. Aluminium improves the conduction path to the plate. It adds mass and leaves less space at the ends. These results assume perfect bonding.
 
 [Coupled results and exact sheet positions](data/design/solutions.csv) · [Sheet meshes and widths](data/design/meshes.json) · [Design reproduction](REPRODUCE.md#repeat-the-design-study)
 
 ![Temperature inside the cell stack with six 1 mm sheets](figures/spreader3d.png)
+
+![Changes in cell and bore temperature for the two fine-grid spreader geometries](figures/redistribution.png)
 
 ### Distributing a fixed mass
 
@@ -157,11 +176,15 @@ Each row is a **two-dimensional prediction** for six sheets in gaps 1, 3, 5, 7, 
 | [6 mm](data/design/tailored1_48.csv.gz) | Equal gauges | 1.00 · 1.00 · 1.00 · 1.00 · 1.00 · 1.00 | 324.640 | 0.679 |
 | [6 mm](data/design/tailored1_48.csv.gz) | Minimum peak | 0.90 · 1.05 · 1.05 · 1.00 · 1.15 · 0.85 | 324.484 | 0.320 |
 | [6 mm](data/design/tailored1_48.csv.gz) | Minimum spread | 0.85 · 1.05 · 1.10 · 1.05 · 1.10 · 0.85 | 324.562 | 0.083 |
+| [6 mm](data/design/tailored1_48.csv.gz) | Joint target | 0.85 · 1.10 · 1.05 · 1.05 · 1.05 · 0.90 | 324.491 | 0.189 |
 | [24 mm](data/design/tailored4_48.csv.gz) | Equal gauges | 4.00 · 4.00 · 4.00 · 4.00 · 4.00 · 4.00 | 307.028 | 0.620 |
 | [24 mm](data/design/tailored4_48.csv.gz) | Minimum peak | 3.80 · 3.80 · 4.40 · 4.00 · 4.20 · 3.80 | 306.909 | 0.366 |
 | [24 mm](data/design/tailored4_48.csv.gz) | Minimum spread | 3.40 · 4.00 · 4.40 · 4.40 · 4.20 · 3.60 | 307.148 | 0.053 |
+| [24 mm](data/design/tailored4_48.csv.gz) | Joint target | 3.60 · 4.00 · 4.40 · 4.20 · 4.00 · 3.80 | 306.940 | 0.226 |
 
 Each search covers all **32,661** allocations at 5% increments between 80% and 120% of the nominal thickness. The allowed thickness range is specific to this search. The two objectives have separate minima. As the plate responds to the heat distribution, coupled three-dimensional temperatures can differ from these predictions.
+
+The [joint target](data/design/joint.json) measures each improvement from the equal-sheet design as a fraction of the largest available reduction at that mass. It maximises the smaller of the two fractions. The 24- and 48-layer screens select the same thicknesses at each mass.
 
 #### Sensitivity to a single transfer
 
@@ -206,6 +229,6 @@ python verify.py
 
 The standard-library check reconstructs cell averages and hot volumes, integrates the wetted surface and all 617,715 transverse faces, weights outlet temperatures and compares section and sheet balances. It also checks every design volume, the placement and thickness tables, and the one-transfer minimax responses against the web application. [Recompute the cell and sheet temperatures](REPRODUCE.md#recompute-the-cell-field-without-fluent) directly from the released contact data with Python and SciPy. [Full regeneration](REPRODUCE.md) uses Python 3.12 and Ansys Fluent 2025 R2 on Windows. The mesh generator constructs the three passages analytically. It needs no external CAD file. The native case and data pair accompany the course submission separately.
 
-The results describe a steady, constant-property system with ideal contacts and prescribed heat generation. No experimental measurements are used. The thermal predictions apply to the stated assumptions.
+The reference calculation describes steady flow with constant properties, ideal thermal contacts and prescribed heat generation. No experimental measurements are used. The thermal predictions apply to the stated assumptions.
 
 [Methods and literature](METHODS.md) · [Software and acknowledgements](ACKNOWLEDGEMENTS.md)

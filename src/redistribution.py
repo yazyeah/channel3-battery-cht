@@ -67,6 +67,8 @@ def compute(first,second,mm):
     assert abs(vol.sum()*1.e-9-12*.028*.148*.115)<1.e-12
     delta=Ccube[:,labels>0,:]-Rcube
     assert abs((alt['mean']-ref['mean'])-np.average(delta,weights=vol))<1.e-6
+    # A local increase survives only in the layer adjacent to the plate.
+    assert np.any(delta[:, :, 0]>0.) and np.all(delta[:, :, 1:]<0.)
     shifts=[]
     for i in range(1,13):
         sel=np.array(ref['owner'])==i

@@ -10,6 +10,7 @@ const pages=['overview','guide','assembly','flow','surface','cells','sampling','
 if($('design'))pages.push('design')
 if($('contact'))pages.push('contact')
 if($('reverse'))pages.push('reverse')
+if($('outlets')&&D.outlets){pages.push('outlets');$('toOutlets').hidden=false}
 if($('conditions')&&D.operating?.groups?.length){pages.push('conditions');$('toConditions').hidden=false}
 if($('plate'))pages.push('plate')
 if($('gauges')&&D.gauges?.length){pages.push('gauges');$('toGauges').hidden=false}
@@ -571,7 +572,7 @@ async function showOriginal(){
  $('openFrame').href='#/original/'+item.key
  $('caseName').textContent=item.configuration+'   ·   '+(item.study==='sst_fine'?'Reference geometry and conditions':'Additional study')
  const similar=[]
- const labels={fine:'Reference',detail:'Detail',lam:'Laminar',layout_bank:'Clustered',layout_near:'Offset',layout_even:'Alternating',even:'1 mm fine',thick:'4 mm fine'}
+ const labels={fine:'Reference',detail:'Detail',lam:'Laminar',layout_bank:'Clustered',layout_near:'Offset',layout_even:'Alternating',even:'1 mm fine',thick:'4 mm fine',eight:'Eight sheets',joint1:'Graded · 6 mm',joint4:'Graded · 24 mm'}
  for(let i=0;i<gallery.length;i++){
   const target=gallery[i]
   if((target.frame!==item.frame)&&(target.frame!=='body-broad'||item.frame!=='assembly')&&(target.frame!=='cell-broad'||item.frame!=='cell-vertical')&&(target.frame!=='assembly'||item.frame!=='body-broad')&&(target.frame!=='cell-vertical'||item.frame!=='cell-broad'))continue
@@ -637,13 +638,13 @@ async function go(id){
  $('problem').hidden=true
  $('busy').hidden=true
  for(const page of list('main section'))page.hidden=true
- for(const b of list('nav button'))b.setAttribute('aria-pressed',b.dataset.page===((id==='contact'||id==='sampling')?'cells':(id==='reverse'||id==='conditions')?'flow':id==='plate'?'surface':id==='gauges'?'design':id))
+ for(const b of list('nav button'))b.setAttribute('aria-pressed',b.dataset.page===((id==='contact'||id==='sampling')?'cells':(id==='reverse'||id==='conditions'||id==='outlets')?'flow':id==='plate'?'surface':id==='gauges'?'design':id))
  if($('lightbox').open)$('lightbox').close()
  window.scrollTo(0,0)
  const required={
   overview:[],guide:[],assembly:[],sampling:['outer','exterior'],flow:['plan','planIDs','disc','speed','t','p'],
   surface:['outer','wall','exterior','wt','q','shear','yp','solid',...(D.changes||[]).flatMap(r=>[r.temperature,r.flux])],cells:['solid'],
-  original:['pic_'+D.gallery[frame].key],design:D.comparison?['stacks']:[],contact:['solid'],conditions:['operating'],reverse:['disc','normal'],plate:['prisms','metal','t'],gauges:(D.gauges||[]).map(batch=>batch.field)
+  original:['pic_'+D.gallery[frame].key],design:D.comparison?['stacks']:[],contact:['solid'],conditions:['operating'],outlets:['exitFields'],reverse:['disc','normal'],plate:['prisms','metal','t'],gauges:(D.gauges||[]).map(batch=>batch.field)
  }[id]
  try{
   if(!local&&required.some(k=>!arrays[k]&&!files[k])){
@@ -659,6 +660,7 @@ async function go(id){
   if(id==='sampling')sampleApp.show()
   if(id==='contact')setupContact()
   if(id==='conditions')showOperating()
+  if(id==='outlets')showOutletMaps()
   if(id==='reverse')setupReverse()
   if(id==='plate')setupPlate()
   if(id==='gauges')showGauges()
@@ -674,6 +676,7 @@ async function go(id){
   if(id==='guide')$('method').textContent='Guide to the accompanying results'
   if(id==='gauges')$('method').textContent='Prescribed plate trace   /   Fixed mass'
   if(id==='plate')$('method').textContent='Metal and coolant   /   886,716 control volumes'
+  if(id==='outlets')$('method').textContent='Outlet faces   /   Conservative area averages'
   if(id==='conditions')$('method').textContent='Boundary conditions   /   Coarse conjugate solutions'
   if(id==='reverse')$('method').textContent='Signed face fluxes   /   1,295 internal sections'
   if(id==='contact')$('method').textContent='Prescribed base   /   Cell conduction only'

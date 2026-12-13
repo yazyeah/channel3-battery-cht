@@ -68,6 +68,7 @@ The launch utility reads the Ansys installation root from the standard environme
 ~~~powershell
 .\.venv\Scripts\python.exe src/sequence.py plans/baseline.json
 .\.venv\Scripts\python.exe src/process_results.py --plan plans/baseline.json
+.\.venv\Scripts\python.exe src/stability.py
 .\.venv\Scripts\python.exe src/refinement.py sst a
 .\.venv\Scripts\python.exe src/refinement.py sst b
 .\.venv\Scripts\python.exe src/outflow.py sst_fine
@@ -126,7 +127,7 @@ The checked-in cover provides geometry context only. A different tessellation or
 
 ## Laminar comparison and placement screen
 
-The laminar model uses the same mesh as the reference. Use the full reference workflow above before comparing their local fields.
+The laminar plan uses the same geometries and boundary conditions as the SST reference at each grid size. Complete the reference workflow above to compare the local fields at matching resolution. The volume comparison uses the finest grid.
 
 ~~~powershell
 .\.venv\Scripts\python.exe src/sequence.py plans/laminar.json
@@ -240,6 +241,28 @@ To repeat the one-step sensitivity analysis at both masses, run these commands f
 ~~~
 
 
+## Grid differences on the outlet planes
+
+With just the [outlet face data](data/sensitivity/outlet_faces.csv.gz), reconstruct all three common apertures, the velocity and temperature changes and the [profile table](data/sensitivity/profile_rms.csv). The comparison uses the intersection of the three faceted perimeters so that no values are extrapolated beyond the wall.
+
+~~~powershell
+.\.venv\Scripts\python.exe src/port_projection.py --released
+~~~
+
+After processing the six SST and laminar cases at the three grid sizes, omit `--released` to read the case and data pairs directly.
+
+~~~powershell
+.\.venv\Scripts\python.exe src/port_projection.py
+~~~
+
+## Simultaneous improvement at fixed mass
+
+Use both resolutions of the released candidate tables. This command selects the design with the largest minimum fraction of the available peak and spread reductions. It compares the full search with a second calculation on the nondominated allocations.
+
+~~~powershell
+.\.venv\Scripts\python.exe src/joint_design.py --released
+~~~
+
 ## Reconstruct temperatures over a finite area
 
 The [face temperatures](data/thermometry/faces.json) are piecewise constant on the exterior of the cells. Rows increase in the second in-plane coordinate and columns in the first, using the remaining axes in x, y, z order. The [area means and patch centres](data/thermometry/locations.csv) use millimetres and kelvin. The first command rebuilds the map from these tables. The second reads both local reference solutions.
@@ -292,14 +315,26 @@ Complete the laminar comparison, reference and design runs before exporting the 
 .\.venv\Scripts\python.exe src/reload_check.py native_even_a native_even_b
 .\.venv\Scripts\python.exe src/native_qa.py native_even_a native_even_b
 .\.venv\Scripts\python.exe src/native_plates.py native_even_a report/native --prefix even-
+.\.venv\Scripts\python.exe src/sequence.py work/heavy_images.json
+.\.venv\Scripts\python.exe src/reload_check.py native_thick_a native_thick_b
+.\.venv\Scripts\python.exe src/native_qa.py native_thick_a native_thick_b
+.\.venv\Scripts\python.exe src/native_plates.py native_thick_a report/native --prefix thick-
 ~~~
 
 ## Reconstruct the three-dimensional spreader views
 
-Run after the matching fine-grid design.
+Run after the corresponding fine-grid designs. Use the first two commands below for the rendered stack views.
 
 ~~~powershell
 .\.venv\Scripts\python.exe src/volumes.py fin_fine_even_a report/figures 1.2 stack,pairs
+.\.venv\Scripts\python.exe src/volumes.py fin_fine_thick4_a report/figures 1.2 stack,pairs
+~~~
+
+The matched-position analysis also works without Fluent. The first command reads the distributed fields. Use the second only after generating both modified and original fine-grid results locally.
+
+~~~powershell
+.\.venv\Scripts\python.exe src/redistribution.py --released
+.\.venv\Scripts\python.exe src/redistribution.py
 ~~~
 
 ## Package the local results

@@ -11,6 +11,7 @@ function paintAssembly(canvas,groups,state,quick){
  const right=[ca,sa,0],up=[-sa*sb,ca*sb,cb],eye=[sa*cb,-ca*cb,sb]
  const dot=(x,y,z,q)=>x*q[0]+y*q[1]+z*q[2]
  let xmin=1e6,xmax=-1e6,ymin=1e6,ymax=-1e6
+ const surfaces=new Array(32)
  const packet=[]
  for(const [part,lift] of groups){
   const {xyz:p,normal,triangles,colour,id,key}=part
@@ -35,6 +36,7 @@ function paintAssembly(canvas,groups,state,quick){
    values[k+4]=colour[1]*light+glint
    values[k+5]=colour[2]*light+glint
   }
+  surfaces[id]=key
   packet.push([values,triangles,id])
  }
  const map=Math.min(w*.91/(xmax-xmin),h*.895/(ymax-ymin))
@@ -72,7 +74,7 @@ function paintAssembly(canvas,groups,state,quick){
   pixels[j+3]=255
   if(!id)continue
   filled++
-  if(id>=5&&(objects[k-1]!==id||objects[k-w]!==id)){
+  if(id>=5&&surfaces[id]==='cell'&&(objects[k-1]!==id||objects[k+1]!==id||objects[k-w]!==id||objects[k+w]!==id)){
    pixels[j]*=.22;pixels[j+1]*=.22;pixels[j+2]*=.22
   }
  }

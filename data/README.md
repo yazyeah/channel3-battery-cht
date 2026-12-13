@@ -81,6 +81,10 @@ For each nominal thickness **m** in mm the design folder contains the following 
 
 The binary point cloud **widths1** (and **widths4** for the heavier study) contains six little-endian Float64 numbers per fine-resolution row. They are a base-nine code, peak, spread, mean, base heat and air heat. Reading the code from least to most significant digit gives the thickness in successive odd-numbered gaps as m(16 + digit)/20 mm.
 
+### Steady solution monitors
+
+The [monitor table](sensitivity/stability.csv) gives the range of each quantity sampled at the first converged iteration, 25 steps later and 50 steps later. Mean outlet temperature here averages the three individual bulk temperatures. Static drop is the difference between the mean inlet pressure and the mean outlet pressure. Peak speed is taken across the entire fluid. The heat column gives the largest absolute imbalance of the three samples. The **max_ratio** column uses every iteration from the first to the final sample, including both endpoints. It is the largest scaled residual divided by its own convergence target. **last_ratio** uses only the last step.
+
 ### Response to a single transfer
 
 The [24-layer](design/tolerance1_24.json) and [48-layer](design/tolerance1_48.json) records retain the worst peak and spread for equal gauges and for the two nominal and minimax selections on the interior of the allocation grid. Responses start with the unchanged geometry and then give ordered transfers by increasing donor and recipient gap, excluding the diagonal. Each pair is the peak and the range of cell means in K. Each objective has its own optimiser. The maximum over the two measures need not occur for the same transfer.
@@ -90,6 +94,14 @@ The [24-layer](design/tolerance1_24.json) and [48-layer](design/tolerance1_48.js
 [Changes at the wet surface](design/wet.json) compare the same 46,728 mesh faces in each fine-grid configuration. Arrays **wt1** and **q1** contain fluid-side wall temperatures relative to 293.15 K and heat flux into the liquid in kW/m² for six 1 mm sheets. Other numerical suffixes designate thickness in mm. The viewer subtracts the original face value when displaying the change. The area used for averaging is the vector area of each quadrilateral face.
 
 Inside the cells the reference and aluminium variants share the same local grid. **shift_mm** gives the horizontal translation of each cell relative to its initial position. The comparison omits aluminium volumes. **cooled_pct** is the fraction of cell volume in percent whose temperature declined. This is a volume integral, independent of the local mesh density.
+
+### Outlet profiles on a shared cross-section
+
+[Boundary faces](sensitivity/outlet_faces.csv.gz) stores one quadrilateral per row for the three discharges on all three grids with the SST and laminar models. The two versions use the same physical grid. Indices start at zero within each model, grid and port. The four vertices are counterclockwise with positive horizontal x and upward z, viewed from negative y. Coordinates are offsets in millimetres from the bore centre at y = −79 mm, z = −7.5 mm and x = 20, 40 or 60 mm for A, B and C. The normal velocity and mass flow rate are positive outwards.
+
+The [common patches](sensitivity/outlet_patches.csv) use the same 1-based patch numbers as the [interactive outlet comparison](https://yazyeah.github.io/channel3-battery-cht/#/outlets). Each row contains the centroid, area and three pairs of values at that location. Temperatures are in K and outward velocity in mm/s.
+
+The [RMS table](sensitivity/profile_rms.csv) reports area-weighted changes in normal velocity (mm/s) and temperature (mK) for coarse to medium (**cm**) and medium to fine (**mf**). The common opening is the intersection of the three faceted perimeters. Each coarse face within that opening forms a bin. Weights are intersection areas divided by the bin area. This transfer preserves area integrals on the shared opening. Temperature is area averaged here, while the bulk temperature uses a mass-weighted average across each full port. The [map](../figures/outlet_refinement.png) retains the sign of the changes in the SST model.
 
 ## Operating and bond variations
 

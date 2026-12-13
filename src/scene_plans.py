@@ -51,11 +51,24 @@ def plans():
                 dict(positions=places,insert_width_mm=1.),dict(**paper,Tcell=[290.,345.]))
     thick=render('fin_fine_thick4','thick','fine_thick4',FINS,
              dict(positions=fins['positions'],insert_width_mm=4.),
-             dict(**paper,Tcell=[290.,310.],Tsurface=[302.,310.],Tpkviz=[302.,310.],foot_flux=[0.,60000.]),True)
+             dict(Tplate=[294.5,298.5],Tfluid=[293.15,298.15],heat_flux=[-500.,20000.],
+                  Tcell=[290.,310.],Tsurface=[305.5,307.5],Tpkviz=[305.5,307.5],
+                  direct_flux=[-600.,-250.],foot_flux=[25000.,50000.]),True)
     eight=render('fin_fine_eight','eight','fine_eight',
              'assembly cell-vertical sheets plate-cover wall-q wall-t temperature-mid plate-through',
              dict(positions=[1,2,4,5,7,8,10,11],insert_width_mm=3.),
-             dict(Tplate=[294.,299.],Tfluid=[293.15,299.],heat_flux=[-500.,22000.],Tcell=[290.,310.]))
+             dict(Tplate=[294.,299.],Tfluid=[293.15,299.],heat_flux=[-500.,22000.],Tcell=[290.,310.]),True)
+    joint1=render('fin_fine_joint1','joint1','fine_joint1',FINS,
+             dict(positions=fins['positions'],insert_width_mm=[.85,1.10,1.05,1.05,1.05,.90]),
+             dict(Tplate=[294.,299.],Tfluid=[293.15,299.],heat_flux=[-500.,18500.],
+                  Tcell=[290.,330.],Tsurface=[321.,327.],Tpkviz=[321.,327.],
+                  direct_flux=[-1150.,-450.],foot_flux=[80000.,135000.]),True)
+    joint4=render('fin_fine_joint4','joint4','fine_joint4',FINS,
+             dict(positions=fins['positions'],insert_width_mm=[3.6,4.0,4.4,4.2,4.0,3.8]),
+             dict(Tplate=[294.,299.],Tfluid=[293.15,299.],heat_flux=[-500.,22500.],
+                  Tcell=[290.,310.],Tsurface=[304.,309.],Tpkviz=[304.,309.],
+                  direct_flux=[-700.,-200.],foot_flux=[20000.,55000.]),True)
+    write('joint_images',joint1+joint4)
     write('eight_images',eight)
     write('fine_details',refine+lam)
     write('layout_images',study)

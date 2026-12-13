@@ -57,6 +57,10 @@ def materials():
         raw=raw.replace('<!--PLATE-->',read(V/'plate.html'))
         css+='\n'+read(V/'plate.css')
         js=js.replace("try{start()}",read(V/'plate_mesh.js')+'\n'+read(V/'plate.js')+"\ntry{start()}")
+    if (V/'outlets.html').is_file():
+        raw=raw.replace('<!--OUTLETS-->',read(V/'outlets.html'))
+        css+='\n'+read(V/'outlets.css')
+        js=js.replace("try{start()}",read(V/'outlets.js')+"\ntry{start()}")
     if (V/'operating.html').is_file():
         raw=raw.replace('<!--OPERATING-->',read(V/'operating.html'))
         css+='\n'+read(V/'operating.css')

@@ -123,7 +123,7 @@ function selectGauges(index){
  $('gaugeFrontier').value=gaugePointer
  $('gaugeBack').disabled=active===0;$('gaugeForward').disabled=active===inf.active.length-1
  $('onFrontier').textContent=(active<0?'Nearest  ·  ':'')+(gaugePointer+1)+' / '+inf.active.length
- list('#gaugePresets button').forEach(b=>b.setAttribute('aria-pressed',inf.targets[b.dataset.choice]===index))
+ list('#gaugePresets button').forEach(b=>b.setAttribute('aria-pressed',gaugePreset(inf,b.dataset.choice)===index))
  const base=inf.targets.uniform*6,delta=a.peak-gaugeCloud[base+1]
  values('gaugeStats',[['Peak',fmt(a.peak,3)+' K'],['Change from equal',fmt(delta,3)+' K'],
    ['Spread of means',fmt(a.spread,3)+' K'],['Mean temperature',fmt(a.mean,3)+' K'],
@@ -135,11 +135,27 @@ function gaugeStepBy(k){
  const on=a.includes(gaugeCurrent)
  selectGauges(a[clamp(gaugePointer+(on?k:0),0,a.length-1)])
 }
+let jointIndex
+function gaugePreset(info,name){return name==='joint'?jointIndex:info.targets[name]}
+function findJoint(info){
+ const c=gaugeCloud,eq=6*info.targets.uniform
+ const p=c[eq+1],s=c[eq+2],dp=p-c[6*info.targets.min_peak+1],ds=s-c[6*info.targets.min_spread+2]
+ let best=-Infinity,k=0
+ for(let i=0;i<info.count;i++){
+  const gain=Math.min((p-c[6*i+1])/dp,(s-c[6*i+2])/ds)
+  if(gain>best){best=gain;k=i}
+ }
+ if(best<=0||!info.active.includes(k))throw Error('Inconsistent trade-off front')
+ $('gaugeJointP').textContent=fmt(100*(p-c[k*6+1])/dp,1)+'%'
+ $('gaugeJointS').textContent=fmt(100*(s-c[k*6+2])/ds,1)+'%'
+ jointIndex=k
+}
 function chooseGauges(){
  const info=gaugeInfo()
  gaugeCloud=get(info.field)
  gaugeLookup=new Map()
  for(let i=0;i<info.count;i++)gaugeLookup.set(gaugeCloud[i*6],i)
+ findJoint(info)
  if(gaugeLookup.size!==info.count)throw Error('Missing thickness combinations.')
  $('pointCount').textContent=info.count.toLocaleString('en-US')
  gaugeCurrent=info.targets.min_peak
@@ -157,7 +173,7 @@ function showGauges(){
   $('gaugeFocus').onchange=e=>{gaugeHighlight=e.target.checked;gaugeChartBase();selectGauges(gaugeCurrent)}
   $('gaugeBack').onclick=()=>gaugeStepBy(-1);$('gaugeForward').onclick=()=>gaugeStepBy(1)
   $('gaugeFrontier').oninput=e=>selectGauges(gaugeInfo().active[+e.target.value])
-  list('#gaugePresets button').forEach(b=>b.onclick=()=>selectGauges(gaugeInfo().targets[b.dataset.choice]))
+  list('#gaugePresets button').forEach(b=>b.onclick=()=>selectGauges(gaugePreset(gaugeInfo(),b.dataset.choice)))
   for(let i=0;i<6;i++){
    const b=document.createElement('button');b.onclick=()=>gaugeMove(i);$('gaugeButtons').appendChild(b)
   }

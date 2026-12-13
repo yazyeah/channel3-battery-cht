@@ -23,13 +23,14 @@
 <canvas id="gaugeChart" width="1100" height="820" aria-label="Peak temperature and range of cell means. Select a dot to display its temperature field."></canvas>
 <small><span id="pointCount"></span> allocations. Each blue dot represents one configuration. White dots trace the trade-off between the two minima. The amber ring marks your selection.</small>
 <div id="gaugePresets" class="row">
-<button data-choice="uniform">Equal</button><button data-choice="min_peak">Lowest peak</button><button data-choice="min_spread">Lowest spread</button>
+<button data-choice="uniform">Equal</button><button data-choice="min_peak">Lowest peak</button><button data-choice="min_spread">Lowest spread</button><button data-choice="joint">Joint target</button>
 </div>
 <div class="split"><label for="gaugeFrontier">Trade-off points</label><output id="onFrontier"></output></div>
 <div class="slider"><button id="gaugeBack" aria-label="Previous point">−</button><input id="gaugeFrontier" type="range" min="0" step="1" aria-label="Trade-off point"><button id="gaugeForward" aria-label="Next point">+</button></div>
 </aside>
 </div>
 <div id="gaugeStats" class="values"></div>
+<div id="gaugeObjective" class="note"><strong>Joint target.</strong> Relative to equal sheets, the joint design at this mass achieves <span id="gaugeJointP"></span> of the largest possible peak reduction and <span id="gaugeJointS"></span> of the largest possible spread reduction. It maximises the smaller of these two fractions over all allocations in the selected budget.</div>
 <details id="sensitivity">
 <summary>How sensitive is this allocation to a small change?</summary>
 <div id="sensLayout">

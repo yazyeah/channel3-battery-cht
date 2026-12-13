@@ -30,7 +30,9 @@ EXTRA=[
     ('layout_even','Alternating · coarse','Alternating, coarse SST, 1 mm','fin_coarse_even'),
     ('even','Alternating · 1 mm','Alternating, fine SST, 1 mm','fin_fine_even'),
     ('thick','Alternating · 4 mm','Alternating, fine SST, 4 mm','fin_fine_thick4'),
-    ('eight','Eight sheets · 3 mm','Eight sheets, fine SST, 3 mm','fin_fine_eight')
+    ('eight','Eight sheets · 3 mm','Eight sheets, fine SST, 3 mm','fin_fine_eight'),
+    ('joint1','Graded · 6 mm total','Joint target, fine SST, 6 mm total','fin_fine_joint1'),
+    ('joint4','Graded · 24 mm total','Joint target, fine SST, 24 mm total','fin_fine_joint4')
 ]
 
 def sources(rep):

@@ -3,6 +3,32 @@ import argparse,json,os,subprocess,sys,time
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 SRC=ROOT/'src'
+def directed_mesh(source, target, reverse):
+    """Switch only port boundary types in an ASCII Fluent mesh, before reading it."""
+    import re
+    assert reverse and set(reverse) <= set('abc') and len(set(reverse)) == len(reverse)
+    original=source.read_bytes()
+    def switch(data):
+        zones=re.findall(rb'(?m)^\(45 \((\d+) (velocity-inlet|pressure-outlet) ((?:inlet|outlet)-[abc])\)\(\)\)$',data)
+        assert len(zones)==6 and len(set(z[2] for z in zones))==6
+        kinds={b'velocity-inlet':b'a',b'pressure-outlet':b'5'}
+        for zid,kind,name in zones:
+            if name.decode()[-1] not in reverse:
+                continue
+            other=next(key for key in kinds if key!=kind)
+            header=rb'(?m)^(\(13 \('+('%x'%int(zid)).encode()+rb' [0-9a-f]+ [0-9a-f]+ )'+kinds[kind]+rb'( [034]\)\()$'
+            data,count=re.subn(header,lambda m:m[1]+kinds[other]+m[2],data)
+            assert count==1
+            label=b'(45 ('+zid+b' '+kind+b' '+name+b')())'
+            assert data.count(label)==1
+            data=data.replace(label,label.replace(kind,other))
+        return data
+    updated=switch(original)
+    assert updated!=original and switch(updated)==original
+    assert source.resolve()!=target.resolve()
+    target.write_bytes(updated)
+    return target
+
 def launch(job,mesh='pilot',worker='probe',threads=4,graphics=False,extra=None,read=None):
     path=ROOT/'work'/job
     assert path.resolve().is_relative_to((ROOT/'work').resolve())
@@ -22,6 +48,8 @@ def launch(job,mesh='pilot',worker='probe',threads=4,graphics=False,extra=None,r
     read=read or ROOT/'work/mesh'/(mesh+'.msh')
     read=Path(read).resolve()
     assert read.is_file()
+    if cfg.get('reverse') and worker=='solve' and read.suffix=='.msh':
+        read=directed_mesh(read,path/'directed.msh',cfg['reverse'])
     check='/mesh/check\n/mesh/quality\n' if read.suffix=='.msh' else ''
     extra_read=''
     if cfg.get('read_data'):

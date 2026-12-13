@@ -124,9 +124,8 @@ def ports(s,cfg):
         inlet,outlet='inlet-'+k,'outlet-'+k
         if k in cfg.get('reverse',''):
             inlet,outlet=outlet,inlet
-        if inlet not in b.velocity_inlet.get_object_names():
-            b.set_zone_type(zone_list=[outlet],new_type='pressure-outlet')
-            b.set_zone_type(zone_list=[inlet],new_type='velocity-inlet')
+        assert inlet in b.velocity_inlet.get_object_names(), inlet
+        assert outlet in b.pressure_outlet.get_object_names(), outlet
         iv=b.velocity_inlet[inlet]
         op=b.pressure_outlet[outlet]
         iv.momentum.velocity_specification_method='Magnitude, Normal to Boundary'

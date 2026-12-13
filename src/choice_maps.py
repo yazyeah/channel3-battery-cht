@@ -10,7 +10,8 @@ from audit import readj,write,table,sha
 
 GROUPS=[
  ('original','Original'),('even','6 × 1 mm'),('thick4','6 × 4 mm'),
- ('eight','8 × 3 mm'),('tailored4','6, peak target'),('balanced4','6, range target')
+ ('eight','8 × 3 mm'),('tailored1','6 mm, peak'),('balanced1','6 mm, range'),('joint1','6 mm, joint'),
+ ('tailored4','24 mm, peak'),('balanced4','24 mm, range'),('joint4','24 mm, joint')
 ]
 
 def load_series(level,released):
@@ -73,7 +74,8 @@ def load_series(level,released):
 
 def plot(items,key,dest):
     n=len(items)
-    height=34+2*(n*6.1+6.3)
+    rowheight=min(6.1,max(3.9,40./n))
+    height=34+2*(n*rowheight+6.3)
     width=162.
     fig=new(width,height)
     values=np.stack([r[key] for r in items],axis=1)
@@ -82,8 +84,8 @@ def plot(items,key,dest):
     cmap=cm.vik
     axes=[]
     for j in range(2):
-        left,bot=26.5,21.8+(1-j)*(n*6.1+12.6)
-        ax=fig.add_axes([left/width,bot/height,134/width,n*6.1/height])
+        left,bot=26.5,21.8+(1-j)*(n*rowheight+12.6)
+        ax=fig.add_axes([left/width,bot/height,134/width,n*rowheight/height])
         axes.append(ax)
         # Label precision agrees with the bins shown in print.
         data=values[j].round(2)
@@ -101,7 +103,7 @@ def plot(items,key,dest):
                 rgb=np.where(rgb>.04045,((rgb+.055)/1.055)**2.4,rgb/12.92)
                 lum=rgb@[.2126,.7152,.0722]
                 ax.text(ix,iy,txt,ha='center',va='center',size=7.5,c=INK if lum>.21 else 'white')
-        fig.text(left/width,(bot+n*6.1+2.1)/height,
+        fig.text(left/width,(bot+n*rowheight+2.1)/height,
                  (r'$\mathbf{a}$   Cell mean relative to the stack mean' if j==0 else
                   r'$\mathbf{b}$   Cell peak relative to the mean of the twelve peaks'),
                  va='bottom',ha='left',size=9.1)

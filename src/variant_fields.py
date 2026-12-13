@@ -19,6 +19,8 @@ CASES=[
  ('fin_coarse_balanced1','Spread target, 6 mm'),
  ('fin_coarse_tailored4','Peak target, 24 mm'),
  ('fin_coarse_balanced4','Spread target, 24 mm'),
+ ('fin_coarse_joint1','Joint target, 6 mm'),
+ ('fin_coarse_joint4','Joint target, 24 mm'),
  ('sst_medium','Reference'),
  ('fin_medium_near','Offset'),
  ('fin_medium_even','Alternating'),
@@ -28,6 +30,8 @@ CASES=[
  ('fin_medium_balanced1','Spread target, 6 mm'),
  ('fin_medium_tailored4','Peak target, 24 mm'),
  ('fin_medium_balanced4','Spread target, 24 mm'),
+ ('fin_medium_joint1','Joint target, 6 mm'),
+ ('fin_medium_joint4','Joint target, 24 mm'),
  ('sst_fine','Reference'),
  ('fin_fine_even','Alternating'),
  ('fin_fine_thick4','Alternating'),
@@ -36,6 +40,8 @@ CASES=[
  ('fin_fine_balanced1','Spread target, 6 mm'),
  ('fin_fine_tailored4','Peak target, 24 mm'),
  ('fin_fine_balanced4','Spread target, 24 mm'),
+ ('fin_fine_joint1','Joint target, 6 mm'),
+ ('fin_fine_joint4','Joint target, 24 mm'),
 ]
 
 
