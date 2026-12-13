@@ -129,7 +129,7 @@ A separate design study keeps the channel geometry, generating volume and inlet 
 
 ### Coupled response
 
-The [design view](https://yazyeah.github.io/channel3-battery-cht/#/design) separates two calculations. **Placement model** solves an averaged conduction equation in the browser. Select two gaps to move a sheet. **Fluent comparison** shows completed three-dimensional runs on the same grid level. Choose a shared temperature scale to compare the fields directly. The slider moves the same section through both stacks. The archive includes all **1,430,784 solid temperatures** in the cells and sheets of **26 paired configurations**, covering 640 layers in y. Expand **Temperature change inside each cell** to subtract two solutions at matching local coordinates. Reported extrema and averages use the entire volume.
+The [design view](https://yazyeah.github.io/channel3-battery-cht/#/design) separates two calculations. **Placement model** solves an averaged conduction equation in the browser. Select two gaps to move a sheet. **Fluent comparison** shows completed three-dimensional runs on the same grid level. Choose a shared temperature scale to compare the fields directly. The slider moves the same section through both stacks. The archive includes all **1,636,416 solid temperatures** in the cells and sheets of **29 paired configurations**, covering 724 layers in y. Expand **Temperature change inside each cell** to subtract two solutions at matching local coordinates. Reported extrema and averages use the entire volume.
 
 The second placement screen distributes 24 mm of combined thickness among six to eleven equal sheets. A 4 mm maximum sheet thickness and 3 mm end margins define this separate study. [All 1,024 arrangements](data/screen/counts_high.csv) are included.
 
@@ -163,8 +163,11 @@ The second placement screen distributes 24 mm of combined thickness among six to
 | medium | Alternating | 6 × 1 | 0.2755 | 324.631 | 0.661 | 123.841 | 110.24 |
 | medium | Alternating | 6 × 4 | 1.1021 | 306.957 | 0.600 | 134.672 | 110.24 |
 | medium | Eight sheets | 8 × 3 | 1.1021 | 306.851 | 0.797 | 134.826 | 110.24 |
+| medium | Peak target, 6 mm | Variable | 0.2755 | 324.492 | 0.336 | 123.778 | 110.24 |
+| medium | Spread target, 6 mm | Variable | 0.2755 | 324.581 | 0.113 | 123.751 | 110.24 |
 | medium | Peak target, 24 mm | Variable | 1.1021 | 306.859 | 0.371 | 134.640 | 110.24 |
 | medium | Spread target, 24 mm | Variable | 1.1021 | 307.096 | 0.075 | 134.588 | 110.24 |
+| medium | Joint target, 6 mm | Variable | 0.2755 | 324.506 | 0.223 | 123.771 | 110.24 |
 | medium | Joint target, 24 mm | Variable | 1.1021 | 306.890 | 0.242 | 134.622 | 110.24 |
 
 </details>
@@ -223,6 +226,16 @@ An allocation with all six gauges between 85% and 115% of nominal permits every 
 ![Competing objectives at both mass budgets](figures/allocations.png)
 
 ![Temperature changes in the conjugate solutions](figures/coupled_changes.png)
+
+### How the twelve cells respond
+
+On the medium grid, redistributing six 4 mm sheets at fixed mass lowers the peak by **0.067 K** and the range of the twelve cell means by **0.358 K** with the joint objective. The cutaway shows the cell field on the left and the sheets alone on the right. The grey plate locates the channels.
+
+![Twenty-four millimetres of aluminium redistributed between six gaps, coloured by temperature](figures/joint4-3d.png)
+
+The six medium-grid designs include two aluminium masses and three thermal objectives. The half of each cell at negative *y* is removed. Changes are relative to equal sheets of the same mass, at the same position within each cell. Blue regions cool and red regions warm. Each column uses its own scale. [Download mean changes, changes of peak and extrema of the local differences](data/design/response_medium.csv).
+
+![Cell temperature changes on the medium meshes](figures/response_medium.png)
 
 ### Sensitivity to operating conditions
 

@@ -283,6 +283,48 @@
     ],
     "insert_width_mm": 3.0
   },
+  "medium_tailored1": {
+    "level": "medium",
+    "sha256": "dcf36e4aeeba0c5d3bc05ef58095b7c7157f03caad70c225326d2b98d1a6e3d2",
+    "volumes": 508513,
+    "positions": [
+      1,
+      3,
+      5,
+      7,
+      9,
+      11
+    ],
+    "insert_width_mm": [
+      0.9,
+      1.05,
+      1.05,
+      1.0,
+      1.15,
+      0.85
+    ]
+  },
+  "medium_balanced1": {
+    "level": "medium",
+    "sha256": "619d7cda6efe15a818f52e35a3f1fe0ba08b3a6ce23caa23d96e05becdb57927",
+    "volumes": 508513,
+    "positions": [
+      1,
+      3,
+      5,
+      7,
+      9,
+      11
+    ],
+    "insert_width_mm": [
+      0.85,
+      1.05,
+      1.1,
+      1.05,
+      1.1,
+      0.85
+    ]
+  },
   "medium_tailored4": {
     "level": "medium",
     "sha256": "452ccca60bc4f065016656bd483e94081695daa0901832377995bf40abf1f4f5",
@@ -323,6 +365,27 @@
       4.4,
       4.2,
       3.6
+    ]
+  },
+  "medium_joint1": {
+    "level": "medium",
+    "sha256": "d8ee88deee6bfe085aa23b9485b69a65c93e058575bd0c999370e076dadee383",
+    "volumes": 508513,
+    "positions": [
+      1,
+      3,
+      5,
+      7,
+      9,
+      11
+    ],
+    "insert_width_mm": [
+      0.85,
+      1.1,
+      1.05,
+      1.05,
+      1.05,
+      0.9
     ]
   },
   "medium_joint4": {

@@ -282,6 +282,15 @@ The fixed-mass search above exports the trade-off curves and the [coupled sectio
 .\.venv\Scripts\python.exe src/allocation_maps.py --source check --coupled --output review/transfer
 ~~~
 
+## Redistribute the sheet thicknesses
+
+Use the [local-coordinate differences](data/design/response_medium.csv) to compare each of the twelve cells in the same material coordinates. The published calculation uses the full medium-grid array. After running both three-dimensional solutions and extracting the solid fields, the second command performs the calculation from those local files.
+
+~~~powershell
+.\.venv\Scripts\python.exe src/design_response.py --grid medium --released
+.\.venv\Scripts\python.exe src/design_response.py --grid medium
+~~~
+
 ## Compare the twelve cells
 
 The [cell-by-cell table](data/design/cell_offsets.csv) gives the mean and maximum temperatures and deviations from the corresponding average for that layout. Reconstruct the map from the released cell data and the full temperature arrays with the first command. The second uses local paired solutions and rebuilt sections.
@@ -371,12 +380,13 @@ Complete the laminar comparison, reference and design runs before exporting the 
 
 ## Reconstruct the three-dimensional spreader views
 
-Run after the matching fine-grid design.
+Run these commands after extracting the matching fields. The equal-thickness layouts use the fine grids. The six-sheet joint design with a total thickness of 24 mm uses the medium grid.
 
 ~~~powershell
 .\.venv\Scripts\python.exe src/volumes.py fin_fine_even_a report/figures 1.2 stack,pairs
 .\.venv\Scripts\python.exe src/volumes.py fin_fine_thick4_a report/figures 1.2 stack,pairs
 .\.venv\Scripts\python.exe src/volumes.py fin_fine_eight_a report/figures 1.2 stack,pairs
+.\.venv\Scripts\python.exe src/volumes.py fin_medium_joint4_a report/figures 1.2 stack,pairs
 ~~~
 
 The matched-position analysis also works without Fluent. The first command reads the distributed fields. Use the second only after generating both modified and original fine-grid results locally.

@@ -188,7 +188,7 @@ def run(level,trial,released):
     target='trial' if trial else level
     name='response_'+target
     dest=ROOT/'review/response'
-    if level=='fine' and not trial and not released:dest=FIG
+    if level in ('medium','fine') and not trial and not released:dest=FIG
     alternate=ROOT/'review/response_b'
     first=data(level,trial,released,'a')
     second=data(level,trial,released,'b')
@@ -220,7 +220,7 @@ def run(level,trial,released):
 
 if __name__=='__main__':
     cli=argparse.ArgumentParser()
-    cli.add_argument('--grid',default='fine',choices=['coarse','medium','fine'])
+    cli.add_argument('--grid',default='medium',choices=['coarse','medium','fine'])
     cli.add_argument('--trial',action='store_true')
     cli.add_argument('--released',action='store_true')
     opts=cli.parse_args()
