@@ -99,6 +99,132 @@
     ],
     "insert_width_mm": 3.0
   },
+  "coarse_tailored1": {
+    "level": "coarse",
+    "sha256": "dcbee70c4c31a245efdb95fe802d1de50f75f98100780ff0a5a784e47b428497",
+    "volumes": 195483,
+    "positions": [
+      1,
+      3,
+      5,
+      7,
+      9,
+      11
+    ],
+    "insert_width_mm": [
+      0.9,
+      1.05,
+      1.05,
+      1.0,
+      1.15,
+      0.85
+    ]
+  },
+  "coarse_balanced1": {
+    "level": "coarse",
+    "sha256": "bec47dbeec0d9037babe35a220a0cb913db8c6b1cd5542a90873ae923c68355f",
+    "volumes": 195483,
+    "positions": [
+      1,
+      3,
+      5,
+      7,
+      9,
+      11
+    ],
+    "insert_width_mm": [
+      0.85,
+      1.05,
+      1.1,
+      1.05,
+      1.1,
+      0.85
+    ]
+  },
+  "coarse_tailored4": {
+    "level": "coarse",
+    "sha256": "117218ed6527f9cb922b5bc7f6b1f6f11793285e9cd5c10a19355a3a5482b7f2",
+    "volumes": 195483,
+    "positions": [
+      1,
+      3,
+      5,
+      7,
+      9,
+      11
+    ],
+    "insert_width_mm": [
+      3.8,
+      3.8,
+      4.4,
+      4.0,
+      4.2,
+      3.8
+    ]
+  },
+  "coarse_balanced4": {
+    "level": "coarse",
+    "sha256": "e6d457c0bb54f07c11ef0210b0cd0d07356f549d3703211e5130229e2093cbe3",
+    "volumes": 195483,
+    "positions": [
+      1,
+      3,
+      5,
+      7,
+      9,
+      11
+    ],
+    "insert_width_mm": [
+      3.4,
+      4.0,
+      4.4,
+      4.4,
+      4.2,
+      3.6
+    ]
+  },
+  "coarse_joint1": {
+    "level": "coarse",
+    "sha256": "08e28319655558532398d6578b8532836027be3fb92c8f860cecb20de9c1c7f4",
+    "volumes": 195483,
+    "positions": [
+      1,
+      3,
+      5,
+      7,
+      9,
+      11
+    ],
+    "insert_width_mm": [
+      0.85,
+      1.1,
+      1.05,
+      1.05,
+      1.05,
+      0.9
+    ]
+  },
+  "coarse_joint4": {
+    "level": "coarse",
+    "sha256": "ddcdd2011f00e55a5e4e57bbb417da05489e1682bba70206cf34f09af6fc097b",
+    "volumes": 195483,
+    "positions": [
+      1,
+      3,
+      5,
+      7,
+      9,
+      11
+    ],
+    "insert_width_mm": [
+      3.6,
+      4.0,
+      4.4,
+      4.2,
+      4.0,
+      3.8
+    ]
+  },
   "medium_near": {
     "level": "medium",
     "sha256": "c7359c46869c159c1745b6c01e3f1d075a17a7c208d83da78948f0049693f146",

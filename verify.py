@@ -353,6 +353,42 @@ def channels(metadata, fields, reported):
     return heat, mixed, dp, yplus
 
 
+def comparable_layouts():
+    """Recover common configurations from their physical dimensions and test every pair."""
+    from decimal import Decimal as D
+    base = DATA / "design"
+    groups = {}
+    scores = {}
+    for r in rows(base / "solutions.csv"):
+        widths = tuple(map(D, r["widths_mm"].split()))
+        key = (r["gaps"], widths)
+        mass = sum(widths, D(0))*148*115*2698 / 10**9
+        groups.setdefault(key, {})[r["grid"]] = r["study"]
+        scores[r["study"]] = (mass, D(r["peak_K"]), D(r["spread_K"]))
+    grids = ("coarse", "medium", "fine")
+    common = [v for v in groups.values() if all(g in v for g in grids)]
+    tests = rows(base / "matched_pairs.csv")
+    expected = {(g,a[g],b[g]) for g in grids for a in common for b in common if a!=b}
+    require(len(tests)==len(expected), "Comparison count")
+    rejected = set()
+    for r in tests:
+        a,b = r["selected"],r["comparison"]
+        expected.remove((r["grid"],a,b))
+        differences = [x-y for x,y in zip(scores[a],scores[b])]
+        for k,v in zip(("mass_difference_kg","peak_difference_K","range_difference_K"),differences):
+            require(abs(D(r[k])-v) <= D("0.00000000051"), "Grid contrast " + k)
+        dominates = all(t<=0 for t in differences) and any(t<0 for t in differences)
+        require(int(r["dominates"])==int(dominates), "Three-objective ordering")
+        if dominates:
+            rejected.add(b)
+    require(not expected,"Missing pair")
+    reported = rows(base / "matched_layouts.csv")
+    require({r["study"] for r in reported}=={x for k in common for x in k.values()},"Common layouts")
+    for r in reported:
+        require(bool(int(r["nondominated"])) == (r["study"] not in rejected), "Common-grid decision")
+    return len(common), len(tests)
+
+
 def designs(cubes):
     source = read(SITE / "index.html")
     layouts = json.loads(read(ROOT / "viewer/layouts.json"))
@@ -785,6 +821,8 @@ def main():
     gauges = width_studies(metadata, fields)
     print(f"{gauges} fixed-mass allocations checked at each of two resolutions.")
     total, count = designs(fields["stacks"])
+    layouts, contrasts = comparable_layouts()
+    print(f"{layouts} configurations on all grids, {contrasts} directed comparisons verified.")
     print(f"Reduced model, {total} arrangements. The 6 mm budget has its minimum at {winner['positions']}.")
     print(f"{count} three-dimensional solutions checked against cell tables and extracted sections.")
 

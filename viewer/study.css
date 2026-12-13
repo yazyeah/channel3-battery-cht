@@ -22,6 +22,17 @@
 #perfProbe small{display:block;padding-top:6px}
 #perfLink button{background:var(--ink);color:#000}
 #perfLink select{max-width:100%}
+.perfMesh{display:grid;grid-template-columns:1fr 1.35fr;align-items:center;gap:6%;padding:22px 0;border-bottom:1px solid var(--line)}
+.perfMesh small{display:block;max-width:29em;margin-top:8px}
+#perfAcross{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse}
+#perfAcross td,#perfAcross th{font-weight:400;text-align:right;padding:7px 0}
+#perfAcross th:first-child{text-align:left}
+#perfAcross th{color:var(--quiet)}
+#perfAcross thead th{border-bottom:1px solid var(--line)}
+#perfAcross .activeLevel{color:var(--warm)}
+@media(max-width:800px){.perfMesh{grid-template-columns:100%;gap:14px}.perfMesh small{max-width:none}}
+@media(max-width:410px){#perfAcross{font-size:14px}}
+@media(max-width:345px){#perfAcross{font-size:13px}}
 @media(max-width:1010px){
  .perfrow{grid-template-columns:minmax(155px,1fr) repeat(3,minmax(72px,.44fr)) minmax(234px,2fr);gap:9px}
  .perfStrip{margin-left:3px;gap:1px}

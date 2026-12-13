@@ -113,7 +113,7 @@ def data(level,trial,released,method):
         cols.append(col)
     return cols
 
-def surface(ax,item,limit):
+def surface(ax,item,limit,labels=False):
     field,x,y,z=(item[k] for k in ['field','x','y','z'])
     alpha,beta=np.deg2rad([12,18])
     ca,sa,cb,sb=np.cos(alpha),np.sin(alpha),np.cos(beta),np.sin(beta)
@@ -132,6 +132,10 @@ def surface(ax,item,limit):
         edge=x+i*47.
         assert ca*edge[0]>previous
         previous=ca*edge[-1]+sa*74.
+        if labels:
+            centre=project((edge[0]+edge[-1])/2,37.,0.)[0]
+            ax.text(centre,-.024,str(i+1),transform=ax.get_xaxis_transform(),
+                    ha='center',va='top',size=7.1,color=INK,clip_on=False)
         zf,xf=np.meshgrid(z,edge)
         zc,yc=np.meshgrid(z,y[mid:])
         xt,yt=np.meshgrid(edge,y[mid:])
@@ -161,12 +165,12 @@ def make(cols,tag,out):
         limit=round(step*math.ceil(maximum/step),4)
         for i,case in enumerate(group):
             ax=fig.add_axes([(j+.018)/n,(80-33*i)/113,.965/n,26/113])
-            note=surface(ax,case,limit)
+            note=surface(ax,case,limit,i==len(group)-1)
             info.append(note)
             fig.text((j+.023)/n,(108-33*i)/113,
                      r'$\mathbf{'+chr(97+i*n+j)+r'}$   '+case['title'],
                      ha='left',va='bottom',size=8.6,color=INK)
-        bar=fig.add_axes([(j+.194)/n,6.45/113,.785/n,2.8/113])
+        bar=fig.add_axes([(j+.194)/n,6.45/113,.76/n,2.8/113])
         norm=Normalize(-limit,limit)
         cb=fig.colorbar(ScalarMappable(cmap=cm.vik,norm=norm),cax=bar,
                        orientation='horizontal',ticks=np.linspace(-limit,limit,5))

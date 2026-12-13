@@ -44,10 +44,22 @@ function buildPerformance(){
  }
  const buttons=list('#perfKind button')
  const signed=(v,d=3)=>(+v.toFixed(d)>0?'+':'')+fmt(v,d)
+ const levels=['coarse','medium','fine']
+ const matchKey=(r,level)=>JSON.stringify([level,r.gaps,r.widths])
+ const crossGrid=new Map(solvedCases.map(r=>[matchKey(r,r.level),r]))
+ if(crossGrid.size!==solvedCases.length)throw Error('Ambiguous coupled comparison')
  function readout(){
   const A=ref,B=chosen
   $('perfCompare').textContent=caseName(B)+'  −  '+caseName(A)
   $('perfGain').textContent='Peak '+signed(B.peak-A.peak)+' K   ·   Range '+signed(B.spread-A.spread)+' K   ·   Mass '+signed(B.mass-A.mass,4)+' kg'
+  const t=$('perfAcross')
+  levels.forEach((level,j)=>{
+   const a=crossGrid.get(matchKey(A,level)),b=crossGrid.get(matchKey(B,level))
+   for(const row of t.rows)row.cells[j+1].classList.toggle('activeLevel',level===grid.value)
+   for(const [i,key] of ['peak','spread'].entries()){
+    t.rows[i+1].cells[j+1].textContent=(a&&b)?signed(b[key]-a[key],4):'—'
+   }
+  })
  }
  function select(r,j){
   if(!visible.includes(r)||j<0||j>=12)return

@@ -31,7 +31,7 @@ The atlas opens without an account or an Ansys installation. [Build a single off
 | [Outlet profiles](https://yazyeah.github.io/channel3-battery-cht/#/outlets) | Compare normal velocity and temperature over matching [outlet patches](data/sensitivity/outlet_patches.csv) on three meshes with two flow models |
 | [Conditions](https://yazyeah.github.io/channel3-battery-cht/#/conditions) | Compare local section and contact values when the coolant supply and boundary conditions change |
 | [Design](https://yazyeah.github.io/channel3-battery-cht/#/design) | Move heat spreaders in a two-dimensional model or traverse every cell and sheet in selected three-dimensional Fluent solutions |
-| [Rank designs](https://yazyeah.github.io/channel3-battery-cht/#/performance) | Restrict the comparison to a given aluminium mass, inspect the mean and maximum temperature in each of the twelve cells and open the corresponding pair of three-dimensional sections |
+| [Rank designs](https://yazyeah.github.io/channel3-battery-cht/#/performance) | Filter by aluminium mass, inspect individual cells and compare the same two layouts on each available grid. Open the corresponding pair of three-dimensional sections |
 | [Thickness allocation](https://yazyeah.github.io/channel3-battery-cht/#/gauges) | Redistribute a fixed mass across six sheets, inspect the temperature change relative to equal gauges and explore the two thermal objectives |
 
 In **Surfaces**, choose wetted wall temperature or heat flux and then a stack design. A difference map subtracts the original value on the same face. The [wall comparison](data/design/wet.json) reports surface averages and changes through the full cell volume. Warm bands on the bores develop beneath the sheet feet.
@@ -129,7 +129,7 @@ A separate design study keeps the channel geometry, generating volume and inlet 
 
 ### Coupled response
 
-The [design view](https://yazyeah.github.io/channel3-battery-cht/#/design) separates two calculations. **Placement model** solves an averaged conduction equation in the browser. Select two gaps to move a sheet. **Fluent comparison** shows completed three-dimensional runs on the same grid level. Choose a shared temperature scale to compare the fields directly. The slider moves the same section through both stacks. The archive includes all **848,352 solid temperatures** in the cells and sheets of **15 paired configurations**, covering 374 layers in y. Expand **Temperature change inside each cell** to subtract two solutions at matching local coordinates. Reported extrema and averages use the entire volume.
+The [design view](https://yazyeah.github.io/channel3-battery-cht/#/design) separates two calculations. **Placement model** solves an averaged conduction equation in the browser. Select two gaps to move a sheet. **Fluent comparison** shows completed three-dimensional runs on the same grid level. Choose a shared temperature scale to compare the fields directly. The slider moves the same section through both stacks. The archive includes all **1,021,152 solid temperatures** in the cells and sheets of **21 paired configurations**, covering 494 layers in y. Expand **Temperature change inside each cell** to subtract two solutions at matching local coordinates. Reported extrema and averages use the entire volume.
 
 The second placement screen distributes 24 mm of combined thickness among six to eleven equal sheets. A 4 mm maximum sheet thickness and 3 mm end margins define this separate study. [All 1,024 arrangements](data/screen/counts_high.csv) are included.
 
@@ -151,6 +151,12 @@ The second placement screen distributes 24 mm of combined thickness among six to
 | coarse | Alternating | 6 × 3 | 0.8266 | 309.565 | 0.625 | 133.018 | 109.25 |
 | coarse | Alternating | 6 × 4 | 1.1021 | 307.047 | 0.620 | 134.568 | 109.25 |
 | coarse | Eight sheets | 8 × 3 | 1.1021 | 306.941 | 0.819 | 134.723 | 109.25 |
+| coarse | Peak target, 6 mm | Variable | 0.2755 | 324.586 | 0.353 | 123.670 | 109.25 |
+| coarse | Spread target, 6 mm | Variable | 0.2755 | 324.669 | 0.131 | 123.643 | 109.25 |
+| coarse | Peak target, 24 mm | Variable | 1.1021 | 306.937 | 0.392 | 134.537 | 109.25 |
+| coarse | Spread target, 24 mm | Variable | 1.1021 | 307.169 | 0.060 | 134.486 | 109.25 |
+| coarse | Joint target, 6 mm | Variable | 0.2755 | 324.595 | 0.228 | 123.663 | 109.25 |
+| coarse | Joint target, 24 mm | Variable | 1.1021 | 306.967 | 0.265 | 134.519 | 109.25 |
 | medium | Reference | — | 0.0000 | 380.374 | 1.375 | 88.966 | 110.24 |
 | medium | Offset | 6 × 1 | 0.2755 | 325.134 | 1.295 | 123.611 | 110.24 |
 | medium | Alternating | 6 × 1 | 0.2755 | 324.631 | 0.661 | 123.841 | 110.24 |
@@ -167,6 +173,15 @@ On the fine grid, the lowest peak among the coupled configurations is **306.91 K
 ![Temperature inside the cell stack with six 1 mm sheets](figures/spreader3d.png)
 
 ![Changes in cell and bore temperature for the two fine-grid spreader geometries](figures/redistribution.png)
+
+### Designs that remain nondominated on all three grids
+
+Only the **3 layouts** solved on all three grids enter this comparison. A layout is dominated if another has no greater added mass, peak temperature or range of cell means, and strictly improves at least one. Comparing before rounding gives the following set.
+
+the original module · 6 sheets of 1 mm · 6 sheets of 4 mm
+
+The [grid-by-grid rankings](data/design/matched_layouts.csv) identify the same geometry on each grid. All **18 signed comparisons** in the [pair table](data/design/matched_pairs.csv) subtract the second layout from the first. Small differences can be sensitive to discretisation. Use [Grid sensitivity](https://yazyeah.github.io/channel3-battery-cht/#/performance) to inspect the same pair after refinement.
+
 
 ### Distributing a fixed mass
 
@@ -197,6 +212,8 @@ An allocation with all six gauges between 85% and 115% of nominal permits every 
 | [24 mm](data/design/tolerance4_48.json) | 307.109 | 307.042 | 0.832 | 0.335 |
 
 ![Competing objectives at both mass budgets](figures/allocations.png)
+
+![Temperature changes in the conjugate solutions](figures/coupled_changes.png)
 
 ### Sensitivity to operating conditions
 

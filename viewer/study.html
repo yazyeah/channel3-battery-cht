@@ -23,6 +23,14 @@
 </div>
 <div id="perfLink" class="split"><div><h3 id="perfCompare"></h3><p id="perfGain"></p></div><div class="controls">
 <select aria-label="Baseline for the selected design" id="perfA"></select><button id="perfOpen">Compare sections ↗</button></div></div>
+<div class="perfMesh">
+  <div><h3>Grid sensitivity</h3><small>Each difference uses the two layouts above on the same grid. Negative values favour the selected layout. A dash marks an untested pair.</small></div>
+  <table id="perfAcross" aria-label="Selected layout minus the comparison layout, in kelvin">
+    <thead><tr><th scope="col">Change (K)</th><th scope="col">Coarse</th><th scope="col">Medium</th><th scope="col">Fine</th></tr></thead>
+    <tbody><tr><th scope="row">Peak</th><td></td><td></td><td></td></tr>
+    <tr><th scope="row">Range</th><td></td><td></td><td></td></tr></tbody>
+  </table>
+</div>
 <div class="note"><strong>How to read the map.</strong> Each colour gives the difference from that row’s average of twelve cell means or twelve maxima. Blue indicates a cooler cell and red a warmer one. The table always gives the highest temperature in the cells and the range of their volume means. Cell 1 is nearest the ports. “Peak”, “Spread” and “Joint” identify the objectives used to choose the sheet thicknesses. Rankings use only the displayed three-dimensional solutions, with perfect contacts. Differences smaller than the effect of mesh refinement should be interpreted with caution.</div>
 </section>
 

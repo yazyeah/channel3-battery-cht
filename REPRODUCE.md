@@ -237,7 +237,7 @@ To repeat the one-step sensitivity analysis at both masses, run these commands f
 
 ~~~powershell
 .\.venv\Scripts\python.exe src/tolerance.py --released --output review/transfer
-.\.venv\Scripts\python.exe src/allocation_maps.py --source public --output review/transfer
+.\.venv\Scripts\python.exe src/allocation_maps.py --source public --coupled --output review/transfer
 ~~~
 
 
@@ -261,6 +261,25 @@ Use both resolutions of the released candidate tables. This command selects the 
 
 ~~~powershell
 .\.venv\Scripts\python.exe src/joint_design.py --released
+~~~
+
+## Rank the layouts across all grids
+
+The first command computes the three-objective rankings from the published grid records and from the twelve cell temperatures for each case. The second uses locally extracted results after creating the design sections. The set of layouts is the intersection across all three grids. The [decision record](data/design/grid_decisions.json) lists all three memberships and the designs that dominate a given layout on every grid.
+
+~~~powershell
+.\.venv\Scripts\python.exe src/decision.py --released
+.\.venv\Scripts\python.exe src/decision.py
+~~~
+
+## Compare the same material after redistributing aluminium
+
+The fixed-mass search above exports the trade-off curves and the [coupled sections](figures/coupled_changes.png) from the released fields. The latter compare the same column within each cell and each sheet, since the global positions shift when metal moves between gaps. To replace the released fields with local coarse solutions, extract the sections and use both sets of independent runs.
+
+~~~powershell
+.\.venv\Scripts\python.exe src/variant_fields.py
+.\.venv\Scripts\python.exe src/allocation_maps.py --coupled
+.\.venv\Scripts\python.exe src/allocation_maps.py --source check --coupled --output review/transfer
 ~~~
 
 ## Reconstruct temperatures over a finite area

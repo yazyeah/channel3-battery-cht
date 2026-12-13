@@ -1,0 +1,58 @@
+{
+  "grids": [
+    "coarse",
+    "medium",
+    "fine"
+  ],
+  "matched": 3,
+  "contrasts": 18,
+  "minima": {
+    "coarse": {
+      "peak": "fin_coarse_thick4",
+      "spread": "fin_coarse_thick4"
+    },
+    "medium": {
+      "peak": "fin_medium_thick4",
+      "spread": "fin_medium_thick4"
+    },
+    "fine": {
+      "peak": "fin_fine_thick4",
+      "spread": "fin_fine_thick4"
+    }
+  },
+  "designs": [
+    {
+      "fine": "sst_fine",
+      "mass_kg": 0.0,
+      "efficient_on": 3,
+      "signs": [
+        1,
+        1,
+        1
+      ],
+      "dominated_on_all_by": []
+    },
+    {
+      "fine": "fin_fine_even",
+      "mass_kg": 0.27551976,
+      "efficient_on": 3,
+      "signs": [
+        1,
+        1,
+        1
+      ],
+      "dominated_on_all_by": []
+    },
+    {
+      "fine": "fin_fine_thick4",
+      "mass_kg": 1.10207904,
+      "efficient_on": 3,
+      "signs": [
+        1,
+        1,
+        1
+      ],
+      "dominated_on_all_by": []
+    }
+  ]
+}
