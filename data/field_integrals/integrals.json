@@ -1,0 +1,25 @@
+{
+  "values": {
+    "sensible_W": 88.98878895307953,
+    "apparent_W": 98.79437038042342,
+    "bias_W": 9.805581427343881,
+    "bias_pct": 11.018895236920235,
+    "light_gap1_flux": 4.039722227433446,
+    "heavy_gap1_flux": 1.9030528394340978,
+    "active_pct_change": 5.808649906064968,
+    "active_cm3_change": 332.18042390811854,
+    "t95_change": 0.1852102808961149,
+    "slab_x": 0.15785234899328862,
+    "slab_y": 4.410201342281878,
+    "slab_z": 176.33333333333334,
+    "k_ratio": 16.555555555555557
+  },
+  "files": {
+    "outlet_power.csv": "79373bfa42f3c8758dc2572594a739cd264ad78c02ccf6f0522764d68ad4f586",
+    "graded_feet.csv": "8fb3fd889b4f92b72f3fcfac20946330ae81dcf8dccededb8d0a6d7b0f67ef80",
+    "active_volume.csv": "6e838cb904c86864c6da944b269ef6209cdc2b19bb57530b7b898552c669d53f",
+    "outlet_power.png": "df5de6f77a6c03344a93109beb64934e217b5e6c8dc716c68ffd03b8f0e02489",
+    "graded_feet.png": "cec4a964e291766ce99ea8a08f26711484dc6472dd22af536425c65bc1022b82",
+    "active_height.png": "665fa1faf77fe654e3505516fc020bb60829a83b5d252d3a68b74ae0c2008bad"
+  }
+}

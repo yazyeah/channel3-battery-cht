@@ -95,6 +95,23 @@ The [24-layer](design/tolerance1_24.json) and [48-layer](design/tolerance1_48.js
 
 Inside the cells the reference and aluminium variants share the same local grid. **shift_mm** gives the horizontal translation of each cell relative to its initial position. The comparison omits aluminium volumes. **cooled_pct** is the fraction of cell volume in percent whose temperature declined. This is a volume integral, independent of the local mesh density.
 
+## Native cut planes
+
+The [27 Fluent sections](reference/native_sections.csv) give the requested coordinates in metres, the measured plane bounds in metres and the areas in square metres. Each temperature interval spans interpolated section nodes in kelvin. For example, the horizontal sections through the cells at 5, 57.5 and 92 mm are labelled `slice-stack-z5`, `slice-stack-z57p5` and `slice-stack-z92`. Their extrema can differ slightly from the maximum control-volume temperature in the stack.
+
+## Discharge, foot flux and hot volume
+
+The [field integrals](field_integrals) use the same fine SST outlets, medium-grid graded sheets and three-grid uniform layouts as the main results. The [rebuild command](../REPRODUCE.md#rebuild-the-field-integrals-without-fluent) uses these inputs without a flow solver.
+
+| File | Definitions |
+|:--|:--|
+| [Outlet power](field_integrals/outlet_power.csv) | One row per outlet. The three shares refer to faces with outward normal velocity at least 0.128 m/s. Sensible power sums mass flow times heat capacity times the rise above 293.15 K. Bias equals the area-based estimate minus that sum. The spatial covariance integral has the opposite sign. |
+| [Foot data](field_integrals/feet.csv.gz) | Four consecutive blocks of six rows, in gap order 1, 3, 5, 7, 9, 11. The blocks are equal and jointly graded sheets at 6 mm total, then equal and jointly graded sheets at 24 mm. Fluxes in W/m² follow the two half widths in increasing x and 28 equal intervals from y = −74 to 74 mm. Heat flow into the plate is positive. |
+| [Foot changes](field_integrals/graded_feet.csv) | The change in total power (W) includes the change in area. Local changes (kW/m²) compare the same half width and y interval in the two footprints at each gap. |
+| Active material on the [coarse](field_integrals/active_coarse.csv.gz), [medium](field_integrals/active_medium.csv.gz) and [fine](field_integrals/active_fine.csv.gz) grids | Temperatures in kelvin for the six-sheet and eight-sheet designs. The rows follow increasing z, y, cell number, then local x from slowest to fastest. Grid sizes (z, y, cells, x) are (24,20,12,4), (34,28,12,5) and (44,34,12,6). At edge fraction u the height is 115 [u − 0.38 sin(2πu)/(2π)] mm. The other two spacings are uniform within each cell. |
+| [Active volume](field_integrals/active_volume.csv) | Volume-weighted temperature percentiles use the smallest sampled temperature at which the cumulative volume fraction reaches the indicated percentile. Hot regions use a strict greater-than comparison. All cell volumes sum to 0.00571872 m³ in each design. |
+| [Integrals](field_integrals/integrals.json) | Combined quantities, ideal directional conduction scales and SHA-256 digests of the three tables and three reference images. |
+
 ### Outlet profiles on a shared cross-section
 
 [Boundary faces](sensitivity/outlet_faces.csv.gz) stores one quadrilateral per row for the three discharges on all three grids with the SST and laminar models. The two versions use the same physical grid. Indices start at zero within each model, grid and port. The four vertices are counterclockwise with positive horizontal x and upward z, viewed from negative y. Coordinates are offsets in millimetres from the bore centre at y = −79 mm, z = −7.5 mm and x = 20, 40 or 60 mm for A, B and C. The normal velocity and mass flow rate are positive outwards.

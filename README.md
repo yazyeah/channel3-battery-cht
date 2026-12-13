@@ -105,6 +105,10 @@ The [discharge maps](https://yazyeah.github.io/channel3-battery-cht/#/outlets) c
 
 ![Change in discharge velocity and temperature across the two refinement steps](figures/outlet_refinement.png)
 
+Integrating the face mass fluxes gives **88.989 W** of sensible heating. Using area-mean outlet temperatures would give **98.794 W**, an overestimate of **11.02%**. The [passage balance](data/field_integrals/outlet_power.csv) separates this bias from the small diffusive contribution at the inlet. In the lower row below, each half of the colour scale is linear, spanning −600 to 0 and 0 to 50 kW m⁻².
+
+[![Outlet sensible flux and local velocity–temperature covariance for all three passages](figures/outlet_power.png)](https://yazyeah.github.io/channel3-battery-cht/#/outlets)
+
 ### How much can the plate alone achieve?
 
 A hypothetical uniform base at the liquid inlet temperature gives **379.23 K** at the hottest point of the unchanged stack. Even this ideal boundary lowers the maximum by only 1.13 K. The [conduction solution](data/sensitivity/isothermal.csv) holds the conductivity tensor, generation and film boundary fixed. It motivates a shorter heat path inside the module.
@@ -270,6 +274,16 @@ For the 4 mm sheets, resistance at each foot raises the peak by 1.99 K but narro
 A sheet can carry heat into the plate and also return some heat to a neighbouring cell. The six clustered sheets return 36.90 W on the coarse grid. Alternating gaps reduce the return to 4.32 W and deliver 88.41 W through the feet. The [individual sheet balances](data/design/sheets) report both directions and the heat lost from exposed edges.
 
 ![Signed transfer on both broad faces and at each sheet foot for three layouts](figures/sheet_transfer.png)
+
+The [medium-grid foot maps](figures/graded_feet.png) compare the two graded designs with their equal-gauge counterparts. At the first gap, the mean flux rises as each foot narrows, even though the integrated heat rate falls. [The changes by gap](data/field_integrals/graded_feet.csv) distinguish the two effects.
+
+### How much active material is hot?
+
+With 24 mm of added aluminium, the fraction of active material above 306 K falls from **26.70%** with six sheets to **20.89%** with eight. This corresponds to **332.2 cm³** on the fine grid. The [volume distributions](data/field_integrals/active_volume.csv) show the same ordering on all three grids. The temperature is a comparison level, with no safety rating attached. Six sheets still produce the smaller spread of cell means.
+
+[![Fractions of the vertical columns above 306 K, with six and eight equal sheets](figures/active_height.png)](data/field_integrals/active_volume.csv)
+
+[Recreate all three maps from released fields](REPRODUCE.md#rebuild-the-field-integrals-without-fluent).
 
 ## Reproduction
 

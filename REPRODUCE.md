@@ -20,6 +20,20 @@ The [online atlas](https://yazyeah.github.io/channel3-battery-cht/) requests onl
 python standalone.py
 ~~~
 
+## Rebuild the field integrals without Fluent
+
+Use the Python dependencies in [requirements.txt](requirements.txt) from the project root. A compact set of [released temperatures and heat fluxes](data/field_integrals) and [discharge faces](data/sensitivity/outlet_faces.csv.gz) is sufficient for this analysis.
+
+~~~text
+python src/field_integrals.py --published
+~~~
+
+The program writes the passage powers, changes at the six sheet feet, volume percentiles and threshold fractions to `results/field_integrals`. It also renders three figures in PDF, SVG and PNG under `report/figures`. The released data remain unchanged. The numerical outputs can be compared with the corresponding tables in `data/field_integrals`. Font availability and the graphics backend can affect image bytes.
+
+To repeat the extraction after the full solver workflow, complete the outlet, sheet interface and design analyses first. Run the same command without `--published`. It reads the mapped control volumes and the surface exports, tests geometric weights against native volumes, and writes the compact inputs together with the derived tables.
+
+## Interactive geometry and model checks
+
 Four Node.js checks measure the display solids, reconstruct the liquid and metal mesh at 43 planes, integrate finite measurement areas over 11,776 exposed faces and test the reduced-order thickness model.
 
 ```shell
