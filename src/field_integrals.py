@@ -228,6 +228,28 @@ def active_inputs(published, grid, nx, ny, nz):
     return data,v,edges,y,z
 
 
+def percentiles(temperature, volumes, targets):
+    """Smallest temperature with cumulative volume at least the target fraction."""
+    ix = temperature.argsort()
+    weights = volumes[ix]
+    total = math.fsum(weights)
+    # Use cumulative sums only to find a starting index. A full half-stack can
+    # lie exactly on a percentile. Re-sum both sides of that crossing accurately.
+    guess = np.searchsorted(np.cumsum(weights), np.asarray(targets)*total)
+    output = []
+    for p, i in zip(targets, guess, strict=True):
+        i = min(int(i), len(weights)-1)
+        threshold = p*total
+        while i and math.fsum(weights[:i]) >= threshold:
+            i -= 1
+        while math.fsum(weights[:i+1]) < threshold:
+            i += 1
+        value = temperature[ix[i]]
+        assert math.fsum(volumes[temperature<value]) < threshold <= math.fsum(volumes[temperature<=value])
+        output.append(value)
+    return output
+
+
 def hot(published):
     rows = []
     w,h = 160.,52.
@@ -237,11 +259,7 @@ def hot(published):
         weights = vol.ravel()/vol.sum()
         for col,key in enumerate(ACTIVE):
             temp = data[:,col]
-            idx = temp.argsort()
-            target = [.5,.9,.95,.99]
-            quantiles = temp[idx][np.searchsorted(np.cumsum(weights[idx]),target)]
-            for level,t in zip(target,quantiles,strict=True):
-                assert weights[temp<t].sum() < level <= weights[temp<=t].sum()
+            quantiles = percentiles(temp, vol.ravel(), [.5,.9,.95,.99])
             frac = [100.*weights[temp>t].sum() for t in (305.,306.,306.5)]
             rows.append(dict(grid=grid,layout=key,volumes=len(temp),active_m3=vol.sum(),
                         mean_K=np.average(temp,weights=weights),peak_K=temp.max(),
