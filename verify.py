@@ -385,7 +385,16 @@ def comparable_layouts():
     reported = rows(base / "matched_layouts.csv")
     require({r["study"] for r in reported}=={x for k in common for x in k.values()},"Common layouts")
     for r in reported:
-        require(bool(int(r["nondominated"])) == (r["study"] not in rejected), "Common-grid decision")
+        tag = r["study"]
+        require(bool(int(r["nondominated"])) == (tag not in rejected), "Common-grid decision")
+        for metric,col in [(1,"excess_peak_K"),(2,"excess_range_K")]:
+            v = scores[tag]
+            peers = [scores[k[r["grid"]]] for k in common if scores[k[r["grid"]]][0]==v[0]]
+            delta = v[metric]-min(x[metric] for x in peers)
+            require(abs(D(r[col])-delta)<D("0.00000000051"), "Fixed mass " + col)
+        cells = rows(base / "cells" / (tag+".csv"))
+        for k, h in [("peak_cell","T_max"),("warmest_mean_cell","T_mean")]:
+            require(int(r[k])==int(max(cells, key=lambda c:D(c[h]))["cell"]), "Location of " + k)
     return len(common), len(tests)
 
 

@@ -600,6 +600,180 @@
     }
   },
   {
+    "job": "fin_medium_eight_a",
+    "mesh": "medium_eight",
+    "worker": "solve",
+    "extra": {
+      "positions": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8,
+        10,
+        11
+      ],
+      "insert_width_mm": 3.0
+    }
+  },
+  {
+    "job": "fin_medium_eight_b",
+    "mesh": "medium_eight",
+    "worker": "solve",
+    "extra": {
+      "positions": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8,
+        10,
+        11
+      ],
+      "insert_width_mm": 3.0
+    }
+  },
+  {
+    "job": "fin_medium_tailored4_a",
+    "mesh": "medium_tailored4",
+    "worker": "solve",
+    "extra": {
+      "positions": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "insert_width_mm": [
+        3.8,
+        3.8,
+        4.4,
+        4.0,
+        4.2,
+        3.8
+      ]
+    }
+  },
+  {
+    "job": "fin_medium_tailored4_b",
+    "mesh": "medium_tailored4",
+    "worker": "solve",
+    "extra": {
+      "positions": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "insert_width_mm": [
+        3.8,
+        3.8,
+        4.4,
+        4.0,
+        4.2,
+        3.8
+      ]
+    }
+  },
+  {
+    "job": "fin_medium_balanced4_a",
+    "mesh": "medium_balanced4",
+    "worker": "solve",
+    "extra": {
+      "positions": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "insert_width_mm": [
+        3.4,
+        4.0,
+        4.4,
+        4.4,
+        4.2,
+        3.6
+      ]
+    }
+  },
+  {
+    "job": "fin_medium_balanced4_b",
+    "mesh": "medium_balanced4",
+    "worker": "solve",
+    "extra": {
+      "positions": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "insert_width_mm": [
+        3.4,
+        4.0,
+        4.4,
+        4.4,
+        4.2,
+        3.6
+      ]
+    }
+  },
+  {
+    "job": "fin_medium_joint4_a",
+    "mesh": "medium_joint4",
+    "worker": "solve",
+    "extra": {
+      "positions": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "insert_width_mm": [
+        3.6,
+        4.0,
+        4.4,
+        4.2,
+        4.0,
+        3.8
+      ]
+    }
+  },
+  {
+    "job": "fin_medium_joint4_b",
+    "mesh": "medium_joint4",
+    "worker": "solve",
+    "extra": {
+      "positions": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "insert_width_mm": [
+        3.6,
+        4.0,
+        4.4,
+        4.2,
+        4.0,
+        3.8
+      ]
+    }
+  },
+  {
     "job": "fin_fine_even_a",
     "mesh": "fine_even",
     "worker": "solve",
@@ -661,6 +835,42 @@
         11
       ],
       "insert_width_mm": 4.0
+    }
+  },
+  {
+    "job": "fin_fine_eight_a",
+    "mesh": "fine_eight",
+    "worker": "solve",
+    "extra": {
+      "positions": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8,
+        10,
+        11
+      ],
+      "insert_width_mm": 3.0
+    }
+  },
+  {
+    "job": "fin_fine_eight_b",
+    "mesh": "fine_eight",
+    "worker": "solve",
+    "extra": {
+      "positions": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8,
+        10,
+        11
+      ],
+      "insert_width_mm": 3.0
     }
   }
 ]

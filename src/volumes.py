@@ -164,7 +164,8 @@ def volume(d,out,scale=1.,mode='slice'):
         elif mode=='levels':
             mask=(xx<99.)&(zz<40.) | ((xx>=99.)&(xx<189.)&(zz<70.)) | ((xx>=189.)&(xx<269.)&(zz<92.)) | (xx>=269.)
         elif mode=='fins':
-            mask=(xx<=85.)|(xx>286.)|(zone==7)
+            if zone!=7: continue
+            mask=np.ones(len(xx),dtype=bool)
         elif mode=='sections':
             ux=np.unique(np.round(xx,5))
             targets=np.array([29,99,185,267,337])
@@ -185,6 +186,7 @@ def volume(d,out,scale=1.,mode='slice'):
     floor=floor.clean(tolerance=.00005,absolute=True).compute_normals(split_vertices=True,feature_angle=30.,auto_orient_normals=True)
     block(p,floor,AL,False)
     if mode=='sections':v=[-1.7,-1.35,.97]
+    elif mode=='fins':v=[-.34,-1.31,1.03]
     else:v=[-.74,-1.31,.86]
     render(p,out/('stack_'+mode+'.png'),[183,-1,51.],v,297.5)
     return data
@@ -232,7 +234,7 @@ def pairs(folder,out,fin=False,cfg=None):
         paper_pair(folder,out,'surfaces3d',[('separated','Contact, tube walls and underside'),('T_return','Tube walls at the return bends')],cm.lajolla_r,(294.2,296.3),'Wall temperature (K)',ticks=[294.2,294.5,294.8,295.1,295.4,295.7,296.,296.3])
     else:
         _,figure,limits,ticks=spreader_style(cfg)
-        paper_pair(folder,out,figure,[('stack_slice','Cutaway of the modified stack'),('stack_fins','Exposed spreaders and end cells')],cm.batlow,limits,'Solid temperature (K)',ticks=ticks)
+        paper_pair(folder,out,figure,[('stack_slice','Cutaway of the modified stack'),('stack_fins','Spreaders on the cooling plate')],cm.batlow,limits,'Solid temperature (K)',ticks=ticks)
 
 def main(job,output=FIG,scale=1.,plots='grid,stack,plates,tubes'):
     d=Data(job)

@@ -573,7 +573,7 @@ async function showOriginal(){
  $('openFrame').href='#/original/'+item.key
  $('caseName').textContent=item.configuration+'   ·   '+(item.study==='sst_fine'?'Reference geometry and conditions':'Additional study')
  const similar=[]
- const labels={fine:'Reference',detail:'Detail',lam:'Laminar',layout_bank:'Clustered',layout_near:'Offset',layout_even:'Alternating',even:'1 mm fine',thick:'4 mm fine',eight:'Eight sheets',joint1:'Graded · 6 mm',joint4:'Graded · 24 mm'}
+ const labels={fine:'Reference',detail:'Detail',lam:'Laminar',layout_bank:'Clustered',layout_near:'Offset',layout_even:'Alternating',even:'1 mm fine',thick:'4 mm fine',eight:'Eight sheets',tailored1:'Peak · 6 mm',balanced1:'Range · 6 mm',joint1:'Joint · 6 mm',tailored4:'Peak · 24 mm',balanced4:'Range · 24 mm',joint4:'Joint · 24 mm'}
  for(let i=0;i<gallery.length;i++){
   const target=gallery[i]
   if((target.frame!==item.frame)&&(target.frame!=='body-broad'||item.frame!=='assembly')&&(target.frame!=='cell-broad'||item.frame!=='cell-vertical')&&(target.frame!=='assembly'||item.frame!=='body-broad')&&(target.frame!=='cell-vertical'||item.frame!=='cell-broad'))continue

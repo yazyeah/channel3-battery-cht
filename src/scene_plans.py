@@ -57,18 +57,26 @@ def plans():
     eight=render('fin_fine_eight','eight','fine_eight',
              'assembly cell-vertical sheets plate-cover wall-q wall-t temperature-mid plate-through',
              dict(positions=[1,2,4,5,7,8,10,11],insert_width_mm=3.),
-             dict(Tplate=[294.,299.],Tfluid=[293.15,299.],heat_flux=[-500.,22000.],Tcell=[290.,310.]),True)
-    joint1=render('fin_fine_joint1','joint1','fine_joint1',FINS,
-             dict(positions=fins['positions'],insert_width_mm=[.85,1.10,1.05,1.05,1.05,.90]),
-             dict(Tplate=[294.,299.],Tfluid=[293.15,299.],heat_flux=[-500.,18500.],
-                  Tcell=[290.,330.],Tsurface=[321.,327.],Tpkviz=[321.,327.],
-                  direct_flux=[-1150.,-450.],foot_flux=[80000.,135000.]),True)
-    joint4=render('fin_fine_joint4','joint4','fine_joint4',FINS,
-             dict(positions=fins['positions'],insert_width_mm=[3.6,4.0,4.4,4.2,4.0,3.8]),
-             dict(Tplate=[294.,299.],Tfluid=[293.15,299.],heat_flux=[-500.,22500.],
-                  Tcell=[290.,310.],Tsurface=[304.,309.],Tpkviz=[304.,309.],
-                  direct_flux=[-700.,-200.],foot_flux=[20000.,55000.]),True)
-    write('joint_images',joint1+joint4)
+             dict(Tplate=[294.5,298.5],Tfluid=[293.15,298.15],heat_flux=[-500.,20000.],Tcell=[290.,310.]),True)
+    # Use a common range across all three graded layouts at each mass.
+    light=dict(Tplate=[294.,299.],Tfluid=[293.15,299.],heat_flux=[-500.,18500.],
+               Tcell=[290.,330.],Tsurface=[321.,327.],Tpkviz=[321.,327.],
+               direct_flux=[-1150.,-450.],foot_flux=[80000.,135000.])
+    heavy=dict(Tplate=[294.,299.],Tfluid=[293.15,299.],heat_flux=[-500.,22500.],
+               Tcell=[290.,310.],Tsurface=[304.,309.],Tpkviz=[304.,309.],
+               direct_flux=[-700.,-200.],foot_flux=[20000.,55000.])
+    def graded(tag, widths):
+        total=round(sum(widths),6)
+        assert total in (6.,24.) and len(widths)==6
+        return render('fin_fine_'+tag,tag,'fine_'+tag,FINS,
+                     dict(positions=fins['positions'],insert_width_mm=widths),
+                     light if total==6. else heavy,True)
+    write('joint_images',graded('joint1',[.85,1.10,1.05,1.05,1.05,.90])
+                        +graded('joint4',[3.6,4.0,4.4,4.2,4.0,3.8]))
+    write('target_images',graded('tailored1',[.90,1.05,1.05,1.00,1.15,.85])
+                         +graded('balanced1',[.85,1.05,1.10,1.05,1.10,.85])
+                         +graded('tailored4',[3.8,3.8,4.4,4.0,4.2,3.8])
+                         +graded('balanced4',[3.4,4.0,4.4,4.4,4.2,3.6]))
     write('eight_images',eight)
     write('fine_details',refine+lam)
     write('layout_images',study)

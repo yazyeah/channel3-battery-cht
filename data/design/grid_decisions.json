@@ -4,19 +4,19 @@
     "medium",
     "fine"
   ],
-  "matched": 3,
-  "contrasts": 18,
+  "matched": 4,
+  "contrasts": 36,
   "minima": {
     "coarse": {
-      "peak": "fin_coarse_thick4",
+      "peak": "fin_coarse_eight",
       "spread": "fin_coarse_thick4"
     },
     "medium": {
-      "peak": "fin_medium_thick4",
+      "peak": "fin_medium_eight",
       "spread": "fin_medium_thick4"
     },
     "fine": {
-      "peak": "fin_fine_thick4",
+      "peak": "fin_fine_eight",
       "spread": "fin_fine_thick4"
     }
   },
@@ -45,6 +45,17 @@
     },
     {
       "fine": "fin_fine_thick4",
+      "mass_kg": 1.10207904,
+      "efficient_on": 3,
+      "signs": [
+        1,
+        1,
+        1
+      ],
+      "dominated_on_all_by": []
+    },
+    {
+      "fine": "fin_fine_eight",
       "mass_kg": 1.10207904,
       "efficient_on": 3,
       "signs": [

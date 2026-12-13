@@ -282,6 +282,15 @@ The fixed-mass search above exports the trade-off curves and the [coupled sectio
 .\.venv\Scripts\python.exe src/allocation_maps.py --source check --coupled --output review/transfer
 ~~~
 
+## Compare the twelve cells
+
+The [cell-by-cell table](data/design/cell_offsets.csv) gives the mean and maximum temperatures and deviations from the corresponding average for that layout. Reconstruct the map from the released cell data and the full temperature arrays with the first command. The second uses local paired solutions and rebuilt sections.
+
+~~~powershell
+.\.venv\Scripts\python.exe src/choice_maps.py --released
+.\.venv\Scripts\python.exe src/choice_maps.py
+~~~
+
 ## Reconstruct temperatures over a finite area
 
 The [face temperatures](data/thermometry/faces.json) are piecewise constant on the exterior of the cells. Rows increase in the second in-plane coordinate and columns in the first, using the remaining axes in x, y, z order. The [area means and patch centres](data/thermometry/locations.csv) use millimetres and kelvin. The first command rebuilds the map from these tables. The second reads both local reference solutions.
@@ -354,15 +363,20 @@ Complete the laminar comparison, reference and design runs before exporting the 
 .\.venv\Scripts\python.exe src/reload_check.py native_thick_a native_thick_b
 .\.venv\Scripts\python.exe src/native_qa.py native_thick_a native_thick_b
 .\.venv\Scripts\python.exe src/native_plates.py native_thick_a report/native --prefix thick-
+.\.venv\Scripts\python.exe src/sequence.py work/eight_images.json
+.\.venv\Scripts\python.exe src/reload_check.py native_eight_a native_eight_b
+.\.venv\Scripts\python.exe src/native_qa.py native_eight_a native_eight_b
+.\.venv\Scripts\python.exe src/native_plates.py native_eight_a report/native --prefix eight-
 ~~~
 
 ## Reconstruct the three-dimensional spreader views
 
-Run after the corresponding fine-grid designs. Use the first two commands below for the rendered stack views.
+Run after the matching fine-grid design.
 
 ~~~powershell
 .\.venv\Scripts\python.exe src/volumes.py fin_fine_even_a report/figures 1.2 stack,pairs
 .\.venv\Scripts\python.exe src/volumes.py fin_fine_thick4_a report/figures 1.2 stack,pairs
+.\.venv\Scripts\python.exe src/volumes.py fin_fine_eight_a report/figures 1.2 stack,pairs
 ~~~
 
 The matched-position analysis also works without Fluent. The first command reads the distributed fields. Use the second only after generating both modified and original fine-grid results locally.

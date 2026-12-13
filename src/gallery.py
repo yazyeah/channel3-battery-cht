@@ -31,8 +31,12 @@ EXTRA=[
     ('even','Alternating · 1 mm','Alternating, fine SST, 1 mm','fin_fine_even'),
     ('thick','Alternating · 4 mm','Alternating, fine SST, 4 mm','fin_fine_thick4'),
     ('eight','Eight sheets · 3 mm','Eight sheets, fine SST, 3 mm','fin_fine_eight'),
-    ('joint1','Graded · 6 mm total','Joint target, fine SST, 6 mm total','fin_fine_joint1'),
-    ('joint4','Graded · 24 mm total','Joint target, fine SST, 24 mm total','fin_fine_joint4')
+    ('tailored1','Peak · 6 mm total','Peak target, fine SST, 6 mm total','fin_fine_tailored1'),
+    ('balanced1','Range · 6 mm total','Range target, fine SST, 6 mm total','fin_fine_balanced1'),
+    ('joint1','Joint · 6 mm total','Joint target, fine SST, 6 mm total','fin_fine_joint1'),
+    ('tailored4','Peak · 24 mm total','Peak target, fine SST, 24 mm total','fin_fine_tailored4'),
+    ('balanced4','Range · 24 mm total','Range target, fine SST, 24 mm total','fin_fine_balanced4'),
+    ('joint4','Joint · 24 mm total','Joint target, fine SST, 24 mm total','fin_fine_joint4')
 ]
 
 def sources(rep):

@@ -20,6 +20,11 @@
 #perfProbe p,#perfLink p{color:var(--warm);padding-top:7px;font-variant-numeric:tabular-nums}
 #perfLink p{color:var(--quiet)}
 #perfProbe small{display:block;padding-top:6px}
+#perfProbe>div:first-child{max-width:100%}
+#perfRaw{color:#fff;text-decoration:underline;text-underline-offset:4px;margin-left:8px;display:inline-block}
+#perfRaw[hidden]{display:none}
+#perfRaw:hover{color:var(--warm)}
+@media(max-width:560px){#perfRaw{display:block;width:fit-content;margin:10px 0 0}}
 #perfLink button{background:var(--ink);color:#000}
 #perfLink select{max-width:100%}
 .perfMesh{display:grid;grid-template-columns:1fr 1.35fr;align-items:center;gap:6%;padding:22px 0;border-bottom:1px solid var(--line)}

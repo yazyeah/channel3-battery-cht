@@ -76,6 +76,19 @@ function buildPerformance(){
   }
   $('perfName').textContent=caseName(r)+'   /   Cell '+(j+1)
   $('perfValue').textContent=(mode?'Maximum ':'Mean ')+fmt(m.sets[mode][j],4)+' K    ·    Row average '+fmt(average(m.sets[mode]),4)+' K    ·    '+signed(m.delta[mode][j],4)+' K'
+  const link=$('perfRaw')
+  const raw=['cell-peak','cell-hot','cell-vertical'].map(k=>D.gallery.find(q=>q.study===r.study&&q.frame===k)).find(Boolean)
+  link.hidden=!raw
+  if(raw){
+   link.href='#/original/'+raw.key
+   link.title=raw.configuration+'  /  '+raw.title
+  }else{
+   link.removeAttribute('href')
+   link.removeAttribute('title')
+  }
+  $('perfGeometry').textContent=r.gaps.length
+      ?'Gaps '+r.gaps.join(', ')+'   /   Thickness (mm) '+r.widths.map(x=>fmt(x,2)).join(', ')
+      :'Original module without intercell sheets'
   if(changeLayout||!ref||ref===chosen){
    const pool=all().filter(x=>x!==r)
    const equal=pool.find(x=>cases.get(x).total===m.total&&x.study.endsWith(m.total===6?'_even':'_thick4'))

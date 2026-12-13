@@ -8,7 +8,7 @@
 
 A 366 × 158 × 15 mm aluminium cold plate serves twelve prismatic cells. Three separate 10 mm return channels carry a 50% ethylene glycol solution. The principal result is a large **through-height temperature gradient**. The aluminium remains below 297 K while the cell material reaches 380.36 K, about 92 mm above the plate. The peaks in the two central cells differ by less than 0.001 K.
 
-**Design comparison.** Among the configurations with aluminium sheets on the fine mesh, the lowest peak is **306.914 K** (6 sheets of 4 mm, 1.1021 kg added). This layout also gives the smallest range of mean cell temperatures, **0.593 K**. All [coupled designs](#coupled-response) retain the original coolant circuit and assume perfect thermal contact.
+**Design comparison.** Among the configurations with aluminium sheets on the fine mesh, the lowest peak is **306.808 K** (8 sheets of 3 mm, 1.1021 kg added). The smallest range of mean cell temperatures is **0.593 K** with 6 sheets of 4 mm. All [coupled designs](#coupled-response) retain the original coolant circuit and assume perfect thermal contact.
 
 [Assembly](figures/assembled.png) · [Sectioned plate](figures/exposed.png) · [Coolant passages](figures/ducts.png) · [Aluminium spreaders](figures/fins.png)
 
@@ -27,7 +27,7 @@ The atlas opens without an account or an Ansys installation. [Build a single off
 | [Base study](https://yazyeah.github.io/channel3-battery-cht/#/contact) | Recalculate the temperature field after smoothing the contact temperature, setting a uniform base or cooling one footprint |
 | [Cutaway](https://yazyeah.github.io/channel3-battery-cht/#/cutaway) | Open the central six cells at any of 44 levels to expose the vertical temperature gradient |
 | [Hot volume](https://yazyeah.github.io/channel3-battery-cht/#/hot) | Select a temperature and inspect the material above it, including its volume, mean and surface geometry |
-| [Fluent](https://yazyeah.github.io/channel3-battery-cht/#/original) | 101 original exports with graphics-object and camera names. The reference case stores 50 of these views. The [gallery index](data/gallery.csv) identifies the solution behind each image |
+| [Fluent](https://yazyeah.github.io/channel3-battery-cht/#/original) | 109 original exports with graphics-object and camera names. The reference case stores 50 of these views. The [gallery index](data/gallery.csv) identifies the solution behind each image |
 | [Outlet profiles](https://yazyeah.github.io/channel3-battery-cht/#/outlets) | Compare normal velocity and temperature over matching [outlet patches](data/sensitivity/outlet_patches.csv) on three meshes with two flow models |
 | [Conditions](https://yazyeah.github.io/channel3-battery-cht/#/conditions) | Compare local section and contact values when the coolant supply and boundary conditions change |
 | [Design](https://yazyeah.github.io/channel3-battery-cht/#/design) | Move heat spreaders in a two-dimensional model or traverse every cell and sheet in selected three-dimensional Fluent solutions |
@@ -129,7 +129,7 @@ A separate design study keeps the channel geometry, generating volume and inlet 
 
 ### Coupled response
 
-The [design view](https://yazyeah.github.io/channel3-battery-cht/#/design) separates two calculations. **Placement model** solves an averaged conduction equation in the browser. Select two gaps to move a sheet. **Fluent comparison** shows completed three-dimensional runs on the same grid level. Choose a shared temperature scale to compare the fields directly. The slider moves the same section through both stacks. The archive includes all **1,021,152 solid temperatures** in the cells and sheets of **21 paired configurations**, covering 494 layers in y. Expand **Temperature change inside each cell** to subtract two solutions at matching local coordinates. Reported extrema and averages use the entire volume.
+The [design view](https://yazyeah.github.io/channel3-battery-cht/#/design) separates two calculations. **Placement model** solves an averaged conduction equation in the browser. Select two gaps to move a sheet. **Fluent comparison** shows completed three-dimensional runs on the same grid level. Choose a shared temperature scale to compare the fields directly. The slider moves the same section through both stacks. The archive includes all **1,430,784 solid temperatures** in the cells and sheets of **26 paired configurations**, covering 640 layers in y. Expand **Temperature change inside each cell** to subtract two solutions at matching local coordinates. Reported extrema and averages use the entire volume.
 
 The second placement screen distributes 24 mm of combined thickness among six to eleven equal sheets. A 4 mm maximum sheet thickness and 3 mm end margins define this separate study. [All 1,024 arrangements](data/screen/counts_high.csv) are included.
 
@@ -138,6 +138,7 @@ The second placement screen distributes 24 mm of combined thickness among six to
 | fine | Reference | — | 0.0000 | 380.361 | 1.372 | 88.993 | 110.66 |
 | fine | Alternating | 6 × 1 | 0.2755 | 324.583 | 0.654 | 123.896 | 110.66 |
 | fine | Alternating | 6 × 4 | 1.1021 | 306.914 | 0.593 | 134.723 | 110.66 |
+| fine | Eight sheets | 8 × 3 | 1.1021 | 306.808 | 0.788 | 134.876 | 110.66 |
 
 <details><summary>Coarse and medium-grid results for all tested placements and thicknesses</summary>
 
@@ -161,12 +162,16 @@ The second placement screen distributes 24 mm of combined thickness among six to
 | medium | Offset | 6 × 1 | 0.2755 | 325.134 | 1.295 | 123.611 | 110.24 |
 | medium | Alternating | 6 × 1 | 0.2755 | 324.631 | 0.661 | 123.841 | 110.24 |
 | medium | Alternating | 6 × 4 | 1.1021 | 306.957 | 0.600 | 134.672 | 110.24 |
+| medium | Eight sheets | 8 × 3 | 1.1021 | 306.851 | 0.797 | 134.826 | 110.24 |
+| medium | Peak target, 24 mm | Variable | 1.1021 | 306.859 | 0.371 | 134.640 | 110.24 |
+| medium | Spread target, 24 mm | Variable | 1.1021 | 307.096 | 0.075 | 134.588 | 110.24 |
+| medium | Joint target, 24 mm | Variable | 1.1021 | 306.890 | 0.242 | 134.622 | 110.24 |
 
 </details>
 
 At 0.2755 kg of added aluminium, alternating gaps lower the coarse-grid peak by 13.74 K relative to the clustered layout and 0.52 K relative to the offset layout. The spread is the range of the twelve cell volume means.
 
-On the fine grid, the lowest peak among the coupled configurations is **306.91 K**, a reduction of **73.45 K** from the unmodified module. The corresponding layout uses 6 sheets of 4 mm. The smallest cell-mean range is **0.593 K** with 6 sheets of 4 mm. Aluminium improves the conduction path to the plate. It adds mass and leaves less space at the ends. These results assume perfect bonding.
+On the fine grid, the lowest peak among the coupled configurations is **306.81 K**, a reduction of **73.55 K** from the unmodified module. The corresponding layout uses 8 sheets of 3 mm. The smallest cell-mean range is **0.593 K** with 6 sheets of 4 mm. Aluminium improves the conduction path to the plate. It adds mass and leaves less space at the ends. These results assume perfect bonding.
 
 [Coupled results and exact sheet positions](data/design/solutions.csv) · [Sheet meshes and widths](data/design/meshes.json) · [Design reproduction](REPRODUCE.md#repeat-the-design-study)
 
@@ -174,13 +179,17 @@ On the fine grid, the lowest peak among the coupled configurations is **306.91 K
 
 ![Changes in cell and bore temperature for the two fine-grid spreader geometries](figures/redistribution.png)
 
+The [cell-by-cell offsets](data/design/cell_offsets.csv) subtract each design’s own average. A smaller spread therefore appears as a more neutral band of colour.
+
+![Cell means and peaks relative to each configuration's average](figures/choice_maps.png)
+
 ### Designs that remain nondominated on all three grids
 
-Only the **3 layouts** solved on all three grids enter this comparison. A layout is dominated if another has no greater added mass, peak temperature or range of cell means, and strictly improves at least one. Comparing before rounding gives the following set.
+Only the **4 layouts** solved on all three grids enter this comparison. A layout is dominated if another has no greater added mass, peak temperature or range of cell means, and strictly improves at least one. Comparing before rounding gives the following set.
 
-the original module · 6 sheets of 1 mm · 6 sheets of 4 mm
+the original module · 6 sheets of 1 mm · 6 sheets of 4 mm · 8 sheets of 3 mm
 
-The [grid-by-grid rankings](data/design/matched_layouts.csv) identify the same geometry on each grid. All **18 signed comparisons** in the [pair table](data/design/matched_pairs.csv) subtract the second layout from the first. Small differences can be sensitive to discretisation. Use [Grid sensitivity](https://yazyeah.github.io/channel3-battery-cht/#/performance) to inspect the same pair after refinement.
+The [grid-by-grid rankings](data/design/matched_layouts.csv) give each design’s excess over the lowest peak and range at its own mass. They also identify the cells with the highest peak and highest mean. All **36 signed comparisons** in the [pair table](data/design/matched_pairs.csv) subtract the second layout from the first. Small differences can be sensitive to discretisation. Use [Grid sensitivity](https://yazyeah.github.io/channel3-battery-cht/#/performance) to inspect the same pair after refinement.
 
 
 ### Distributing a fixed mass

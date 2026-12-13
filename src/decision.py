@@ -27,7 +27,7 @@ def as_csv(rows):
 
 def gather(released):
     records = json.loads((ROOT/"viewer/variants.json").read_text(encoding="utf8"))
-    out, independent, registry = {}, {}, {}
+    out, independent, registry, extrema = {}, {}, {}, {}
     if released:
         summaries = {r["study"]: r for r in read_csv(ROOT/"data/design/solutions.csv")}
         assert len(summaries) == len(records)
@@ -55,7 +55,9 @@ def gather(released):
             cells = read_csv(files[1])
         assert [int(c["cell"]) for c in cells] == list(range(1,13))
         means = [D(c["T_mean"]) for c in cells]
-        peak = max(D(c["T_max"]) for c in cells)
+        maxima = [D(c["T_max"]) for c in cells]
+        peak = max(maxima)
+        extrema[tag] = (1+maxima.index(peak), 1+means.index(max(means)))
         spread = max(means)-min(means)
         independent[tag] = (mass, peak, spread)
         scores = (float(mass), r["peak"], r["spread"])
@@ -63,11 +65,11 @@ def gather(released):
         out[tag] = scores
     matched = [v for v in registry.values() if set(v) == set(GRIDS)]
     assert len(matched) >= 3
-    return matched, out, independent
+    return matched, out, independent, extrema
 
 
 def decisions(released=False):
-    matched, values, independent = gather(released)
+    matched, values, independent, extrema = gather(released)
     contrasts, rows, leaders = [], [], {}
     for g in GRIDS:
         jobs = [layout[g] for layout in matched]
@@ -96,8 +98,15 @@ def decisions(released=False):
         for layout in matched:
             tag = layout[g]
             m,p,s = values[tag]
+            peers=[other for other in jobs if values[other][0]==m]
+            margin=[values[tag][j]-min(values[t][j] for t in peers) for j in (1,2)]
+            others=[v for t,v in independent.items() if t in jobs and v[0]==independent[tag][0]]
+            for j,error in enumerate(margin,1):
+                assert abs(error-float(max(independent[tag][j]-v[j] for v in others)))<1.e-9
             rows.append(dict(grid=g,study=tag,layout_on_fine=layout["fine"],mass_kg=f"{m:.9f}",
-                     peak_K=f"{p:.9f}",range_K=f"{s:.9f}",nondominated=int(tag in winners)))
+                     peak_K=f"{p:.9f}",range_K=f"{s:.9f}",nondominated=int(tag in winners),
+                     peak_cell=extrema[tag][0],warmest_mean_cell=extrema[tag][1],
+                     excess_peak_K=f"{margin[0]:.9f}",excess_range_K=f"{margin[1]:.9f}"))
     summary = []
     for a in matched:
         present = [r for r in rows if r["layout_on_fine"] == a["fine"]]
