@@ -1,0 +1,9 @@
+{
+  "mesh": "coarse",
+  "worker": "solve",
+  "velocities": [
+    0.192,
+    0.192,
+    0.192
+  ]
+}

@@ -241,6 +241,27 @@ The [face temperatures](data/thermometry/faces.json) are piecewise constant on t
 .\.venv\Scripts\python.exe src/aperture.py
 ~~~
 
+## Rebuild the operating comparisons
+
+The [operating data](data/conditions/results.csv) include the corresponding reference on the same grid. Recompute the station and interface values from the tables alone with the first command.
+
+~~~powershell
+.\.venv\Scripts\python.exe src/operating.py --released
+~~~
+
+The full sequence below requires the original coarse solution and the coarse sheet designs from the preceding sections. It recomputes each operating point from a separate initialisation. The footprint comparison uses the stack side of every interface.
+
+~~~powershell
+.\.venv\Scripts\python.exe src/sequence.py plans/loads.json
+.\.venv\Scripts\python.exe src/process_results.py --plan plans/loads.json
+.\.venv\Scripts\python.exe src/layer_check.py low_coarse high_coarse ambient_coarse ratio_coarse
+.\.venv\Scripts\python.exe src/boundary_maps.py speed
+~~~
+
+~~~powershell
+.\.venv\Scripts\python.exe src/operating.py
+~~~
+
 ## Regenerate the additional Fluent views
 
 Complete the laminar comparison, reference and design runs before exporting the corresponding images. The public gallery uses the raw Fluent PNGs. The plate exporter retains the contour colours and replaces the legend lettering for print. Parameters for each cut and camera are stored with the analysis code. The file paths are constructed from the local checkout.
@@ -252,6 +273,13 @@ Complete the laminar comparison, reference and design runs before exporting the 
 .\.venv\Scripts\python.exe src/native_plates.py native_detail_a report/native --prefix detail-
 .\.venv\Scripts\python.exe src/native_qa.py native_lam_a native_lam_b
 .\.venv\Scripts\python.exe src/native_plates.py native_lam_a report/native --prefix lam-
+.\.venv\Scripts\python.exe src/sequence.py work/layout_images.json
+.\.venv\Scripts\python.exe src/native_qa.py native_layout_bank_a native_layout_bank_b
+.\.venv\Scripts\python.exe src/native_plates.py native_layout_bank_a report/native --prefix layout_bank-
+.\.venv\Scripts\python.exe src/native_qa.py native_layout_near_a native_layout_near_b
+.\.venv\Scripts\python.exe src/native_plates.py native_layout_near_a report/native --prefix layout_near-
+.\.venv\Scripts\python.exe src/native_qa.py native_layout_even_a native_layout_even_b
+.\.venv\Scripts\python.exe src/native_plates.py native_layout_even_a report/native --prefix layout_even-
 .\.venv\Scripts\python.exe src/sequence.py work/sheet_images.json
 .\.venv\Scripts\python.exe src/reload_check.py native_even_a native_even_b
 .\.venv\Scripts\python.exe src/native_qa.py native_even_a native_even_b

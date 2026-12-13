@@ -25,7 +25,8 @@ The atlas opens without an account or an Ansys installation. [Build a single off
 | [Base study](https://yazyeah.github.io/channel3-battery-cht/#/contact) | Recalculate the temperature field after smoothing the contact temperature, setting a uniform base or cooling one footprint |
 | [Cutaway](https://yazyeah.github.io/channel3-battery-cht/#/cutaway) | Open the central six cells at any of 44 levels to expose the vertical temperature gradient |
 | [Hot volume](https://yazyeah.github.io/channel3-battery-cht/#/hot) | Select a temperature and inspect the material above it, including its volume, mean and surface geometry |
-| [Fluent](https://yazyeah.github.io/channel3-battery-cht/#/original) | 76 original exports with graphics-object and camera names. The reference case stores 50 of these views. The [gallery index](data/gallery.csv) identifies the solution behind each image |
+| [Fluent](https://yazyeah.github.io/channel3-battery-cht/#/original) | 85 original exports with graphics-object and camera names. The reference case stores 50 of these views. The [gallery index](data/gallery.csv) identifies the solution behind each image |
+| [Conditions](https://yazyeah.github.io/channel3-battery-cht/#/conditions) | Compare local section and contact values when the coolant supply and boundary conditions change |
 | [Design](https://yazyeah.github.io/channel3-battery-cht/#/design) | Move heat spreaders in a two-dimensional model or traverse every cell and sheet in selected three-dimensional Fluent solutions |
 | [Thickness allocation](https://yazyeah.github.io/channel3-battery-cht/#/gauges) | Redistribute a fixed mass across six sheets, inspect the temperature change relative to equal gauges and explore the two thermal objectives |
 
@@ -170,6 +171,21 @@ An allocation with all six gauges between 85% and 115% of nominal permits every 
 | [24 mm](data/design/tolerance4_48.json) | 307.109 | 307.042 | 0.832 | 0.335 |
 
 ![Competing objectives at both mass budgets](figures/allocations.png)
+
+### Sensitivity to operating conditions
+
+[Inspect the passage and contact maps](https://yazyeah.github.io/channel3-battery-cht/#/conditions) or [download the summary](data/conditions/results.csv). All changes are relative to the matching coarse-grid solution.
+
+| Change | Peak (K) | Δ peak (K) | Mixed outlet (K) | Heat to liquid (W) | Static drop (Pa) | Hydraulic power (mW) |
+|:--|--:|--:|--:|--:|--:|--:|
+| Slower supply · 0.064 m/s | 380.9440 | +0.5481 | 294.8048 | 87.904 | 43.12 | 0.650 |
+| Faster supply · 0.192 m/s | 380.1423 | -0.2535 | 293.7108 | 89.366 | 193.62 | 8.759 |
+| Cooler air · 293.15 K | 376.5982 | -3.7976 | 293.9337 | 83.260 | 109.25 | 3.295 |
+| Viscosity ratio of one | 380.3962 | +0.0004 | 293.9869 | 88.907 | 109.24 | 3.295 |
+
+A pressure drop multiplied by the volume flow gives the hydraulic power. It excludes motor and pump losses.
+
+![Section and mid-plane values at three inlet velocities](figures/speed_variation.png)
 
 
 ### Local heat paths

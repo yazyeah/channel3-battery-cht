@@ -90,3 +90,13 @@ The [24-layer](design/tolerance1_24.json) and [48-layer](design/tolerance1_48.js
 [Changes at the wet surface](design/wet.json) compare the same 46,728 mesh faces in each fine-grid configuration. Arrays **wt1** and **q1** contain fluid-side wall temperatures relative to 293.15 K and heat flux into the liquid in kW/m² for six 1 mm sheets. Other numerical suffixes designate thickness in mm. The viewer subtracts the original face value when displaying the change. The area used for averaging is the vector area of each quadrilateral face.
 
 Inside the cells the reference and aluminium variants share the same local grid. **shift_mm** gives the horizontal translation of each cell relative to its initial position. The comparison omits aluminium volumes. **cooled_pct** is the fraction of cell volume in percent whose temperature declined. This is a volume integral, independent of the local mesh density.
+
+## Operating and bond variations
+
+The [operating table](conditions/results.csv) gives a common set of coarse-grid results. Each run folder contains the inputs, heat balance, passage integrals, cell summaries, contact faces and compressed section data. [Map coordinates](conditions/index.json) include the analytic centreline points and tangents. Ordered arcs run from the positive-y edge to the negative-y edge in all cases. **reverse** lists the passages whose inlets are at the negative-y edge. For those passages the signed axial velocity uses the original geometric direction and **Qcum_W** accumulates heat in reverse index order.
+
+The map of coolant temperature uses the section area mean **Tarea_K**. The pressure is the area mean **p_area_Pa**. The wall heat flux, shear magnitude and wall coordinate are area averages over one ring. A strip fills the nominal bore width at the corresponding station. Cell temperatures and heat rates on the second pair of maps are stack-side bottom-face values. Positive heat enters the plate. At resistive bonds the temperature on the upper surface of the plate differs from that on the foot.
+
+The packed array uses little-endian 64-bit floats. **offset** indexes the first value for a study. The entries first follow **columns**, each ordered by A, B and C, then by increasing geometric arc length. Two blocks follow the rings, with **base_K** and **to_plate_W** ordered by increasing x, then y. Multiply the latter by 1,000 divided by the local face area in mm² to get kW/m².
+
+In the table, **U** is given in m/s, **ambient** in K, **ratio** is the prescribed turbulence viscosity ratio, **sheet** is the nominal gauge in mm, and **resistance** is the additional bond resistance in m² K/W. A zero gauge denotes the original stack.

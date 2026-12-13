@@ -130,7 +130,14 @@ def spreader_style(cfg):
         return 'baseline_3d','stack3d',(295.,385.),[295,310,325,340,355,370,385]
     thick=cfg.get('insert_width_mm',1.)
     if isinstance(thick,list):
-        return 'graded_3d','graded3d',(294.,310.),[294,296,298,300,302,304,306,308,310]
+        name=cfg['mesh'].split('_',1)[1]
+        assert name in {'tailored1','tailored4','balanced1','balanced4'}
+        assert len(thick)==6 and abs(sum(thick)-6.*int(name[-1]))<1e-9
+        if name.endswith('1'):
+            bounds,ticks=(295.,330.),[295,300,305,310,315,320,325,330]
+        else:
+            bounds,ticks=(294.,310.),[294,296,298,300,302,304,306,308,310]
+        return name+'_3d',name+'-3d',bounds,ticks
     if thick==3. and len(cfg['positions'])==8:
         return 'eight_3d','eight3d',(294.,310.),[294,296,298,300,302,304,306,308,310]
     if thick==4.:

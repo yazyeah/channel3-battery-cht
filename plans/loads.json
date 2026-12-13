@@ -1,0 +1,82 @@
+[
+  {
+    "job": "low_coarse_a",
+    "mesh": "coarse",
+    "worker": "solve",
+    "extra": {
+      "velocities": [
+        0.064,
+        0.064,
+        0.064
+      ]
+    }
+  },
+  {
+    "job": "low_coarse_b",
+    "mesh": "coarse",
+    "worker": "solve",
+    "extra": {
+      "velocities": [
+        0.064,
+        0.064,
+        0.064
+      ]
+    }
+  },
+  {
+    "job": "high_coarse_a",
+    "mesh": "coarse",
+    "worker": "solve",
+    "extra": {
+      "velocities": [
+        0.192,
+        0.192,
+        0.192
+      ]
+    }
+  },
+  {
+    "job": "high_coarse_b",
+    "mesh": "coarse",
+    "worker": "solve",
+    "extra": {
+      "velocities": [
+        0.192,
+        0.192,
+        0.192
+      ]
+    }
+  },
+  {
+    "job": "ambient_coarse_a",
+    "mesh": "coarse",
+    "worker": "solve",
+    "extra": {
+      "ambient": 293.15
+    }
+  },
+  {
+    "job": "ambient_coarse_b",
+    "mesh": "coarse",
+    "worker": "solve",
+    "extra": {
+      "ambient": 293.15
+    }
+  },
+  {
+    "job": "ratio_coarse_a",
+    "mesh": "coarse",
+    "worker": "solve",
+    "extra": {
+      "ratio": 1.0
+    }
+  },
+  {
+    "job": "ratio_coarse_b",
+    "mesh": "coarse",
+    "worker": "solve",
+    "extra": {
+      "ratio": 1.0
+    }
+  }
+]
