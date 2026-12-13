@@ -290,6 +290,22 @@ The full sequence below requires the original coarse solution and the coarse she
 ~~~
 
 ~~~powershell
+.\.venv\Scripts\python.exe src/sequence.py plans/port_direction.json
+.\.venv\Scripts\python.exe src/process_results.py --plan plans/port_direction.json
+.\.venv\Scripts\python.exe src/layer_check.py inner_coarse counter_coarse outer_coarse reverse_coarse
+.\.venv\Scripts\python.exe src/boundary_maps.py direction
+~~~
+
+~~~powershell
+.\.venv\Scripts\python.exe src/sequence.py plans/contact.json
+.\.venv\Scripts\python.exe src/process_results.py --plan plans/contact.json
+.\.venv\Scripts\python.exe src/layer_check.py foot_coarse_even foot_coarse_thick4
+.\.venv\Scripts\python.exe src/footprint.py foot_coarse_even
+.\.venv\Scripts\python.exe src/footprint.py foot_coarse_thick4
+.\.venv\Scripts\python.exe src/boundary_maps.py contact
+~~~
+
+~~~powershell
 .\.venv\Scripts\python.exe src/operating.py
 ~~~
 

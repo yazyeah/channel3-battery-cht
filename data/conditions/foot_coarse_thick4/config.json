@@ -1,0 +1,16 @@
+{
+  "mesh": "coarse_thick4",
+  "worker": "solve",
+  "positions": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+  ],
+  "insert_width_mm": 4.0,
+  "contact_thickness": {
+    "fin-foot": 0.0001
+  }
+}

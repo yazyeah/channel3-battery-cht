@@ -1,0 +1,66 @@
+[
+  {
+    "job": "reverse_coarse_a",
+    "mesh": "coarse",
+    "worker": "solve",
+    "extra": {
+      "reverse": "abc"
+    }
+  },
+  {
+    "job": "reverse_coarse_b",
+    "mesh": "coarse",
+    "worker": "solve",
+    "extra": {
+      "reverse": "abc"
+    }
+  },
+  {
+    "job": "counter_coarse_a",
+    "mesh": "coarse",
+    "worker": "solve",
+    "extra": {
+      "reverse": "b"
+    }
+  },
+  {
+    "job": "counter_coarse_b",
+    "mesh": "coarse",
+    "worker": "solve",
+    "extra": {
+      "reverse": "b"
+    }
+  },
+  {
+    "job": "outer_coarse_a",
+    "mesh": "coarse",
+    "worker": "solve",
+    "extra": {
+      "reverse": "c"
+    }
+  },
+  {
+    "job": "outer_coarse_b",
+    "mesh": "coarse",
+    "worker": "solve",
+    "extra": {
+      "reverse": "c"
+    }
+  },
+  {
+    "job": "inner_coarse_a",
+    "mesh": "coarse",
+    "worker": "solve",
+    "extra": {
+      "reverse": "a"
+    }
+  },
+  {
+    "job": "inner_coarse_b",
+    "mesh": "coarse",
+    "worker": "solve",
+    "extra": {
+      "reverse": "a"
+    }
+  }
+]

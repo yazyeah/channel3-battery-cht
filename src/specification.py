@@ -149,7 +149,17 @@ def parameters(job):
                 continue
             check(name+' heat exchange',data['thermal_condition'],'Coupled')
             if 'wall_thickness' in data:
-                check(name+' thickness',data['wall_thickness']['value'],cfg.get('contact_thickness',{}).get(name,0.))
+                # The two wall zones expose the same thin-wall law in Fluent.
+                # Verify properties on both sides. The physical jump is checked once per face.
+                thickness=cfg.get('contact_thickness',{}).get(name.removesuffix('-shadow'),0.)
+                check(name+' thickness',data['wall_thickness']['value'],thickness)
+                if thickness:
+                    check(name+' thermal material',data['material'],'interface-material')
+                    check(name+' normal conduction only',data['enable_shell_conduction'],False)
+                    check(name+' wall generation',data['heat_generation_rate']['value'],0.)
+                    coating=read('materials')['solid']['interface-material']['thermal_conductivity']
+                    check(name+' conductivity type',coating['option'],'value')
+                    check(name+' conductivity',coating['value'],1.)
     check('gradient',sl['spatial_discretization']['gradient_scheme'],'least-square-cell-based')
     for k,y in sl['spatial_discretization']['discretization_scheme'].items():
         check('discretisation '+k,y,'second-order' if k=='pressure' else 'second-order-upwind')

@@ -1,0 +1,13 @@
+{
+  "mesh": "coarse_even",
+  "worker": "solve",
+  "positions": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11
+  ],
+  "insert_width_mm": 1.0
+}

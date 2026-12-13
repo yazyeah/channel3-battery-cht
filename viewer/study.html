@@ -1,10 +1,37 @@
 <!--GAUGES-->
+<section id="performance" hidden>
+<div class="head">
+<div><span class="kicker"><em>05</em> &nbsp; / &nbsp; Coupled solutions</span>
+<h2>Temperature across twelve cells</h2>
+<small>Rank the Fluent designs at fixed coolant flow and heat generation.</small></div>
+<div class="controls"><a class="link" href="#/design">← Design</a>
+<label>Grid <select id="perfGrid"></select></label><label>Added mass <select id="perfMass"></select></label></div>
+</div>
+<div class="studyChoose">
+<div><h3 id="perfCaption">Cell temperatures</h3><small id="perfScope"></small></div>
+<div class="controls">
+<label>Order by <select id="perfOrder"><option value="peak">Lowest peak</option><option value="spread">Smallest range</option><option value="mass">Least mass</option></select></label>
+<div id="perfKind" class="segs" role="group" aria-label="Spatial field"><button aria-pressed="true">Cell means</button><button aria-pressed="false">Cell maxima</button></div></div>
+</div>
+<div id="perfMatrix" aria-label="Temperature deviations by design">
+<div id="perfHead" class="perfrow"><span>Layout</span><span>Mass <i>kg</i></span><span>Peak <i>K</i></span><span>Range <i>K</i></span><div class="perfStrip" id="perfIDs"></div></div>
+<div id="perfRows"></div>
+</div>
+<div id="perfProbe" class="split">
+<div><h3 id="perfName"></h3><p id="perfValue" aria-live="polite"></p><small>Choose a coloured cell or use the arrow keys to move between values.</small></div>
+<div id="perfLegend" class="legend"></div>
+</div>
+<div id="perfLink" class="split"><div><h3 id="perfCompare"></h3><p id="perfGain"></p></div><div class="controls">
+<select aria-label="Baseline for the selected design" id="perfA"></select><button id="perfOpen">Compare sections ↗</button></div></div>
+<div class="note"><strong>How to read the map.</strong> Each colour gives the difference from that row’s average of twelve cell means or twelve maxima. Blue indicates a cooler cell and red a warmer one. The table always gives the highest temperature in the cells and the range of their volume means. Cell 1 is nearest the ports. “Peak”, “Spread” and “Joint” identify the objectives used to choose the sheet thicknesses. Rankings use only the displayed three-dimensional solutions, with perfect contacts. Differences smaller than the effect of mesh refinement should be interpreted with caution.</div>
+</section>
+
 <section id="design" hidden>
 <div class="head">
 <div><span class="kicker"><em>05</em> &nbsp; / &nbsp; Design study</span>
 <h2>Intercell heat spreaders</h2>
 <small>Compare sheet positions and thicknesses at the original heat load.</small></div>
-<div class="controls"><!--GAUGELINK--><div id="designMode" class="segs" role="group" aria-label="Design model">
+<div class="controls"><a class="link" href="#/performance" id="toPerf" hidden>Rank designs ↗</a><!--GAUGELINK--><div id="designMode" class="segs" role="group" aria-label="Design model">
 <button id="screenMode" aria-pressed="true">Placement model</button><button id="fluentMode" aria-pressed="false">Fluent comparison</button>
 </div></div>
 </div>

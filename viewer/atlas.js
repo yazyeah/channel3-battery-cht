@@ -8,6 +8,7 @@ const tasks=Object.create(null)
 const local=!D.external
 const pages=['overview','guide','assembly','flow','surface','cells','sampling','original']
 if($('design'))pages.push('design')
+if($('performance')&&D.comparison){pages.push('performance');$('toPerf').hidden=false}
 if($('contact'))pages.push('contact')
 if($('reverse'))pages.push('reverse')
 if($('outlets')&&D.outlets){pages.push('outlets');$('toOutlets').hidden=false}
@@ -638,13 +639,13 @@ async function go(id){
  $('problem').hidden=true
  $('busy').hidden=true
  for(const page of list('main section'))page.hidden=true
- for(const b of list('nav button'))b.setAttribute('aria-pressed',b.dataset.page===((id==='contact'||id==='sampling')?'cells':(id==='reverse'||id==='conditions'||id==='outlets')?'flow':id==='plate'?'surface':id==='gauges'?'design':id))
+ for(const b of list('nav button'))b.setAttribute('aria-pressed',b.dataset.page===((id==='contact'||id==='sampling')?'cells':(id==='reverse'||id==='conditions'||id==='outlets')?'flow':id==='plate'?'surface':(id==='gauges'||id==='performance')?'design':id))
  if($('lightbox').open)$('lightbox').close()
  window.scrollTo(0,0)
  const required={
   overview:[],guide:[],assembly:[],sampling:['outer','exterior'],flow:['plan','planIDs','disc','speed','t','p'],
   surface:['outer','wall','exterior','wt','q','shear','yp','solid',...(D.changes||[]).flatMap(r=>[r.temperature,r.flux])],cells:['solid'],
-  original:['pic_'+D.gallery[frame].key],design:D.comparison?['stacks']:[],contact:['solid'],conditions:['operating'],outlets:['exitFields'],reverse:['disc','normal'],plate:['prisms','metal','t'],gauges:(D.gauges||[]).map(batch=>batch.field)
+  original:['pic_'+D.gallery[frame].key],design:D.comparison?['stacks']:[],performance:['stacks'],contact:['solid'],conditions:['operating'],outlets:['exitFields'],reverse:['disc','normal'],plate:['prisms','metal','t'],gauges:(D.gauges||[]).map(batch=>batch.field)
  }[id]
  try{
   if(!local&&required.some(k=>!arrays[k]&&!files[k])){
@@ -665,6 +666,7 @@ async function go(id){
   if(id==='plate')setupPlate()
   if(id==='gauges')showGauges()
   if(id==='design'&&typeof showDesign==='function')showDesign()
+  if(id==='performance')showPerformance()
   if(token!==navigation)return
   $(id).hidden=false
   if(id==='original'||id==='design')$('method').textContent=id==='original'?'Original Fluent exports':'Separate design study'
@@ -674,6 +676,7 @@ async function go(id){
   if(id==='sampling')$('method').textContent='Area means   /   Original cell surfaces'
   if(id==='assembly')$('method').textContent='Model geometry   /   Dimensions in mm'
   if(id==='guide')$('method').textContent='Guide to the accompanying results'
+  if(id==='performance')$('method').textContent='Conjugate solutions   /   Perfect thermal contacts'
   if(id==='gauges')$('method').textContent='Prescribed plate trace   /   Fixed mass'
   if(id==='plate')$('method').textContent='Metal and coolant   /   886,716 control volumes'
   if(id==='outlets')$('method').textContent='Outlet faces   /   Conservative area averages'

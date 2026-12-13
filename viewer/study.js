@@ -1,3 +1,154 @@
+
+// Compare only fully solved configurations on one mesh level. Read individual
+// cell maxima from the volume field and cross-check every volume mean.
+let performanceView
+function showPerformance(){
+ if(!performanceView)performanceView=buildPerformance()
+ performanceView.redraw()
+}
+function buildPerformance(){
+ const grid=$('perfGrid'),mass=$('perfMass'),sort=$('perfOrder'),rows=$('perfRows')
+ const cases=new Map(),T=get('stacks')
+ let mode=0,cell=0,chosen=null,ref=null,visible=[],bound=1
+ const average=x=>x.reduce((a,v)=>a+v,0)/x.length
+ for(const r of solvedCases){
+  const nx=r.owner.length,nz=r.z.length-1
+  const vol=Array(12).fill(0),num=Array(12).fill(0),peak=Array(12).fill(-Infinity)
+  for(let j=0;j<r.layers;j++)for(let i=0;i<nx;i++){
+   const id=r.owner[i]-1
+   if(id<0)continue
+   for(let l=0;l<nz;l++){
+    const q=T[r.offset+(j*nx+i)*nz+l]
+    const v=(r.edges[i+1]-r.edges[i])*(r.z[l+1]-r.z[l])*148/r.layers
+    num[id]+=q*v;vol[id]+=v
+    if(q>peak[id])peak[id]=q
+   }
+  }
+  const means=num.map((v,i)=>v/vol[i])
+  if(vol.some(v=>Math.abs(v-28*148*115)>1e-5)||Math.abs(Math.max(...peak)-r.peak)>1e-7||
+      Math.abs(Math.max(...means)-Math.min(...means)-r.spread)>1e-7||
+      means.some((v,i)=>Math.abs(v-r.means[i])>1e-7))throw Error('Coupled cell statistics differ from the volume field')
+  const sets=[means,peak],delta=sets.map(q=>q.map(v=>v-average(q)))
+  const total=r.widths.reduce((s,w)=>s+w,0)
+  if(Math.abs(r.mass-total*148*115*2698e-9)>1e-9)throw Error('Inconsistent added mass')
+  cases.set(r,{sets,delta,total:Math.round(total*1e5)/1e5})
+ }
+ const all=()=>solvedCases.filter(r=>r.level===grid.value)
+ for(const name of ['fine','medium','coarse']){
+  if(solvedCases.some(s=>s.level===name&&s.gaps.length))grid.appendChild(option(name,name[0].toUpperCase()+name.slice(1)))
+ }
+ for(let i=1;i<=12;i++){
+  const number=document.createElement('span')
+  number.textContent=i
+  $('perfIDs').appendChild(number)
+ }
+ const buttons=list('#perfKind button')
+ const signed=(v,d=3)=>(+v.toFixed(d)>0?'+':'')+fmt(v,d)
+ function readout(){
+  const A=ref,B=chosen
+  $('perfCompare').textContent=caseName(B)+'  −  '+caseName(A)
+  $('perfGain').textContent='Peak '+signed(B.peak-A.peak)+' K   ·   Range '+signed(B.spread-A.spread)+' K   ·   Mass '+signed(B.mass-A.mass,4)+' kg'
+ }
+ function select(r,j){
+  if(!visible.includes(r)||j<0||j>=12)return
+  const changeLayout=chosen!==r
+  chosen=r;cell=j
+  const m=cases.get(r)
+  for(const [i,row] of [...rows.children].entries()){
+   row.classList.toggle('picked',visible[i]===r)
+   for(const [index,item] of [...row.lastElementChild.children].entries()){
+    const active=visible[i]===r&&index===j
+    item.setAttribute('aria-pressed',active)
+    item.tabIndex=active?0:-1
+   }
+  }
+  $('perfName').textContent=caseName(r)+'   /   Cell '+(j+1)
+  $('perfValue').textContent=(mode?'Maximum ':'Mean ')+fmt(m.sets[mode][j],4)+' K    ·    Row average '+fmt(average(m.sets[mode]),4)+' K    ·    '+signed(m.delta[mode][j],4)+' K'
+  if(changeLayout||!ref||ref===chosen){
+   const pool=all().filter(x=>x!==r)
+   const equal=pool.find(x=>cases.get(x).total===m.total&&x.study.endsWith(m.total===6?'_even':'_thick4'))
+   ref=equal||pool[0]
+   $('perfA').replaceChildren(...pool.map(x=>option(x.study,'Against '+caseName(x))))
+   $('perfA').value=ref.study
+  }
+  readout()
+ }
+ function redraw(){
+  const limit=mass.value
+  visible=all().filter(s=>limit==='all'||cases.get(s).total===Number(limit))
+                       .sort((a,b)=>a[sort.value]-b[sort.value]||a.peak-b.peak)
+  if(!visible.length)throw Error('Empty design set')
+  const title=mode?'Cell maxima':'Volume means'
+  $('perfCaption').textContent=title+'   /   Deviation from each row average'
+  $('perfScope').textContent=visible.length+' of '+all().length+' layouts   ·   0.128 m/s at each inlet   ·   137.249 W generated'
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===mode))
+  const scale=Math.max(...visible.flatMap(r=>cases.get(r).delta[mode].map(Math.abs)))
+  bound=Math.max(.05,Math.ceil(20*scale)/20)
+  legend('perfLegend','normal',[-bound,bound])
+  $('perfLegend').querySelector('.unit').textContent='Deviation from row average (K)'
+  const pal=D.palettes[F.normal[5]]
+  rows.replaceChildren()
+  visible.forEach((r,i)=>{
+   const row=document.createElement('div')
+   row.className='perfrow'
+   row.dataset.study=r.study
+   const vals=[caseName(r),fmt(r.mass,4),fmt(r.peak,3),fmt(r.spread,3)]
+   vals.forEach((s,k)=>{
+    const el=document.createElement(k?'span':'button')
+    el.textContent=s
+    if(!k)el.onclick=()=>select(r,cell)
+    if(['','mass','peak','spread'][k]===sort.value&&r[sort.value]===visible[0][sort.value])el.className='best'
+    row.appendChild(el)
+   })
+   const tiles=document.createElement('div');tiles.className='perfStrip'
+   const m=cases.get(r)
+   m.delta[mode].forEach((v,j)=>{
+    const el=document.createElement('button')
+    const index=Math.min(255,Math.floor((v+bound)*128/bound))
+    if(!(index>=0&&index<=255))throw Error('Invalid cell deviation')
+    el.style.backgroundColor='rgb('+pal[index].join(',')+')'
+    el.setAttribute('aria-label',vals[0]+', cell '+(j+1)+', '+title+', '+fmt(m.sets[mode][j],4)+' K, difference '+signed(v,4)+' K')
+    el.onclick=()=>select(r,j)
+    el.onkeydown=e=>{
+     const arrow={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowDown:[1,0],ArrowUp:[-1,0]}[e.key]
+     if(!arrow)return
+     e.preventDefault()
+     const target=visible[i+arrow[0]],pos=j+arrow[1]
+     if(!target||pos<0||pos>=12)return
+     select(target,pos)
+     rows.querySelector('[aria-pressed=true]').focus()
+    }
+    tiles.appendChild(el)
+   })
+   row.appendChild(tiles);rows.appendChild(row)
+  })
+  select(visible.includes(chosen)?chosen:visible[0],cell)
+ }
+ function updateGrid(){
+  const saved=mass.value
+  const sets=[...new Set(all().map(r=>cases.get(r).total).filter(t=>t>0))].sort((a,b)=>a-b)
+  mass.replaceChildren(option('all','All layouts'),...sets.map(t=>option(t,fmt(t*148*115*2698e-9,4)+' kg')))
+  if(saved&&[...mass.options].some(o=>o.value===saved))mass.value=saved
+  chosen=null;ref=null;redraw()
+ }
+ grid.onchange=updateGrid
+ sort.onchange=mass.onchange=()=>{chosen=null;ref=null;redraw()}
+ buttons.forEach((b,i)=>b.onclick=()=>{mode=i;redraw()})
+ $('perfA').onchange=e=>{ref=all().find(r=>r.study===e.target.value);readout()}
+ $('perfOpen').onclick=()=>{
+  if(!studyStarted)designSetup()
+  $('studyGrid').value=grid.value
+  chooseGrid()
+  const pool=candidates()
+  $('variant0').value=pool.indexOf(ref)
+  $('variant1').value=pool.indexOf(chosen)
+  compareMode=true
+  visit('design')
+ }
+ updateGrid()
+ return {redraw}
+}
+
 // High-resolution finite-volume rankings and volume-centred samples from paired Fluent solves.
 const layoutFamilies=/*LAYOUTS*/
 const solvedCases=/*CASES*/

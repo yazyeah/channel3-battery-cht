@@ -1,4 +1,52 @@
 
+
+/* Every row uses one temperature scale. Keep the twelve cell positions aligned. */
+#performance label{display:flex;align-items:center;gap:10px;color:var(--quiet)}
+#performance select{color:#fff}
+#performance .controls{gap:16px}
+#perfHead{color:var(--quiet);font-size:15px}
+#perfHead i{font-style:normal}
+.perfrow{display:grid;grid-template-columns:minmax(210px,1.15fr) repeat(3,minmax(87px,.54fr)) minmax(350px,3fr);gap:14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.perfrow>span{text-align:right}
+.perfrow>span:first-child{text-align:left}
+.perfrow>button{text-align:left;border:0;padding:4px 0;min-height:30px;line-height:1.22}
+.perfrow>button:hover,.perfrow.picked>button,.perfrow .best{color:var(--warm);background:transparent}
+.perfrow.picked>button::before{content:'› ';font-size:1em}
+.perfStrip{display:grid;grid-template-columns:repeat(12,1fr);text-align:center;gap:2px;margin-left:14px}
+.perfStrip button{border:0;padding:0;height:32px;min-height:0}
+.perfStrip button:hover{outline:1px solid white}
+.perfStrip button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 4px black}
+#perfProbe,#perfLink{justify-content:space-between;padding:21px 0;gap:18px;border-bottom:1px solid var(--line)}
+#perfProbe p,#perfLink p{color:var(--warm);padding-top:7px;font-variant-numeric:tabular-nums}
+#perfLink p{color:var(--quiet)}
+#perfProbe small{display:block;padding-top:6px}
+#perfLink button{background:var(--ink);color:#000}
+#perfLink select{max-width:100%}
+@media(max-width:1010px){
+ .perfrow{grid-template-columns:minmax(155px,1fr) repeat(3,minmax(72px,.44fr)) minmax(234px,2fr);gap:9px}
+ .perfStrip{margin-left:3px;gap:1px}
+}
+@media(max-width:780px){
+ .perfrow{grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(53px,.85fr));gap:8px 5px;font-size:15px}
+ .perfStrip{grid-column:1/-1;margin:0}
+ .perfrow>button{font-size:15px}
+ #perfHead{font-size:14px;align-items:end}
+ #perfHead i{display:block;font-size:13px;color:var(--dim)}
+ #performance .controls{gap:10px}
+ #performance .segs{width:100%}
+ #performance .segs button{flex:1}
+ #perfProbe .legend{width:100%}
+}
+@media(max-width:430px){
+ .perfrow,.perfrow>button{font-size:14px}
+ #perfHead{font-size:13px}
+ #performance .head .controls{justify-content:space-between;width:100%}
+ #performance label{gap:5px;font-size:14px}
+ #performance select{font-size:14px}
+ #perfLink h3,#perfProbe h3{font-size:18px}
+}
+@media(max-width:350px){.perfrow{grid-template-columns:minmax(0,1.44fr) repeat(3,minmax(46px,.8fr))}.perfrow,.perfrow>button{font-size:13px}}
+
 .studyChoose{display:flex;gap:16px;justify-content:space-between;align-items:center;margin:22px 0;flex-wrap:wrap}
 .studyChoose small{display:block;margin-top:7px}
 .studyChoose .controls{gap:12px}

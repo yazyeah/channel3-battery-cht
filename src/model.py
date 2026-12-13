@@ -109,7 +109,12 @@ def materials(s,cfg):
     if cfg.get('contact_thickness'):
         if 'interface-material' not in m.solid.get_object_names():
             m.solid['interface-material']={}
-        m.solid['interface-material'].thermal_conductivity.value=1.0
+        # A new material may inherit the orthotropic law of the last solid.
+        # A steady thin-wall interface uses only the scalar conductivity and thickness.
+        coating=m.solid['interface-material']
+        coating.thermal_conductivity.option='value'
+        coating.thermal_conductivity.value=1.0
+        assert coating.thermal_conductivity.get_state()==dict(option='value',value=1.0)
     for key in ABC:
         zones.fluid['coolant-'+key].general.material='eg50'
     return m.get_state()

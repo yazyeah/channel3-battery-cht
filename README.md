@@ -31,6 +31,7 @@ The atlas opens without an account or an Ansys installation. [Build a single off
 | [Outlet profiles](https://yazyeah.github.io/channel3-battery-cht/#/outlets) | Compare normal velocity and temperature over matching [outlet patches](data/sensitivity/outlet_patches.csv) on three meshes with two flow models |
 | [Conditions](https://yazyeah.github.io/channel3-battery-cht/#/conditions) | Compare local section and contact values when the coolant supply and boundary conditions change |
 | [Design](https://yazyeah.github.io/channel3-battery-cht/#/design) | Move heat spreaders in a two-dimensional model or traverse every cell and sheet in selected three-dimensional Fluent solutions |
+| [Rank designs](https://yazyeah.github.io/channel3-battery-cht/#/performance) | Restrict the comparison to a given aluminium mass, inspect the mean and maximum temperature in each of the twelve cells and open the corresponding pair of three-dimensional sections |
 | [Thickness allocation](https://yazyeah.github.io/channel3-battery-cht/#/gauges) | Redistribute a fixed mass across six sheets, inspect the temperature change relative to equal gauges and explore the two thermal objectives |
 
 In **Surfaces**, choose wetted wall temperature or heat flux and then a stack design. A difference map subtracts the original value on the same face. The [wall comparison](data/design/wet.json) reports surface averages and changes through the full cell volume. Warm bands on the bores develop beneath the sheet feet.
@@ -199,7 +200,7 @@ An allocation with all six gauges between 85% and 115% of nominal permits every 
 
 ### Sensitivity to operating conditions
 
-[Inspect the passage and contact maps](https://yazyeah.github.io/channel3-battery-cht/#/conditions) or [download the summary](data/conditions/results.csv). All changes are relative to the matching coarse-grid solution.
+[Inspect the passage and contact maps](https://yazyeah.github.io/channel3-battery-cht/#/conditions) or [download the summary](data/conditions/results.csv). All changes are relative to the matching coarse-grid solution. The two resistive joints use the corresponding perfectly bonded design.
 
 | Change | Peak (K) | Δ peak (K) | Mixed outlet (K) | Heat to liquid (W) | Static drop (Pa) | Hydraulic power (mW) |
 |:--|--:|--:|--:|--:|--:|--:|
@@ -207,10 +208,22 @@ An allocation with all six gauges between 85% and 115% of nominal permits every 
 | Faster supply · 0.192 m/s | 380.1423 | -0.2535 | 293.7108 | 89.366 | 193.62 | 8.759 |
 | Cooler air · 293.15 K | 376.5982 | -3.7976 | 293.9337 | 83.260 | 109.25 | 3.295 |
 | Viscosity ratio of one | 380.3962 | +0.0004 | 293.9869 | 88.907 | 109.24 | 3.295 |
+| Reverse A | 380.4074 | +0.0116 | 293.9867 | 88.888 | 109.25 | 3.295 |
+| Reverse B | 380.4145 | +0.0187 | 293.9866 | 88.875 | 109.25 | 3.295 |
+| Reverse C | 380.4109 | +0.0151 | 293.9867 | 88.881 | 109.25 | 3.295 |
+| Reverse all passages | 380.3958 | +0.0000 | 293.9869 | 88.907 | 109.25 | 3.295 |
+| Bond resistance · 1 mm | 327.4761 | +2.7533 | 294.2934 | 121.473 | 109.25 | 3.295 |
+| Bond resistance · 4 mm | 309.0375 | +1.9909 | 294.4010 | 132.904 | 109.25 | 3.295 |
 
-A pressure drop multiplied by the volume flow gives the hydraulic power. It excludes motor and pump losses.
+A pressure drop multiplied by the volume flow gives the hydraulic power. It excludes motor and pump losses. The contact study uses 0.0001 m² K/W at the feet of the sheets.
 
 ![Section and mid-plane values at three inlet velocities](figures/speed_variation.png)
+
+Changing the direction of a single stream shifts local base temperatures by up to 0.565 K. The [contact maps](figures/direction_variation.png) show the redistribution at the twelve cell bases.
+
+For the 4 mm sheets, resistance at each foot raises the peak by 1.99 K but narrows the range of cell means from 0.620 to 0.575 K. All twelve cells become warmer on average.
+
+![Response to finite thermal resistance at the sheet feet](figures/contact_variation.png)
 
 
 ### Local heat paths

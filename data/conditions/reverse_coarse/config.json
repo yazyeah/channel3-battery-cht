@@ -1,0 +1,5 @@
+{
+  "mesh": "coarse",
+  "worker": "solve",
+  "reverse": "abc"
+}

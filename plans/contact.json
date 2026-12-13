@@ -1,0 +1,78 @@
+[
+  {
+    "job": "foot_coarse_even_a",
+    "mesh": "coarse_even",
+    "worker": "solve",
+    "extra": {
+      "positions": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "insert_width_mm": 1.0,
+      "contact_thickness": {
+        "fin-foot": 0.0001
+      }
+    }
+  },
+  {
+    "job": "foot_coarse_even_b",
+    "mesh": "coarse_even",
+    "worker": "solve",
+    "extra": {
+      "positions": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "insert_width_mm": 1.0,
+      "contact_thickness": {
+        "fin-foot": 0.0001
+      }
+    }
+  },
+  {
+    "job": "foot_coarse_thick4_a",
+    "mesh": "coarse_thick4",
+    "worker": "solve",
+    "extra": {
+      "positions": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "insert_width_mm": 4.0,
+      "contact_thickness": {
+        "fin-foot": 0.0001
+      }
+    }
+  },
+  {
+    "job": "foot_coarse_thick4_b",
+    "mesh": "coarse_thick4",
+    "worker": "solve",
+    "extra": {
+      "positions": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "insert_width_mm": 4.0,
+      "contact_thickness": {
+        "fin-foot": 0.0001
+      }
+    }
+  }
+]
