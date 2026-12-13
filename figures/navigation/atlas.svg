@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="149" height="24" viewBox="0 0 149 24" role="img" aria-label="Open the interactive field atlas">
+  <title>Open the interactive field atlas</title>
+  <defs>
+    <linearGradient id="shine" x2="0" y2="100%">
+      <stop stop-color="#fff" stop-opacity=".07"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".08"/>
+    </linearGradient>
+    <clipPath id="shape"><rect width="149" height="24" rx="3.5"/></clipPath>
+  </defs>
+  <g clip-path="url(#shape)">
+    <rect width="149" height="24" fill="#454d57"/>
+    <rect x="94" width="55" height="24" fill="#06784e"/>
+    <rect width="149" height="24" fill="url(#shine)"/>
+  </g>
+  <g transform="translate(5.5 5) scale(.875)" stroke="#fff" stroke-width="1.45" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M8 1 14.25 4.5v7L8 15l-6.25-3.5v-7z M2 4.6 8 8l6-3.4M8 8v7"/></g>
+  <g font-family="Verdana, DejaVu Sans, Arial, sans-serif" font-size="11.8" fill="#fff">
+    <text x="23" y="16.2" textLength="64" lengthAdjust="spacingAndGlyphs">Interactive</text>
+    <text x="101" y="16.2" textLength="29" lengthAdjust="spacingAndGlyphs">Atlas</text>
+  </g>
+  <path d="M134 15.4l6-6m-5.4 0h5.4v5.4" stroke="#fff" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

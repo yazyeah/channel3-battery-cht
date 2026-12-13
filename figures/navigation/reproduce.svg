@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="156" height="24" viewBox="0 0 156 24" role="img" aria-label="Reproduction guide">
+  <title>Reproduction guide</title>
+  <defs>
+    <linearGradient id="shine" x2="0" y2="100%">
+      <stop stop-color="#fff" stop-opacity=".07"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".08"/>
+    </linearGradient>
+    <clipPath id="shape"><rect width="156" height="24" rx="3.5"/></clipPath>
+  </defs>
+  <g clip-path="url(#shape)">
+    <rect width="156" height="24" fill="#454d57"/>
+    <rect x="108" width="48" height="24" fill="#674dad"/>
+    <rect width="156" height="24" fill="url(#shine)"/>
+  </g>
+  <g transform="translate(5.5 5) scale(.875)" stroke="#fff" stroke-width="1.45" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M2.4 6a6 6 0 1 1 .2 5M1.3 2.4l.7 4 3.8-1"/><path fill="#fff" stroke="none" d="m6.7 5.2 4.2 2.8-4.2 2.8z"/></g>
+  <g font-family="Verdana, DejaVu Sans, Arial, sans-serif" font-size="11.8" fill="#fff">
+    <text x="23" y="16.2" textLength="78" lengthAdjust="spacingAndGlyphs">Reproduction</text>
+    <text x="115" y="16.2" textLength="34" lengthAdjust="spacingAndGlyphs">Guide</text>
+  </g>
+  
+</svg>

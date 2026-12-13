@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="153" height="24" viewBox="0 0 153 24" role="img" aria-label="Model and numerical methods">
+  <title>Model and numerical methods</title>
+  <defs>
+    <linearGradient id="shine" x2="0" y2="100%">
+      <stop stop-color="#fff" stop-opacity=".07"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".08"/>
+    </linearGradient>
+    <clipPath id="shape"><rect width="153" height="24" rx="3.5"/></clipPath>
+  </defs>
+  <g clip-path="url(#shape)">
+    <rect width="153" height="24" fill="#454d57"/>
+    <rect x="89" width="64" height="24" fill="#ab4c15"/>
+    <rect width="153" height="24" fill="url(#shine)"/>
+  </g>
+  <g transform="translate(5.5 5) scale(.875)" stroke="#fff" stroke-width="1.45" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="m8 1 7 3.5L8 8 1 4.5zM1 8l7 3.5L15 8M1 11.5 8 15l7-3.5"/></g>
+  <g font-family="Verdana, DejaVu Sans, Arial, sans-serif" font-size="11.8" fill="#fff">
+    <text x="23" y="16.2" textLength="59" lengthAdjust="spacingAndGlyphs">Numerical</text>
+    <text x="96" y="16.2" textLength="50" lengthAdjust="spacingAndGlyphs">Methods</text>
+  </g>
+  
+</svg>

@@ -1,6 +1,6 @@
 # Conjugate heat transfer in a twelve-cell LiFePO₄ module
 
-**[Open the interactive field atlas](https://yazyeah.github.io/channel3-battery-cht/)** · [Reading guide](https://yazyeah.github.io/channel3-battery-cht/#/guide) · [Model and numerical methods](METHODS.md) · [Reproduction guide](REPRODUCE.md) · [Data dictionary](data/README.md)
+[![Open the interactive field atlas](figures/navigation/atlas.svg)](https://yazyeah.github.io/channel3-battery-cht/) [![Reading guide](figures/navigation/guide.svg)](https://yazyeah.github.io/channel3-battery-cht/#/guide) [![Model and numerical methods](figures/navigation/methods.svg)](METHODS.md) [![Reproduction guide](figures/navigation/reproduce.svg)](REPRODUCE.md) [![Data dictionary](figures/navigation/data.svg)](data/README.md)
 
 <p align="center">
 <a href="https://yazyeah.github.io/channel3-battery-cht/"><img src="docs/cover.png" width="480" alt="Exploded view of the cells, three return channels and the sectioned aluminium plate"></a>
